@@ -94,15 +94,15 @@ def cell_page_xy(map_data, q, r, geo):
 
 
 def render_image(map_data, profile, px_per_cell=100, engine='jumpgate', fog=False, labels=True,
-                 supersample=2):
+                 supersample=2, coords=False, coords_format='qr'):
     """Render the map picture for Roll20.  Returns (PIL image, geometry)."""
     from PIL import Image
     geo = page_geometry(map_data, px_per_cell, engine)
     ss = supersample
     raw_w = int(math.ceil(geo['w'] / geo['kx']))
     ops = render.build_ops(map_data, profile, geo['size'] * ss, geo['ox'] * ss, geo['oy'] * ss, {
-        'fog': fog, 'selected': None, 'grid': True, 'coords': False, 'labels': labels,
-        'shading': True, 'rivers': True, 'height_view': False,
+        'fog': fog, 'selected': None, 'grid': True, 'coords': coords, 'coords_format': coords_format,
+        'labels': labels, 'shading': True, 'rivers': True, 'height_view': False,
     })
     img = Image.new('RGB', (raw_w * ss, geo['h'] * ss), '#1f2937')
     paint_ops(img, ops, ss)
@@ -128,7 +128,7 @@ def build_uvtt(image_bytes, geo):
     }
 
 
-def _places(map_data, geo, explored_only):
+def _places(map_data, geo, explored_only, coords_format='qr'):
     rows = []
     for r, row in enumerate(map_data['grid']):
         for q, c in enumerate(row):
@@ -143,16 +143,17 @@ def _places(map_data, geo, explored_only):
                 what.append(i['name'] + tag)
             if what:
                 x, y = cell_page_xy(map_data, q, r, geo)
-                rows.append((q, r, x, y, '; '.join(what)))
+                rows.append((render.coord_label(q, r, coords_format), x, y, '; '.join(what)))
     return rows
 
 
 def export(map_data, profile, out_dir, name, px_per_cell=100, engine='jumpgate', image_format='png',
-           fog=False, labels=True, distance=6, units='mi', places='all'):
+           fog=False, labels=True, distance=6, units='mi', places='all', coords=False, coords_format='qr'):
     """Write the Roll20 files.  Returns dict(paths, geometry, warnings, uvtt_mb, image_mb)."""
     G = grid_geometry(map_data)
     cn = G.cell_name
-    img, geo = render_image(map_data, profile, px_per_cell, engine, fog, labels)
+    img, geo = render_image(map_data, profile, px_per_cell, engine, fog, labels, coords=coords,
+                            coords_format=coords_format)
     slug = _slug(name)
     fmt = 'jpg' if str(image_format).lower() in ('jpg', 'jpeg') else 'png'
     buf = io.BytesIO()
@@ -224,10 +225,10 @@ def export(map_data, profile, out_dir, name, px_per_cell=100, engine='jumpgate',
     if warnings:
         lines += ["", "WARNINGS"] + ['- ' + w for w in warnings]
     if places != 'none':
-        rows = _places(map_data, geo, places == 'explored')
+        rows = _places(map_data, geo, places == 'explored', coords_format)
         lines += ["", f"PLACES (page pixels from the page's top-left corner; "
                       f"{'explored ' + cn + 's only' if places == 'explored' else 'GM list - spoilers'})"]
-        lines += [f"  {cn} {q},{r}  x {x:7.0f}  y {y:7.0f}  {what}" for q, r, x, y, what in rows] or ["  (none)"]
+        lines += [f"  {cn} {lab:>5}  x {x:7.0f}  y {y:7.0f}  {what}" for lab, x, y, what in rows] or ["  (none)"]
     txt_path = os.path.join(out_dir, f'{slug}-roll20.txt')
     with open(txt_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')

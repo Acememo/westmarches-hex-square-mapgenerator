@@ -158,15 +158,27 @@ def _shade(map_data, q, r, size):
     return max(-0.2, min(0.2, -tot / n / 900.0))
 
 
+COORD_FORMATS = {'qr': '12,7 (as in the app)', 'cr': '1308 (column, row from 01)'}
+
+
+def coord_label(q, r, fmt='qr'):
+    """A cell's coordinate as printed on the map."""
+    if fmt == 'cr':
+        return f'{q + 1:02d}{r + 1:02d}'
+    return f'{q},{r}'
+
+
 def build_ops(map_data, profile, size, ox, oy, opts=None):
     """Return a list of drawing operations for the whole map.
 
     opts: fog (bool|None), selected ((q,r)|None), grid, coords, shading,
           rivers, labels, height_view, units ('m'|'ft'), symbols
+    coords: False, True / 'all' (every cell) or 'explored' (explored cells only);
+    coords_format: 'qr' ("12,7", as in the app) or 'cr' ("1308": column and row from 01).
     """
     o = {'fog': None, 'selected': None, 'grid': True, 'coords': False, 'shading': True,
          'rivers': True, 'labels': True, 'height_view': False, 'units': 'm', 'symbols': True,
-         'terrain_glyphs': True, 'poi_marks': True}
+         'terrain_glyphs': True, 'poi_marks': True, 'coords_format': 'qr'}
     o.update(opts or {})
     fog = map_data.get('fog_of_war_enabled', True) if o['fog'] is None else o['fog']
     grid = map_data['grid']
@@ -295,8 +307,9 @@ def build_ops(map_data, profile, size, ox, oy, opts=None):
                                       'px': max(7, int(size * 0.34)), 'color': '#ffffff', 'shadow': '#111827',
                                       'font': 'label', 'bold': True})
 
-            if o['coords']:
-                top.append({'t': 'text', 'x': cx, 'y': cy - 0.66 * size, 'text': f'{q},{r}',
+            if o['coords'] and (o['coords'] != 'explored' or cell.get('explored')):
+                top.append({'t': 'text', 'x': cx, 'y': cy - 0.66 * size,
+                            'text': coord_label(q, r, o['coords_format']),
                             'px': max(7, int(size * 0.24)), 'color': '#e5e7eb', 'shadow': '#111827',
                             'font': 'label'})
 
