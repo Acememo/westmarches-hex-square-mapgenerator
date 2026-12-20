@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+
+# virtual environment made by setup.bat
+.venv/
+
+# PyInstaller output
+build/
+dist/

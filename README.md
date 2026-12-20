@@ -1,6 +1,6 @@
 # West Marches Hex & Square Map Generator (CustomTkinter Edition)
 
-A desktop app with a dark theme that generates hex **or square** exploration maps for D&D West Marches style campaigns, with real height data, setting-specific flavour, a 3D view, and exports to Foundry VTT and TaleSpire.
+A desktop app with a dark theme that generates hex **or square** exploration maps for D&D West Marches style campaigns, with real height data, setting-specific flavour, a 3D view, and exports to Foundry VTT, Roll20 and TaleSpire.
 
 > **This is a fork** of [Caliban0101/westmarches-hexmapgenerator](https://github.com/Caliban0101/westmarches-hexmapgenerator). The original is a single-file hex map generator with a fixed set of biomes. This fork adds everything listed under [What's new in this fork](#whats-new-in-this-fork); the rest of this README describes the app as it is now.
 
@@ -20,8 +20,9 @@ Compared with the original repository:
 | Places | One list of custom locations | **Unique places** (placed exactly once each) and **repeatable places**; **Save/Load Places** and **Save/Load Factions** |
 | Map screen | Scrolling only | **Zoom** (mouse wheel around the pointer, − / + / Fit / 1:1 buttons), drag to pan, **🔁 Regenerate** with the same settings, **Height View** and hillshading |
 | 3D | — | **Tilted 3D view** you can rotate 360°, tilt, exaggerate, zoom and save as PNG |
-| Export | JSON save | **Foundry VTT scene** (image + scene file, grid aligned for v11-v13) and **TaleSpire slabs** built from real tiles, with a per-cell reveal kit for fog of war |
-| Code | One file | Split into modules (`map_generation.py`, `setting_data.py`, `render.py`, `view3d.py`, `shape_editor.py`, `foundry_export.py`, `talespire_export.py`); Pillow added as a dependency |
+| Export | JSON save | **Foundry VTT scene** (image + scene file, grid aligned for v11-v13), **Roll20 page** (Universal VTT file sized to Roll20's grid) and **TaleSpire slabs** built from real tiles, with a per-cell reveal kit for fog of war |
+| Install | `pip install` by hand | **setup.bat** makes a private `.venv` with the requirements; **run.bat** starts the app from it |
+| Code | One file | Split into modules (`map_generation.py`, `setting_data.py`, `render.py`, `view3d.py`, `shape_editor.py`, `foundry_export.py`, `roll20_export.py`, `talespire_export.py`); Pillow added as a dependency |
 
 Maps saved with the original app still load.
 
@@ -60,9 +61,23 @@ The app uses **CustomTkinter** for a modern interface:
 - **Custom Factions** and **Custom Places** – places come in two lists: **unique** places (each placed exactly once) and **repeatable** places (can turn up many times). **Save/Load Factions** and **Save/Load Places** buttons (JSON or text)
 - **Fog of War**, **Notes**, **Save/Load Maps** (older maps still load)
 - **Foundry VTT export** – a map image plus a scene file with a matching hex grid and map pins
+- **Roll20 export** – a Universal VTT file for Roll20's Upload Background: a new page with the map sized to Roll20's hex or square grid
 - **TaleSpire export** – the map built from real TaleSpire tiles and props as paste-ready slabs, with a per-hex reveal kit for fog of war
 
 ## Installation & Running
+
+### Quick start on Windows: setup.bat and run.bat
+
+1. Install [Python](https://www.python.org/downloads/) 3.8 or newer. In the installer tick **Add python.exe to PATH** (and keep **tcl/tk and IDLE** ticked).
+2. Double-click **`setup.bat`**. It creates a private Python environment in a `.venv` folder next to the app and installs the requirements into it, so nothing is installed into your main Python. Run it again any time to repair or update the environment.
+3. Double-click **`run.bat`** to start the app. If the environment isn't set up yet it offers to run `setup.bat` first. `run.bat console` (from a Command Prompt) keeps a console window open, which shows any error messages.
+
+On macOS or Linux the same thing by hand:
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python hex_map_generator.py
+```
 
 ### Option 1: Run the Python Script Directly
 
@@ -171,6 +186,7 @@ python hex_map_generator.py
   - **🌫️ Toggle Fog** shows or hides unexplored hexes
   - **⛰ Height View** colours hexes by elevation and prints the height of each hex
   - **🧊 3D** opens the tilted perspective view (see below)
+  - **🐉 Roll20** exports the map for Roll20 (see below)
   - **🏰 TaleSpire** exports the map as TaleSpire slabs (see below)
   - **🔁 Regenerate** makes a new map with the same settings and a new seed (the seed is shown top right; type it into Map Setup to get that map back). If an open 3D view is showing, it switches to the new map and keeps the camera
 - **Legend**: The terrains and subtypes on this map, plus the symbol key
@@ -232,6 +248,23 @@ Options: **tiles per hex** (3–12; 1 tile = 5 ft), **tallest ground** in tiles,
 - `<name>-talespire-reveal.txt` – the reveal kit
 
 Notes: TaleSpire has one water level per board. Set it just above the sea floor for seas; lakes above sea level appear as dug hollows. Very large maps (more than ~300 tiles across) can't be seen from a single spot in TaleSpire. The slabs use TaleSpire's published slab format (version 2) and built-in assets only, so no mods are needed.
+
+## Roll20 Export
+
+Click **🐉 Roll20** on the map screen. Roll20 shows a map as a picture on a page, with its own grid drawn on top, so the export draws the picture to line up exactly with Roll20's grid:
+- **Square maps**: one grid square per cell.
+- **Hex maps** use Roll20's **Hex (H)** grid (flat-topped hexes in columns, the same layout as the app). Roll20 has two hex grids, so pick the one your game uses:
+  - **Jumpgate** (Roll20's current engine) draws regular hexes, as wide across the flats as one grid square.
+  - **Legacy** (older games) draws slightly irregular hexes. The picture is stretched 0.8% sideways to match, and you set the cell width to 0.8784171527.
+
+The geometry comes from the hex grid values used by Roll20's own Hexploration mod script.
+
+The export writes three files:
+- `<name>-roll20.uvtt` – a **Universal VTT** file with the picture and its grid size. In Roll20 open the **Page Menu**, choose **Upload Background** and pick it: Roll20 makes a new page with the map on the Map layer and sets the page size and grid size. On a hex map, then open **Page Settings > Grid** and set the type to **Hex (H)** (for Legacy, also set the cell width as above), and set the page scale (for example 6 mi per cell).
+- `<name>-roll20.png` (or `.jpg`) – the same picture, if you'd rather upload it yourself. The `.txt` file gives the page size, grid settings and image dimensions to use.
+- `<name>-roll20.txt` – these steps, plus every settlement and place with its position on the page (as a GM list, explored cells only, or none).
+
+Options: picture pixels per cell (50–200; more is sharper but bigger), PNG or JPEG, fog of war baked into the picture (a player map), and settlement names on or off. Roll20 accepts uploads of up to 20 MB (Free), 50 MB (Plus) or 100 MB (Pro); the export warns when the file is bigger, or when the picture is over 8192 px on a side. Roll20's own **Fog of War** / **Explorer Mode** (Plus and Pro) can hide the map until the party explores it. If the grid is slightly off anyway, Roll20's **Grid Alignment** tool (Ctrl+Shift+A) can nudge it.
 
 ## Foundry VTT Export
 
@@ -328,7 +361,9 @@ Each cell contains:
 - `foundry_export.py` – Foundry VTT scene export
 - `view3d.py` – the 3D tilted perspective view
 - `shape_editor.py` – map shape from an image
+- `roll20_export.py` – Roll20 export (Universal VTT file and picture)
 - `talespire_export.py` – TaleSpire slab export
+- `setup.bat` / `run.bat` – Windows: create the `.venv` and install requirements / start the app from it
 
 ## Tips for West Marches Campaigns
 
@@ -342,12 +377,14 @@ Each cell contains:
 ## Troubleshooting
 
 **"No module named 'customtkinter'" error:**
-```bash
-pip install customtkinter
-```
+- Start the app with `run.bat` (after `setup.bat`), or install the requirements: `pip install -r requirements.txt`
+
+**setup.bat says Python or tkinter is missing:**
+- Install Python from python.org with **Add python.exe to PATH** ticked; for tkinter, run the installer again, choose **Modify** and tick **tcl/tk and IDLE**
+- If `.venv` gets into a bad state, delete the `.venv` folder and run `setup.bat` again
 
 **CustomTkinter installation fails:**
-- Ensure you have Python 3.7+
+- Ensure you have Python 3.8+
 - Try: `pip install --upgrade pip` then retry
 
 **Executable won't run:**
@@ -359,8 +396,13 @@ pip install customtkinter
 - Make sure the scene uses the image from the *same* export as the JSON (the names share the export date/time)
 - Import into a new scene, and pick the matching **Foundry version** in the export dialog
 
+**Roll20 grid doesn't line up with the map:**
+- On a hex map, set the page grid to **Hex (H)**, not Hex (V)
+- Check you exported for the right engine: Legacy needs the cell width from the export (0.8784171527); Jumpgate keeps it as Roll20 set it
+- If you uploaded the picture by hand, give it exactly the dimensions in the `.txt` file and put its top-left corner on the page's top-left corner
+
 **Map looks too small/large:**
-- Adjust hex size in Settings before generating
+- Zoom with the mouse wheel or the − / + / Fit buttons, or change the default cell size in Settings
 - Or regenerate with different map dimensions
 
 ## Dependencies

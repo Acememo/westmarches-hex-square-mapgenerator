@@ -21,6 +21,7 @@ import customtkinter as ctk
 
 import foundry_export
 import render
+import roll20_export
 import setting_data as sd
 import talespire_export
 import view3d
@@ -1076,6 +1077,7 @@ class HexMapApp:
             ("💾 Save", 80, None, self.export_map),
             ("🎲 Foundry", 100, "#b45309", self.open_foundry_dialog),
             ("🏰 TaleSpire", 108, "#0f766e", self.open_talespire_dialog),
+            ("🐉 Roll20", 92, "#9d174d", self.open_roll20_dialog),
             ("👁 Reveal", 90, "green", self.reveal_selected_hex),
             ("🔒 Hide", 80, "red", self.hide_selected_hex),
             ("🌫️ Fog", 76, "#8b5cf6", self.toggle_fog_of_war),
@@ -1086,7 +1088,7 @@ class HexMapApp:
             kw = {'fg_color': color, 'hover_color': render.blend(color if color.startswith('#') else
                                                                  {'green': '#008000', 'red': '#cc0000'}[color],
                                                                  '#000000', 0.25)} if color else {}
-            ctk.CTkButton(top_bar, text=text, width=width, command=cmd, **kw).pack(side='left', padx=4)
+            ctk.CTkButton(top_bar, text=text, width=width, command=cmd, **kw).pack(side='left', padx=3)
         seed = self.map_data.get('seed')
         ctk.CTkLabel(top_bar, text=self.map_title() + (f"  ·  seed {seed}" if seed else ''),
                      font=("Arial", 12, "bold")).pack(side='right', padx=10)
@@ -1844,6 +1846,126 @@ class HexMapApp:
 
         ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="green",
                       hover_color="dark green", command=do_export).pack(pady=15)
+
+    # ------------------------------------------------------------- Roll20
+    def open_roll20_dialog(self):
+        if not self.map_data:
+            return
+        win = ctk.CTkToplevel(self.root)
+        win.title("Export to Roll20")
+        win.geometry("540x640")
+        win.transient(self.root)
+        win.after(150, lambda: (win.grab_set(), win.focus_force()))
+        cw, cws = self.cell_word(), self.cells_word(self.map_data.get('grid_type'))
+        hexy = cw == 'hex'
+        name_var = tk.StringVar(value=f"{self.map_title()} {cw} map")
+        px_var = tk.IntVar(value=100)
+        engine_var = tk.StringVar(value='Jumpgate (current Roll20)')
+        format_var = tk.StringVar(value='PNG')
+        dist_var = tk.StringVar(value='6')
+        units_var = tk.StringVar(value='mi')
+        places_var = tk.StringVar(value='All (GM list)')
+        fog_var = tk.BooleanVar(value=False)
+        labels_var = tk.BooleanVar(value=True)
+
+        ctk.CTkLabel(win, text="Export to Roll20", font=("Arial", 18, "bold")).pack(pady=(15, 4))
+        ctk.CTkLabel(win, text="Makes a Universal VTT file for Roll20's Upload Background: a new page with the "
+                               "map already sized to Roll20's grid.", font=("Arial", 11), wraplength=480).pack(
+            pady=(0, 10))
+        form = ctk.CTkFrame(win)
+        form.pack(fill='x', padx=20)
+
+        def row(label, widget_fn):
+            f = ctk.CTkFrame(form, fg_color='transparent')
+            f.pack(fill='x', pady=4, padx=10)
+            ctk.CTkLabel(f, text=label, width=170, anchor='w').pack(side='left')
+            w = widget_fn(f)
+            w.pack(side='left', fill='x', expand=True)
+            return w
+
+        row("Page name:", lambda f: ctk.CTkEntry(f, textvariable=name_var))
+        if hexy:
+            row("Roll20 grid engine:", lambda f: ctk.CTkOptionMenu(
+                f, values=['Jumpgate (current Roll20)', 'Legacy'], variable=engine_var))
+        px_label = ctk.CTkLabel(form, text='', font=("Arial", 10), anchor='w', justify='left', wraplength=460)
+
+        def update_size(*_):
+            try:
+                geo = roll20_export.page_geometry(self.map_data, px_var.get(),
+                                                  'legacy' if engine_var.get() == 'Legacy' else 'jumpgate')
+            except (tk.TclError, ValueError):
+                return
+            mp = geo['w'] * geo['h'] / 1e6
+            px_label.configure(text=f"{px_var.get()} px per {cw} → picture {geo['w']} × {geo['h']} px "
+                                    f"({mp:.0f} megapixels), page {geo['units_w']} × {geo['units_h']} units"
+                               + ("  ⚠ large" if max(geo['w'], geo['h']) > roll20_export.BIG_SIDE else ''))
+
+        def px_row(f):
+            fr = ctk.CTkFrame(f, fg_color='transparent')
+            ctk.CTkSlider(fr, from_=50, to=200, number_of_steps=30, variable=px_var,
+                          command=lambda v: (px_var.set(int(round(v / 5) * 5)), update_size())).pack(
+                side='left', fill='x', expand=True)
+            ctk.CTkLabel(fr, textvariable=px_var, width=36).pack(side='left')
+            return fr
+        row(f"Picture px per {cw}:", px_row)
+        px_label.pack(fill='x', padx=12, pady=(0, 4))
+        engine_var.trace_add('write', update_size)
+        update_size()
+        row("Image format:", lambda f: ctk.CTkOptionMenu(f, values=['PNG', 'JPEG (smaller)'], variable=format_var))
+        row(f"Distance per {cw}:", lambda f: ctk.CTkEntry(f, textvariable=dist_var, width=80))
+        row("Distance units:", lambda f: ctk.CTkEntry(f, textvariable=units_var, width=80))
+        row("Places list:", lambda f: ctk.CTkOptionMenu(
+            f, values=['All (GM list)', f'Explored {cws} only', 'None'], variable=places_var))
+        ctk.CTkCheckBox(win, text="Bake fog of war into the picture (player map)", variable=fog_var).pack(
+            anchor='w', padx=40, pady=(12, 4))
+        ctk.CTkCheckBox(win, text="Show settlement names on the picture", variable=labels_var).pack(
+            anchor='w', padx=40, pady=4)
+        ctk.CTkLabel(win, text=("Jumpgate is Roll20's current engine. Pick Legacy only for an older game that "
+                                "hasn't moved to Jumpgate: its hex grid is slightly irregular, and the picture "
+                                "is drawn to match it." if hexy else
+                                "Square maps line up the same way on Jumpgate and legacy games."),
+                     font=("Arial", 10), wraplength=470, justify='left').pack(padx=20, pady=(8, 4))
+
+        def do_export():
+            try:
+                distance = float(dist_var.get())
+            except ValueError:
+                messagebox.showerror("Roll20 Export", "Distance must be a number.", parent=win)
+                return
+            out_dir = filedialog.askdirectory(title="Choose a folder for the Roll20 files", parent=win)
+            if not out_dir:
+                return
+            places = {'All (GM list)': 'all', 'None': 'none'}.get(places_var.get(), 'explored')
+            try:
+                res = roll20_export.export(
+                    self.map_data, self.profile, out_dir, name_var.get() or f'{cw} map', px_per_cell=px_var.get(),
+                    engine='legacy' if hexy and engine_var.get() == 'Legacy' else 'jumpgate',
+                    image_format='jpg' if format_var.get().startswith('JPEG') else 'png',
+                    fog=fog_var.get(), labels=labels_var.get(), distance=distance,
+                    units=units_var.get() or 'mi', places=places)
+            except Exception as e:
+                messagebox.showerror("Roll20 Export", f"Export failed:\n{e}", parent=win)
+                return
+            win.destroy()
+            geo = res['geometry']
+            steps = ["1. In Roll20 open the Page Menu, choose Upload Background and pick the .uvtt file."]
+            if hexy and geo['cell_width'] != 1:
+                steps.append(f"2. Page Settings > Grid: type Hex (H), and multiply the cell width by "
+                             f"{geo['cell_width']:.10f} (if it is 1, enter {geo['cell_width']:.10f}).")
+            elif hexy:
+                steps.append("2. Page Settings > Grid: set the type to Hex (H). Leave the cell width as it is.")
+            steps.append(f"{len(steps) + 1}. Set the page scale to {distance:g} {units_var.get() or 'mi'} per cell.")
+            msg = ("Files written:\n  " + "\n  ".join(os.path.basename(p) for p in res['paths'])
+                   + f"\n\nUpload size {res['uvtt_mb']:.1f} MB (Roll20 allows 20 MB on Free, 50 MB on Plus, "
+                     f"100 MB on Pro).\n\n" + "\n".join(steps)
+                   + "\n\nThe .txt file has these steps, the settings for uploading the picture by hand, and "
+                     "where each settlement and place is on the page.")
+            if res['warnings']:
+                msg = "\n".join(res['warnings']) + "\n\n" + msg
+            messagebox.showinfo("Roll20 Export", msg)
+
+        ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="#9d174d",
+                      hover_color="#831843", command=do_export).pack(pady=15)
 
 
 def main():
