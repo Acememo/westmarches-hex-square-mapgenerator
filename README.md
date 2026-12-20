@@ -18,7 +18,8 @@ Compared with the original repository:
 | Climate | — | Cold / Temperate / Warm / Tropical |
 | Map shape | Rectangle | **Shape from an image**: trace an island or region from any map picture, edit it freehand, pick the scale |
 | Places | One list of custom locations | **Unique places** (placed exactly once each) and **repeatable places**; **Save/Load Places** and **Save/Load Factions** |
-| Map screen | Scrolling only | **Zoom** (mouse wheel around the pointer, − / + / Fit / 1:1 buttons), drag to pan, **🔁 Regenerate** with the same settings, **Height View** and hillshading |
+| Map screen | Scrolling only | **Zoom** (mouse wheel around the pointer, − / + / Fit / 1:1 buttons), drag to pan, **🔁 Regenerate** with the same settings, **Height View** and hillshading, **🔎 Find a place** (jump to each unique place, landmark or settlement) |
+| Water editing | — | **🖌 Paint water**: paint lakes, sea, springs or dry land by hand; the app works out where the water flows from the heights |
 | 3D | — | **Tilted 3D view** you can rotate 360°, tilt, exaggerate, zoom and save as PNG |
 | Export | JSON save | **Foundry VTT scene** (image + scene file, grid aligned for v11-v13), **Roll20 page** (Universal VTT file sized to Roll20's grid) and **TaleSpire slabs** built from real tiles, with a per-cell reveal kit for fog of war |
 | Install | `pip install` by hand | **setup.bat** makes a private `.venv` with the requirements; **run.bat** starts the app from it |
@@ -58,6 +59,8 @@ The app uses **CustomTkinter** for a modern interface:
 - **Configurable Map Size** and an optional **seed** to reproduce a map
 - **Hexes or squares** – generate the map on a hex grid or a square grid; everything (rivers, 3D view, map shapes, Foundry and TaleSpire exports) works with both
 - **Zoom** – mouse wheel zooms around the pointer, **− / + / Fit / 1:1** buttons on the map, drag to pan
+- **Paint water** – paint lakes, sea, springs or dry land on a generated map; lakes fill their basin and drain through an outlet river, springs send a river downhill
+- **Find a place** – jump to each unique place, landmark or settlement, with gold rings showing where they all are
 - **Custom Factions** and **Custom Places** – places come in two lists: **unique** places (each placed exactly once) and **repeatable** places (can turn up many times). **Save/Load Factions** and **Save/Load Places** buttons (JSON or text)
 - **Fog of War**, **Notes**, **Save/Load Maps** (older maps still load)
 - **Foundry VTT export** – a map image plus a scene file with a matching hex grid and map pins
@@ -150,6 +153,8 @@ python hex_map_generator.py
 - **⚙ Settings**: Configure the default cell size and display options
 
 ### 2. Map Setup
+Each part of the setup page is its own bordered panel with a header bar and icon, so the sections are easy to tell apart.
+
 - **Map Size**: Set the width and height (5-80 cells each) and, optionally, a seed
 - **Grid**: **Hexes** or **Squares**. Square maps use the 8-way grid: a diagonal step counts as one move (the D&D 5e rule), and rivers can flow diagonally through a corner. Coasts, borders and cliff walls follow the square edges. Switching the grid with a custom shape redraws the shape with the new cells at the same scale
 - **Map Shape**: Keep the rectangle, or click **🖼 Shape from Image…** to trace a shape from a map picture (see below). **✏ Edit Shape** reopens it, **▭ Rectangle** goes back to a plain map
@@ -189,6 +194,8 @@ python hex_map_generator.py
   - **🐉 Roll20** exports the map for Roll20 (see below)
   - **🏰 TaleSpire** exports the map as TaleSpire slabs (see below)
   - **🔁 Regenerate** makes a new map with the same settings and a new seed (the seed is shown top right; type it into Map Setup to get that map back). If an open 3D view is showing, it switches to the new map and keeps the camera
+- **🔎 Find a place** (top of the sidebar): pick **★ Unique places**, **✪ Landmarks** or **⌂ Settlements**, then choose a name or step through them with **◀ ▶**. The map scrolls to it, selects it and flashes a ring around it; the count shows how many are explored. **Ring them** draws a gold ring around every place of that kind
+- **🖌 Paint water** (top-left of the map): see [Painting Water](#painting-water)
 - **Legend**: The terrains and subtypes on this map, plus the symbol key
 - **Notes Panel**: terrain and subtype, elevation, climate, river (name and flow direction), lake or sea name and depth, settlements, POIs, and your own notes
 - **💾 Save Map**: Save your map as a JSON file for later use
@@ -201,6 +208,27 @@ python hex_map_generator.py
 - **Elevation Shading**: Hillshade the map from the height data
 - **Show Rivers** and **Show Settlement Names**
 - **Elevation units**: metres or feet
+
+## Painting Water
+
+Click **🖌 Paint water** on the map screen to paint water by hand. Pick a tool and a brush size (1–3 cells across), then click or drag on the map; right-drag still pans and the wheel still zooms.
+
+| Tool | What happens |
+|---|---|
+| 🏞 **Lake** | The painted cells become a lake. The water fills the basin up to its lowest edge (the spill point) and leaves through an outlet river that runs downhill. If the basin around it is lower, the lake can spread a little to fill it. A lake touching the sea joins the sea |
+| 🌊 **Sea** | The cells become sea, deepening away from the shore |
+| 💧 **Spring** | A river rises in that cell and runs downhill until it meets another river, a lake, the sea or the map edge |
+| ⛰ **Land** | Dries cells out (sea or lake become land, taking the terrain around them) |
+| ✕ **Spring** | Removes a spring |
+
+After each stroke the app works out the flow from the heights again (untick **Work out the flow after each stroke** to paint several strokes first, then press **💧 Work out flow**):
+- every river runs downhill, every lake is level and drains through its outlet, and no land sits below sea level - the same rules the generator follows
+- **Keep rivers from rainfall** keeps the rivers that rain on the land produces; untick it to keep only rivers from springs and lake outlets
+- water that is still there keeps its name; new lakes, seas and rivers get names from the setting
+- subtypes that depend on water (Floodplain, River Gorge, Oasis...) are updated where needed
+- settlements are never flooded
+
+**↶ Undo** goes back one step (up to 15). Painted water is saved with the map, and the 3D view updates as you paint. Planes without flowing water (Limbo, Acheron, Mechanus) have nothing to paint.
 
 ## Map Shape from an Image
 

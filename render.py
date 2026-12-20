@@ -238,6 +238,11 @@ def build_ops(map_data, profile, size, ox, oy, opts=None):
                     in_pt = _edge_mid(tuple(d), (q, r), size, ox, oy, G)
                     rivers.append({'t': 'line', 'pts': [in_pt, (cx, cy), out_pt], 'color': river_color,
                                    'width': w, 'smooth': True})
+                if cell.get('spring'):       # a hand-placed spring: a small pool where the river starts
+                    rad = max(2.5, size * 0.16)
+                    rivers.append({'t': 'poly', 'pts': [(cx + rad * math.cos(k * math.pi / 5),
+                                                         cy + rad * math.sin(k * math.pi / 5)) for k in range(10)],
+                                   'fill': river_color, 'outline': '#f8fafc', 'width': max(1, size * 0.04)})
 
             # Terrain glyphs, settlements, POIs
             if o['height_view']:

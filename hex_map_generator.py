@@ -17,6 +17,8 @@ import tkinter as tk
 from datetime import datetime
 from tkinter import filedialog, messagebox
 
+import copy
+
 import customtkinter as ctk
 
 import foundry_export
@@ -38,6 +40,12 @@ elif sys.platform == 'darwin':
     SYMBOL_FONT, LABEL_FONT = 'Apple Symbols', 'Helvetica'
 else:
     SYMBOL_FONT, LABEL_FONT = 'DejaVu Sans', 'DejaVu Sans'
+
+SECTION_BORDER = '#475569'           # setup screen section frames
+SECTION_BG = '#1e293b'
+SECTION_HEAD = '#334155'
+SECTION_ROW = '#243247'
+SECTION_ACCENT = '#38bdf8'
 
 ZOOM_MIN, ZOOM_MAX = 5, 140         # cell size limits (px) on the map screen
 ZOOM_STEP_WHEEL, ZOOM_STEP_BUTTON = 1.15, 1.35
@@ -111,6 +119,10 @@ class HexMapApp:
         self.view3d = None
         self.shape_state = None        # shape editor state, so "Edit Shape" reopens it
         self.zoom_size = None          # current cell size on the map screen (None = settings default)
+        self.paint_mode = False        # painting water on the map screen
+        self.paint_edits = {}          # (q, r) -> tool, not yet applied
+        self.paint_undo = []           # snapshots of (grid, water_bodies) before each change
+        self._flash_job = None
         self._zoom_job = None
         self._drag = None
 
@@ -123,11 +135,41 @@ class HexMapApp:
         for widget in self.container.winfo_children():
             widget.destroy()
 
+    SECTION_ICONS = {'Map Size': '📐', 'Map Shape': '🗺', 'Campaign Setting': '📜', 'Starting Direction': '🧭',
+                     'Dark Frontier Percentage': '☠', 'Terrain Height': '⛰', 'Terrain Types': '🌲',
+                     'Factions': '⚔', 'Custom Places': '★'}
+
     def section(self, parent, title):
-        frame = ctk.CTkFrame(parent)
-        frame.pack(fill='x', pady=(0, 15), padx=10)
-        ctk.CTkLabel(frame, text=title, font=("Arial", 14, "bold")).pack(pady=10)
-        return frame
+        """A clearly bordered block with a header bar, so each setup section stands apart."""
+        outer = ctk.CTkFrame(parent, border_width=2, border_color=SECTION_BORDER, corner_radius=12,
+                             fg_color=SECTION_BG)
+        outer.pack(fill='x', pady=(0, 18), padx=10)
+        head = ctk.CTkFrame(outer, fg_color=SECTION_HEAD, corner_radius=10)
+        head.pack(fill='x', padx=4, pady=(4, 0))
+        icon = self.SECTION_ICONS.get(title, '•')
+        ctk.CTkLabel(head, text=f"{icon}  {title}", font=("Arial", 15, "bold"), anchor='w').pack(
+            side='left', padx=14, pady=8)
+        ctk.CTkFrame(outer, height=3, fg_color=SECTION_ACCENT, corner_radius=2).pack(fill='x', padx=14,
+                                                                                     pady=(0, 10))
+        return outer
+
+    def tint_sections(self, scroll):
+        """Inner rows of each setup section take a shade of the section colour instead of plain grey."""
+        default = ctk.ThemeManager.theme['CTkFrame']['fg_color']
+        default_top = ctk.ThemeManager.theme['CTkFrame'].get('top_fg_color', default)
+
+        def walk(w):
+            for ch in w.winfo_children():
+                if isinstance(ch, ctk.CTkFrame) and not isinstance(ch, ctk.CTkScrollableFrame):
+                    try:
+                        if ch.cget('fg_color') in (default, default_top):
+                            ch.configure(fg_color=SECTION_ROW)
+                    except (tk.TclError, ValueError):
+                        pass
+                walk(ch)
+        for sec in scroll.winfo_children():
+            if isinstance(sec, ctk.CTkFrame) and sec.cget('fg_color') == SECTION_BG:
+                walk(sec)
 
     def current_setup_profile(self):
         setting = self.setup_data['setting']
@@ -343,6 +385,7 @@ class HexMapApp:
 
         ctk.CTkButton(scroll, text="▶ Generate Map", font=("Arial", 16, "bold"), height=50, fg_color="green",
                       hover_color="dark green", command=self.generate_map).pack(pady=20)
+        self.tint_sections(scroll)
 
         self.on_setting_change(initial=True)
         self.update_shape_ui()
@@ -1001,6 +1044,7 @@ class HexMapApp:
 
     def finish_generation(self, generator, profile, user_factions, keep_3d=False):
         grid = generator.generate()
+        self.paint_undo = []
         self.profile = profile
         self.map_data = {
             'version': 2,
@@ -1120,19 +1164,30 @@ class HexMapApp:
         ctk.CTkButton(zoom_bar, text="Fit", command=self.zoom_fit, **zb).pack(side='left', padx=2, pady=5)
         ctk.CTkButton(zoom_bar, text="1:1", command=self.zoom_reset, **zb).pack(side='left', padx=(2, 5), pady=5)
 
+        # water painting: a button over the map's top-left corner opens the brush palette
+        self.paint_mode = False
+        self.paint_edits = {}
+        self.paint_btn = ctk.CTkButton(canvas_container, text="🖌 Paint water", width=120, height=32,
+                                       font=("Arial", 12, "bold"), fg_color='#0369a1', hover_color='#075985',
+                                       command=self.toggle_paint_mode)
+        self.paint_btn.place(x=8, y=8)
+        self.paint_panel = self.build_paint_panel(canvas_container)
+
         sidebar = ctk.CTkFrame(content_frame, width=360)
         sidebar.pack(side='right', fill='y', padx=(5, 0))
         sidebar.pack_propagate(False)
 
-        ctk.CTkLabel(sidebar, text="Legend", font=("Arial", 16, "bold")).pack(pady=(10, 5))
-        self.legend_frame = ctk.CTkScrollableFrame(sidebar, width=340, height=260)
+        self.build_finder(sidebar)
+
+        ctk.CTkLabel(sidebar, text="Legend", font=("Arial", 16, "bold")).pack(pady=(6, 4))
+        self.legend_frame = ctk.CTkScrollableFrame(sidebar, width=340, height=170)
         self.legend_frame.pack(fill='x', pady=(0, 10), padx=10)
         self.build_legend()
 
-        ctk.CTkLabel(sidebar, text="Notes", font=("Arial", 16, "bold")).pack(pady=(10, 5))
+        ctk.CTkLabel(sidebar, text="Notes", font=("Arial", 16, "bold")).pack(pady=(4, 4))
         ctk.CTkLabel(sidebar, text=f"Select a {self.cell_word()} to view/edit notes · wheel = zoom, drag = pan",
                      font=("Arial", 10)).pack(pady=(0, 5))
-        self.notes_text = ctk.CTkTextbox(sidebar, width=340, height=250, font=("Arial", 11))
+        self.notes_text = ctk.CTkTextbox(sidebar, width=340, height=180, font=("Arial", 11))
         self.notes_text.pack(fill='both', expand=True, padx=10, pady=(0, 10))
         self.notes_text.insert('0.0', f'Click a {self.cell_word()} to view details and edit notes...')
         self.notes_text.configure(state='disabled')
@@ -1184,11 +1239,20 @@ class HexMapApp:
 
     def on_press(self, event):
         self.flush_zoom()
+        if self.paint_mode:
+            self.canvas.focus_set()
+            self._painting = True
+            self.paint_at(event)
+            return
         self._drag = (event.x, event.y, False)
         self.canvas.scan_mark(int(event.x), int(event.y))
         self.canvas.focus_set()
 
     def on_drag(self, event):
+        if self.paint_mode:
+            if getattr(self, '_painting', False):
+                self.paint_at(event)
+            return
         if not self._drag:
             return
         x0, y0, moved = self._drag
@@ -1200,6 +1264,12 @@ class HexMapApp:
         self.canvas.scan_dragto(int(event.x), int(event.y), gain=1)
 
     def on_release(self, event):
+        if self.paint_mode:
+            if getattr(self, '_painting', False):
+                self._painting = False
+                if self.paint_auto_var.get() and self.paint_edits:
+                    self.apply_paint()
+            return
         drag, self._drag = self._drag, None
         self.canvas.configure(cursor='')
         if drag and not drag[2]:
@@ -1456,6 +1526,8 @@ class HexMapApp:
             'terrain_glyphs': size >= 12, 'poi_marks': size >= 8,
         })
         self.draw_ops(ops)
+        self.draw_highlights()
+        self.draw_paint_preview()
         self.draw_selection()
         self.refresh_3d_view()
 
@@ -1486,6 +1558,326 @@ class HexMapApp:
             cx, cy = G.center(q, r, size)
             pts = [v for p in G.corners(cx + self.margin, cy + self.margin, size) for v in p]
             self.canvas.create_polygon(pts, fill='', outline=render.SELECT_COLOR, width=3, tags='selection')
+
+    # ----------------------------------------------------------- find a place
+    FIND_KINDS = ('★ Unique places', '✪ Landmarks', '⌂ Settlements')
+
+    def build_finder(self, sidebar):
+        box = ctk.CTkFrame(sidebar, border_width=1, border_color='#4b5563', corner_radius=8)
+        box.pack(fill='x', padx=10, pady=(10, 2))
+        head = ctk.CTkFrame(box, fg_color='transparent')
+        head.pack(fill='x', padx=8, pady=(6, 2))
+        ctk.CTkLabel(head, text="🔎 Find a place", font=("Arial", 14, "bold")).pack(side='left')
+        self.find_highlight_var = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(head, text="Ring them", width=20, checkbox_width=18, checkbox_height=18,
+                        font=("Arial", 11), variable=self.find_highlight_var,
+                        command=self.draw_highlights).pack(side='right')
+        row1 = ctk.CTkFrame(box, fg_color='transparent')
+        row1.pack(fill='x', padx=8, pady=2)
+        self.find_kind_var = tk.StringVar(value=self.FIND_KINDS[0])
+        ctk.CTkOptionMenu(row1, values=list(self.FIND_KINDS), variable=self.find_kind_var, width=170,
+                          command=lambda _v: self.refresh_finder()).pack(side='left')
+        self.find_count = ctk.CTkLabel(row1, text='', font=("Arial", 11))
+        self.find_count.pack(side='left', padx=8)
+        row2 = ctk.CTkFrame(box, fg_color='transparent')
+        row2.pack(fill='x', padx=8, pady=(2, 8))
+        ctk.CTkButton(row2, text="◀", width=30, command=lambda: self.step_place(-1)).pack(side='left')
+        self.find_name_var = tk.StringVar(value='')
+        self.find_menu = ctk.CTkOptionMenu(row2, values=[''], variable=self.find_name_var, width=240,
+                                           dynamic_resizing=False, command=lambda _v: self.go_to_place())
+        self.find_menu.pack(side='left', padx=4, fill='x', expand=True)
+        ctk.CTkButton(row2, text="▶", width=30, command=lambda: self.step_place(1)).pack(side='left')
+        self.refresh_finder()
+
+    def find_place_list(self):
+        """[(label, (q, r))] for the chosen kind of place, sorted by name."""
+        kind = self.find_kind_var.get() if getattr(self, 'find_kind_var', None) else self.FIND_KINDS[0]
+        out = []
+        for r, row in enumerate(self.map_data['grid']):
+            for q, c in enumerate(row):
+                hidden = '' if c.get('explored') else '  · unexplored'
+                if kind == self.FIND_KINDS[2]:
+                    st = c.get('settlement')
+                    if st:
+                        out.append((f"{st.get('name', 'Settlement')} ({st.get('type', '').lower()}){hidden}", (q, r)))
+                    continue
+                want = 'unique' if kind == self.FIND_KINDS[0] else 'landmark'
+                for i in (c.get('poi') or {}).get('items', []):
+                    if i.get('kind') == want:
+                        out.append((i['name'] + hidden, (q, r)))
+        out.sort(key=lambda e: e[0].lower())
+        return out
+
+    def refresh_finder(self):
+        if not getattr(self, 'find_menu', None):
+            return
+        self._find_entries = self.find_place_list()
+        labels = [e[0] for e in self._find_entries]
+        try:
+            if labels:
+                self.find_menu.configure(values=labels, state='normal')
+                if self.find_name_var.get() not in labels:
+                    self.find_name_var.set('Choose…')
+            else:
+                none = {self.FIND_KINDS[0]: "No unique places on this map",
+                        self.FIND_KINDS[1]: "No landmarks on this map"}.get(self.find_kind_var.get(),
+                                                                          "No settlements")
+                self.find_menu.configure(values=[none], state='disabled')
+                self.find_name_var.set(none)
+            explored = sum(1 for e in self._find_entries if not e[0].endswith('unexplored'))
+            self.find_count.configure(text=f"{len(labels)} · {explored} explored" if labels else '')
+        except tk.TclError:
+            return
+        self.draw_highlights()
+
+    def step_place(self, d):
+        entries = getattr(self, '_find_entries', [])
+        if not entries:
+            return
+        labels = [e[0] for e in entries]
+        cur = self.find_name_var.get()
+        i = labels.index(cur) + d if cur in labels else (0 if d > 0 else len(labels) - 1)
+        self.find_name_var.set(labels[i % len(labels)])
+        self.go_to_place()
+
+    def go_to_place(self):
+        entries = dict(getattr(self, '_find_entries', []))
+        target = entries.get(self.find_name_var.get())
+        if not target:
+            return
+        q, r = target
+        self.flush_zoom()
+        self.selected_hex = (q, r)
+        self.update_info_panel(q, r, self.map_data['grid'][r][q])
+        self.draw_selection()
+        G = grid_geometry(self.map_data)
+        size = self.cell_px()
+        x, y = G.center(q, r, size)
+        c = self.canvas
+        c.update_idletasks()
+        self._view_at(x + self.margin, y + self.margin, c.winfo_width() / 2, c.winfo_height() / 2)
+        self.flash_cell(q, r)
+        self.refresh_3d_view()
+
+    def flash_cell(self, q, r, times=6):
+        """Blink a large gold ring around a cell so it is easy to spot."""
+        c = self.canvas
+        if self._flash_job is not None:
+            try:
+                c.after_cancel(self._flash_job)
+            except (tk.TclError, ValueError):
+                pass
+            self._flash_job = None
+        c.delete('flash')
+        if times <= 0:
+            return
+        if times % 2 == 0:
+            G = grid_geometry(self.map_data)
+            size = self.cell_px()
+            x, y = G.center(q, r, size)
+            x, y = x + self.margin, y + self.margin
+            for k, w in ((2.6, 4), (1.8, 3)):
+                rad = size * k
+                c.create_oval(x - rad, y - rad, x + rad, y + rad, outline='#fbbf24', width=w, tags='flash')
+        self._flash_job = c.after(260, lambda: self.flash_cell(q, r, times - 1))
+
+    def draw_highlights(self):
+        """Gold rings around every place of the kind chosen in Find a place."""
+        c = getattr(self, 'canvas', None)
+        if c is None or not self.map_data or not hasattr(self, 'margin'):
+            return
+        try:
+            c.delete('highlight')
+            if not (getattr(self, 'find_highlight_var', None) and self.find_highlight_var.get()):
+                return
+            G = grid_geometry(self.map_data)
+            size = self.cell_px()
+            for _, (q, r) in getattr(self, '_find_entries', []):
+                x, y = G.center(q, r, size)
+                x, y = x + self.margin, y + self.margin
+                rad = size * 0.95
+                c.create_oval(x - rad, y - rad, x + rad, y + rad, outline='#111827', width=5, tags='highlight')
+                c.create_oval(x - rad, y - rad, x + rad, y + rad, outline='#fbbf24', width=2.5, tags='highlight')
+            c.tag_raise('selection')
+        except tk.TclError:
+            pass
+
+    # ------------------------------------------------------------ paint water
+    PAINT_TOOLS = (('🏞 Lake', 'lake'), ('🌊 Sea', 'sea'), ('💧 Spring', 'spring'),
+                   ('⛰ Land', 'land'), ('✕ Spring', 'unspring'))
+    PAINT_COLORS = {'lake': '#7dd3fc', 'sea': '#1e3a8a', 'land': '#a16207', 'spring': '#38bdf8',
+                    'unspring': '#ef4444'}
+
+    def build_paint_panel(self, parent):
+        cw = self.cell_word()
+        panel = ctk.CTkFrame(parent, fg_color='#111827', corner_radius=10, border_width=1, border_color='#0369a1')
+        head = ctk.CTkFrame(panel, fg_color='transparent')
+        head.pack(fill='x', padx=10, pady=(8, 2))
+        ctk.CTkLabel(head, text="🖌 Paint water", font=("Arial", 14, "bold")).pack(side='left')
+        ctk.CTkButton(head, text="Done", width=60, height=26, command=self.toggle_paint_mode).pack(side='right')
+        self.paint_tool_var = tk.StringVar(value=self.PAINT_TOOLS[0][0])
+        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.PAINT_TOOLS], variable=self.paint_tool_var,
+                               font=("Arial", 11)).pack(padx=10, pady=4)
+        row = ctk.CTkFrame(panel, fg_color='transparent')
+        row.pack(fill='x', padx=10, pady=2)
+        ctk.CTkLabel(row, text="Brush:", font=("Arial", 11)).pack(side='left')
+        self.paint_brush_var = tk.StringVar(value='1')
+        ctk.CTkSegmentedButton(row, values=['1', '2', '3'], variable=self.paint_brush_var, width=90).pack(
+            side='left', padx=6)
+        ctk.CTkLabel(row, text=f"({cw}s across)", font=("Arial", 10)).pack(side='left')
+        self.paint_keep_var = tk.BooleanVar(value=True)
+        self.paint_auto_var = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(panel, text="Keep rivers from rainfall", variable=self.paint_keep_var,
+                        font=("Arial", 11), command=lambda: self.apply_paint(force=True)).pack(
+            anchor='w', padx=12, pady=2)
+        ctk.CTkCheckBox(panel, text="Work out the flow after each stroke", variable=self.paint_auto_var,
+                        font=("Arial", 11)).pack(anchor='w', padx=12, pady=2)
+        row2 = ctk.CTkFrame(panel, fg_color='transparent')
+        row2.pack(fill='x', padx=10, pady=(4, 2))
+        ctk.CTkButton(row2, text="↶ Undo", width=80, command=self.undo_paint).pack(side='left')
+        ctk.CTkButton(row2, text="💧 Work out flow", width=130, fg_color='#0369a1', hover_color='#075985',
+                      command=lambda: self.apply_paint(force=True)).pack(side='left', padx=6)
+        self.paint_status = ctk.CTkLabel(panel, text="Paint on the map. Right-drag pans.", font=("Arial", 10),
+                                         wraplength=330, justify='left')
+        self.paint_status.pack(anchor='w', padx=12, pady=(2, 8))
+        return panel
+
+    def toggle_paint_mode(self):
+        if not self.map_data:
+            return
+        if not self.paint_mode and not self.profile.get('hydrology', True):
+            messagebox.showinfo("Paint water", f"{self.map_title()} has no rivers or lakes that flow, so there "
+                                               "is no water to paint here.")
+            return
+        if self.paint_mode and self.paint_edits:
+            self.apply_paint()
+        self.paint_mode = not self.paint_mode
+        if self.paint_mode:
+            self.paint_btn.place_forget()
+            self.paint_panel.place(x=8, y=8)
+            self.canvas.configure(cursor='pencil')
+            self.paint_status.configure(text=(f"Lake: the water fills the basin up to where it spills and drains "
+                                              f"away as a river. Spring: a river starts here and runs downhill. "
+                                              f"Land: dries a {self.cell_word()} out. Right-drag pans."))
+        else:
+            self.paint_panel.place_forget()
+            self.paint_btn.place(x=8, y=8)
+            self.canvas.configure(cursor='')
+            self.canvas.delete('paint')
+
+    def paint_cells(self, center):
+        """Cells under the brush around a centre cell."""
+        G = grid_geometry(self.map_data)
+        rad = int(self.paint_brush_var.get()) - 1
+        q0, r0 = center
+        W, H = self.map_data['width'], self.map_data['height']
+        out = []
+        for q in range(q0 - rad - 1, q0 + rad + 2):
+            for r in range(r0 - rad - 1, r0 + rad + 2):
+                if 0 <= q < W and 0 <= r < H and G.distance((q, r), center) <= rad:
+                    out.append((q, r))
+        return out
+
+    def paint_at(self, event):
+        hit = self.hex_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+        if not hit:
+            return
+        tool = dict(self.PAINT_TOOLS).get(self.paint_tool_var.get(), 'lake')
+        cells = [hit] if tool in ('spring', 'unspring') else self.paint_cells(hit)
+        new = False
+        for q, r in cells:
+            if self.map_data['grid'][r][q].get('terrain') == 'VOID':
+                continue
+            if self.paint_edits.get((q, r)) != tool:
+                self.paint_edits[(q, r)] = tool
+                new = True
+        if new:
+            self.draw_paint_preview()
+
+    def draw_paint_preview(self):
+        c = getattr(self, 'canvas', None)
+        if c is None:
+            return
+        c.delete('paint')
+        if not self.paint_edits:
+            return
+        G = grid_geometry(self.map_data)
+        size = self.cell_px()
+        for (q, r), tool in self.paint_edits.items():
+            x, y = G.center(q, r, size)
+            x, y = x + self.margin, y + self.margin
+            col = self.PAINT_COLORS[tool]
+            if tool in ('spring', 'unspring'):
+                rad = size * 0.35
+                c.create_oval(x - rad, y - rad, x + rad, y + rad, fill=col, outline='white', width=2, tags='paint')
+            else:
+                pts = [v for p in G.corners(x, y, size * 0.92) for v in p]
+                c.create_polygon(pts, fill=col, stipple='gray50', outline=col, width=2, tags='paint')
+
+    def apply_paint(self, force=False):
+        """Apply the painted water and work out the flow from the heights."""
+        if not self.map_data or (not self.paint_edits and not force):
+            return
+        md = self.map_data
+        self.paint_undo.append((copy.deepcopy(md['grid']), copy.deepcopy(md.get('water_bodies') or {}),
+                                md.get('river_threshold')))
+        del self.paint_undo[:-15]
+        edits, self.paint_edits = self.paint_edits, {}
+        try:
+            gen = MapGenerator.from_map(md, self.profile)
+            rep = gen.reflow_water(edits, keep_rivers=self.paint_keep_var.get())
+        except Exception as e:
+            self.paint_undo.pop()
+            messagebox.showerror("Paint water", f"Could not work out the water flow:\n{e}")
+            return
+        md['grid'] = gen.grid
+        md['water_bodies'] = gen.water_bodies
+        md['river_threshold'] = getattr(gen, 'river_threshold', md.get('river_threshold'))
+        md['water_edited'] = True
+        self.after_water_change()
+        cw = self.cell_word()
+        notes = [f"{rep['lakes']} lake{'s' if rep['lakes'] != 1 else ''}, "
+                 f"{rep['river_cells']} river {cw}{'es' if cw == 'hex' else 's'}, {rep['springs']} spring"
+                 f"{'s' if rep['springs'] != 1 else ''}."]
+        if rep['joined_sea']:
+            notes.append(f"{rep['joined_sea']} lake {cw}{'es' if cw == 'hex' else 's'} touching the sea joined it.")
+        if rep['skipped']:
+            notes.append(f"{rep['skipped']} settlement {cw}{'es' if cw == 'hex' else 's'} were left dry.")
+        try:
+            self.paint_status.configure(text=' '.join(notes))
+        except (tk.TclError, AttributeError):
+            pass
+
+    def undo_paint(self):
+        if self.paint_edits:
+            self.paint_edits = {}
+            self.draw_paint_preview()
+            return
+        if not self.paint_undo:
+            self.paint_status.configure(text="Nothing to undo.")
+            return
+        grid, wb, thr = self.paint_undo.pop()
+        self.map_data['grid'], self.map_data['water_bodies'], self.map_data['river_threshold'] = grid, wb, thr
+        self.after_water_change()
+        self.paint_status.configure(text=f"Undone. {len(self.paint_undo)} more step(s) can be undone.")
+
+    def after_water_change(self):
+        self.draw_map()
+        try:
+            for w in self.legend_frame.winfo_children():
+                w.destroy()
+            self.build_legend()
+        except (tk.TclError, AttributeError):
+            pass
+        if self.selected_hex:
+            q, r = self.selected_hex
+            self.update_info_panel(q, r, self.map_data['grid'][r][q])
+        if self.view3d is not None:
+            try:
+                self.view3d.retarget(reset_exaggeration=False)
+            except tk.TclError:
+                self.view3d = None
+        self.refresh_finder()
 
     def hex_at(self, x, y):
         """The cell (hex or square) under canvas point (x, y), or None."""
@@ -1561,6 +1953,8 @@ class HexMapApp:
             info += f"Water: {hex_data['water_name']}\n"
         if hex_data.get('river'):
             info += f"River: {self.describe_river(hex_data['river'], q, r)}\n"
+            if hex_data.get('spring'):
+                info += "Spring: the river rises here\n"
         info += "\n"
 
         s = hex_data.get('settlement')
@@ -1623,6 +2017,7 @@ class HexMapApp:
             data.setdefault('setting', 'generic')
             self.map_data = data
             self.zoom_size = None
+            self.paint_undo = []
             self.profile = sd.get_profile(data.get('setting', 'generic'), data.get('plane'))
             self.height_view = False
             self.show_map()

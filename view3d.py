@@ -310,10 +310,11 @@ class Terrain3DWindow:
         win.after(120, win.focus_force)
         self.request()
 
-    def retarget(self):
-        """Show the app's current map (after Regenerate) keeping the camera."""
+    def retarget(self, reset_exaggeration=True):
+        """Show the app's current map (after Regenerate or a water edit) keeping the camera."""
         self.scene = Scene3D(self.app.map_data, self.app.profile)
-        self.exag.set(self.scene.default_exaggeration())
+        if reset_exaggeration:
+            self.exag.set(self.scene.default_exaggeration())
         self.update_labels()
         self.win.title(f"3D View - {self.app.map_title()}")
         self.request()
