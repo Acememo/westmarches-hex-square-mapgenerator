@@ -19,7 +19,8 @@ Compared with the original repository:
 | Map shape | Rectangle | **Shape from an image**: trace an island or region from any map picture, edit it freehand, pick the scale |
 | Places | One list of custom locations | **Unique places** (placed exactly once each) and **repeatable places**; **Save/Load Places** and **Save/Load Factions** |
 | Map screen | Scrolling only | **Zoom** (mouse wheel around the pointer, − / + / Fit / 1:1 buttons), drag to pan, **🔁 Regenerate** with the same settings, **Height View** and hillshading, **🔎 Find a place** (jump to each unique place, landmark or settlement) |
-| Water editing | — | **🖌 Paint water**: paint lakes, sea, springs or dry land by hand; the app works out where the water flows from the heights |
+| Water editing | — | **🖌 Paint water**: paint lakes, sea, rivers, springs or dry land by hand; the app works out where the water flows from the heights |
+| Land editing | — | **⛏ Sculpt land**: raise, lower, smooth, flatten, slope, roughen or set the ground height; rivers and lakes follow the new heights |
 | 3D | — | **Tilted 3D view** you can rotate 360°, tilt, exaggerate, zoom and save as PNG |
 | Export | JSON save | **Foundry VTT scene** (image + scene file, grid aligned for v11-v13), **Roll20 page** (Universal VTT file sized to Roll20's grid) and **TaleSpire slabs** built from real tiles, with a per-cell reveal kit for fog of war |
 | Install | `pip install` by hand | **setup.bat** makes a private `.venv` with the requirements; **run.bat** starts the app from it |
@@ -59,7 +60,8 @@ The app uses **CustomTkinter** for a modern interface:
 - **Configurable Map Size** and an optional **seed** to reproduce a map
 - **Hexes or squares** – generate the map on a hex grid or a square grid; everything (rivers, 3D view, map shapes, Foundry and TaleSpire exports) works with both
 - **Zoom** – mouse wheel zooms around the pointer, **− / + / Fit / 1:1** buttons on the map, drag to pan
-- **Paint water** – paint lakes, sea, springs or dry land on a generated map; lakes fill their basin and drain through an outlet river, springs send a river downhill
+- **Paint water** – paint lakes, sea, rivers, springs or dry land on a generated map; lakes fill their basin and drain through an outlet river, painted rivers and springs run downhill
+- **Sculpt land** – reshape the ground with raise, lower, smooth, flatten, slope, roughen and set-height brushes; the water re-flows to match
 - **Find a place** – jump to each unique place, landmark or settlement, with gold rings showing where they all are
 - **Custom Factions** and **Custom Places** – places come in two lists: **unique** places (each placed exactly once) and **repeatable** places (can turn up many times). **Save/Load Factions** and **Save/Load Places** buttons (JSON or text)
 - **Fog of War**, **Notes**, **Save/Load Maps** (older maps still load)
@@ -195,7 +197,7 @@ Each part of the setup page is its own bordered panel with a header bar and icon
   - **🏰 TaleSpire** exports the map as TaleSpire slabs (see below)
   - **🔁 Regenerate** makes a new map with the same settings and a new seed (the seed is shown top right; type it into Map Setup to get that map back). If an open 3D view is showing, it switches to the new map and keeps the camera
 - **🔎 Find a place** (top of the sidebar): pick **★ Unique places**, **✪ Landmarks** or **⌂ Settlements**, then choose a name or step through them with **◀ ▶**. The map scrolls to it, selects it and flashes a ring around it; the count shows how many are explored. **Ring them** draws a gold ring around every place of that kind
-- **🖌 Paint water** (top-left of the map): see [Painting Water](#painting-water)
+- **🖌 Paint water** and **⛏ Sculpt land** (top-left of the map): see [Painting Water](#painting-water) and [Sculpting Land](#sculpting-land)
 - **Legend**: The terrains and subtypes on this map, plus the symbol key
 - **Notes Panel**: terrain and subtype, elevation, climate, river (name and flow direction), lake or sea name and depth, settlements, POIs, and your own notes
 - **💾 Save Map**: Save your map as a JSON file for later use
@@ -217,9 +219,10 @@ Click **🖌 Paint water** on the map screen to paint water by hand. Pick a tool
 |---|---|
 | 🏞 **Lake** | The painted cells become a lake. The water fills the basin up to its lowest edge (the spill point) and leaves through an outlet river that runs downhill. If the basin around it is lower, the lake can spread a little to fill it. A lake touching the sea joins the sea |
 | 🌊 **Sea** | The cells become sea, deepening away from the shore |
+| 〰 **River** | Draw the river's course cell by cell. It runs from the higher end of your stroke to the lower end (or into the sea or lake it reaches), and its bed is cut down where needed so it always runs downhill; where it can't be cut lower it runs on a raised bank. After your last cell it carries on downhill to the nearest river, lake, sea or map edge. It stays where you drew it when you edit the map again |
 | 💧 **Spring** | A river rises in that cell and runs downhill until it meets another river, a lake, the sea or the map edge |
 | ⛰ **Land** | Dries cells out (sea or lake become land, taking the terrain around them) |
-| ✕ **Spring** | Removes a spring |
+| ✕ **River** | Removes rivers: a painted river or spring is removed from that cell upstream, and no river from rainfall forms there or above it |
 
 After each stroke the app works out the flow from the heights again (untick **Work out the flow after each stroke** to paint several strokes first, then press **💧 Work out flow**):
 - every river runs downhill, every lake is level and drains through its outlet, and no land sits below sea level - the same rules the generator follows
@@ -229,6 +232,26 @@ After each stroke the app works out the flow from the heights again (untick **Wo
 - settlements are never flooded
 
 **↶ Undo** goes back one step (up to 15). Painted water is saved with the map, and the 3D view updates as you paint. Planes without flowing water (Limbo, Acheron, Mechanus) have nothing to paint.
+
+## Sculpting Land
+
+Click **⛏ Sculpt land** on the map screen to change the ground height. The map switches to the height colours while you sculpt (untick **Show heights** to keep the normal map). Changed cells are previewed as you drag; when you let go, the water re-flows to fit the new ground.
+
+| Tool | What it does |
+|---|---|
+| ⬆ **Raise** | Lifts the ground by the strength (a hill or ridge; with **Soft edges** the sides slope down) |
+| ⬇ **Lower** | Digs the ground down (a valley or basin) |
+| ≈ **Smooth** | Evens out bumps by blending each cell with its neighbours |
+| ▬ **Flatten** | Brings the ground to the height of the cell where the stroke starts (a plateau or terrace) |
+| ◢ **Slope** | Drag from one cell to another: an even slope between their two heights, as wide as the brush (a ramp, pass or valley floor) |
+| ✶ **Rough** | Random bumps up to the strength (crags, badlands) |
+| = **Set** | Sets the ground to the exact height typed in **Set height** |
+
+- **Brush** is 1 to 13 cells across; **Strength** is how far one stroke raises or lowers (5–600 m, or feet if your units are feet). In one stroke each cell is changed once, so drag freely; stroke again to go further.
+- Dry land stays above sea level and the sea floor stays under water (use Paint water's **Sea** and **Land** to change the coastline).
+- **Deep basins fill with water**: a hollow you dig at least 5 m deep fills to its brim and becomes a lake (untick to have the ground fill in instead). Lowering the edge of a lake can drain it; lakes you didn't touch keep their level.
+- Rivers re-flow to the new slopes; painted rivers stay on their course. Terrain types stay the same, and temperature and water-related subtypes update.
+- **↶ Undo** shares the 15 steps with Paint water.
 
 ## Map Shape from an Image
 
