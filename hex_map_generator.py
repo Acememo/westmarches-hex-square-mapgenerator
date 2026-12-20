@@ -106,6 +106,7 @@ class HexMapApp:
             'setting': 'generic',
             'plane': 'outlands',
             'gate_town': 'Random',
+            'layers': {},            # chosen layer per Planescape plane
             'seed': '',
             'frontier_pct': 40,
             'climate': 'temperate',
@@ -177,7 +178,8 @@ class HexMapApp:
     def current_setup_profile(self):
         setting = self.setup_data['setting']
         plane = self.setup_data['plane'] if setting == 'planescape' else None
-        return sd.get_profile(setting, plane)
+        layer = self.setup_data.get('layers', {}).get(plane) if plane else None
+        return sd.get_profile(setting, plane, layer)
 
     # ---------------------------------------------------------------- menu
     def show_menu(self):
@@ -268,15 +270,19 @@ class HexMapApp:
         ctk.CTkOptionMenu(self.plane_row, values=[n for _, n in sd.plane_choices()], variable=self.plane_var,
                           command=lambda _v: self.on_setting_change(), width=260).pack(side='left', padx=5)
 
-        self.gate_row = ctk.CTkFrame(set_frame)
-        ctk.CTkLabel(self.gate_row, text="Gate-town:", width=90, anchor='w').pack(side='left')
-        gate_values = ['Random'] + [f"{n} (gate to {p})" for n, p in sd.OUTLANDS_GATE_TOWNS]
+        # Layer of the chosen plane; on the Outlands the same box picks the gate-town instead
+        self.layer_row = ctk.CTkFrame(set_frame)
+        self.layer_title = ctk.CTkLabel(self.layer_row, text="Layer:", width=90, anchor='w')
+        self.layer_title.pack(side='left')
+        self.gate_values = ['Random'] + [f"{n} (gate to {p})" for n, p in sd.OUTLANDS_GATE_TOWNS]
         current_gate = self.setup_data.get('gate_town', 'Random')
-        gate_label = next((g for g in gate_values if g.startswith(current_gate + ' (')), 'Random')
-        self.gate_var = tk.StringVar(value=gate_label)
-        ctk.CTkOptionMenu(self.gate_row, values=gate_values, variable=self.gate_var, width=260).pack(side='left',
-                                                                                                    padx=5)
-        ctk.CTkLabel(self.gate_row, text="(your starting town)", font=("Arial", 10)).pack(side='left', padx=5)
+        self.gate_label = next((g for g in self.gate_values if g.startswith(current_gate + ' (')), 'Random')
+        self.layer_var = tk.StringVar(value='')
+        self.layer_menu = ctk.CTkOptionMenu(self.layer_row, values=[''], variable=self.layer_var, width=300,
+                                            dynamic_resizing=False, command=lambda _v: self.on_layer_change())
+        self.layer_menu.pack(side='left', padx=5)
+        self.layer_hint = ctk.CTkLabel(self.layer_row, text="", font=("Arial", 10))
+        self.layer_hint.pack(side='left', padx=5)
 
         self.climate_row = ctk.CTkFrame(set_frame)
         ctk.CTkLabel(self.climate_row, text="Climate:", width=90, anchor='w').pack(side='left')
@@ -420,7 +426,7 @@ class HexMapApp:
         try:
             self.setup_data['setting'] = SETTING_BY_NAME[self.setting_var.get()]
             self.setup_data['plane'] = PLANE_BY_NAME.get(self.plane_var.get(), 'outlands')
-            self.setup_data['gate_town'] = self.gate_var.get().split(' (')[0]
+            self.store_layer_choice()
             self.setup_data['start_direction'] = self.dir_var.get()
             self.setup_data['seed'] = self.seed_var.get().strip()
             self.setup_data['frontier_pct'] = int(self.frontier_var.get())
@@ -444,6 +450,46 @@ class HexMapApp:
             except tk.TclError:
                 pass
 
+    def store_layer_choice(self):
+        """Remember the layer (or, on the Outlands, the gate-town) shown in the layer box."""
+        plane = self.setup_data.get('plane')
+        value = self.layer_var.get()
+        if plane == 'outlands':
+            if value in self.gate_values:
+                self.setup_data['gate_town'] = value.split(' (')[0]
+                self.gate_label = value
+        else:
+            lid = dict((lab, i) for i, lab in sd.layer_choices(plane)).get(value)
+            if lid:
+                self.setup_data.setdefault('layers', {})[plane] = lid
+
+    def on_layer_change(self):
+        self.store_layer_choice()
+        self.on_setting_change()
+
+    def fill_layer_box(self, plane):
+        """Layers of the plane, or the gate-towns on the Outlands, in the one box."""
+        if plane == 'outlands':
+            self.layer_title.configure(text="Gate-town:")
+            self.layer_menu.configure(values=self.gate_values, state='normal')
+            self.layer_var.set(self.gate_label)
+            self.layer_hint.configure(text="(your starting town)")
+            return None
+        self.layer_title.configure(text="Layer:")
+        choices = sd.layer_choices(plane)
+        if not choices:
+            self.layer_menu.configure(values=['A single infinite layer'], state='disabled')
+            self.layer_var.set('A single infinite layer')
+            self.layer_hint.configure(text="(this plane has no layers)")
+            return None
+        labels = [lab for _, lab in choices]
+        lid = self.setup_data.setdefault('layers', {}).get(plane)
+        label = dict(choices).get(lid) or labels[0]
+        self.layer_menu.configure(values=labels, state='normal')
+        self.layer_var.set(label)
+        self.layer_hint.configure(text=f"({len(labels)} {'known ' if plane == 'abyss' else ''}layers)")
+        return dict((lab, i) for i, lab in choices)[label]
+
     def on_setting_change(self, initial=False):
         if not initial:
             self.store_terrain_choices()
@@ -451,16 +497,16 @@ class HexMapApp:
         plane = PLANE_BY_NAME.get(self.plane_var.get(), 'outlands')
         self.setup_data['setting'] = setting
         self.setup_data['plane'] = plane
-        profile = sd.get_profile(setting, plane)
+        layer = self.fill_layer_box(plane) if setting == 'planescape' else None
+        profile = sd.get_profile(setting, plane, layer)
 
         self.plane_row.pack_forget()
-        self.gate_row.pack_forget()
+        self.layer_row.pack_forget()
         self.climate_row.pack_forget()
         self.setting_desc.pack_forget()
         if setting == 'planescape':
             self.plane_row.pack(fill='x', padx=20, pady=5)
-            if plane == 'outlands':
-                self.gate_row.pack(fill='x', padx=20, pady=5)
+            self.layer_row.pack(fill='x', padx=20, pady=5)
         self.climate_row.pack(fill='x', padx=20, pady=5)
         desc = profile['desc']
         if setting == 'planescape':
@@ -507,7 +553,8 @@ class HexMapApp:
                                      checkmark_color='#111827' if render.luminance(t['color']) > 0.5 else '#ffffff')
                 cb.grid(row=i // 3, column=i % 3, sticky='w', padx=6, pady=3)
 
-        land = profile['land_order']
+        absent = {t for t, w in (profile.get('terrain_bias') or {}).items() if w == 0}
+        land = [t for t in profile['land_order'] if t not in absent]   # terrains this layer has
         group("Land", [t for t in land if not profile['terrains'][t]['perilous']])
         group(profile['perilous_label'], [t for t in land if profile['terrains'][t]['perilous']])
 
@@ -1089,7 +1136,7 @@ class HexMapApp:
                 "Regenerate Map", f"This map has notes or revealed {self.cells_word(md.get('grid_type'))} that will be lost. "
                                   "Regenerate anyway?"):
             return
-        profile = sd.get_profile(md.get('setting', 'generic'), md.get('plane'))
+        profile = sd.get_profile(md.get('setting', 'generic'), md.get('plane'), md.get('layer'))
         user_factions = md.get('user_factions', md.get('factions') or [])
         generator = MapGenerator(md['width'], md['height'], md.get('start_direction', 'W'), user_factions,
                                  md.get('custom_locations') or [], profile, md.get('enabled_terrains'),
@@ -1105,7 +1152,7 @@ class HexMapApp:
     def map_title(self):
         p = self.profile
         if p['setting'] == 'planescape':
-            return f"{p['plane_name']} ({p['layer']})"
+            return f"{p['plane_name']} — {p['layer'][0].upper() + p['layer'][1:]}"
         return p['name']
 
     def show_map(self, keep_3d=False):
@@ -2349,7 +2396,7 @@ class HexMapApp:
             self.map_data = data
             self.zoom_size = None
             self.paint_undo = []
-            self.profile = sd.get_profile(data.get('setting', 'generic'), data.get('plane'))
+            self.profile = sd.get_profile(data.get('setting', 'generic'), data.get('plane'), data.get('layer'))
             self.height_view = False
             self.show_map()
         except Exception as e:

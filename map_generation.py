@@ -331,6 +331,11 @@ class MapGenerator:
             self.enabled = [land[0]]
         self.standard = [t for t in self.enabled if not terrains[t]['perilous']]
         self.perilous = [t for t in self.enabled if terrains[t]['perilous']]
+        # terrains a Planescape layer does not have (weight 0) are left out where others remain
+        absent = {t for t, w in (self.profile.get('terrain_bias') or {}).items() if w == 0}
+        if absent:
+            self.standard = [t for t in self.standard if t not in absent] or self.standard
+            self.perilous = [t for t in self.perilous if t not in absent] or self.perilous
 
         water_cfg = self.profile['water']
         ew = set(enabled_water if enabled_water is not None else ['OCEAN', 'LAKE', 'RIVER'])
@@ -521,7 +526,10 @@ class MapGenerator:
         return factor
 
     def _pick_terrain(self, options: List[str], r: int) -> str:
-        weights = [self._climate_weight(t, r) for t in options]
+        bias = self.profile.get('terrain_bias') or {}
+        weights = [self._climate_weight(t, r) * bias.get(t, 1.0) for t in options]
+        if not any(w > 0 for w in weights):
+            weights = [self._climate_weight(t, r) for t in options]
         return self.rng.choices(options, weights=weights)[0]
 
     def _frontier_field(self):
@@ -704,7 +712,7 @@ class MapGenerator:
             extra = [s for s in adjacent if s in sides]
             if extra and rng.random() < 0.3:
                 chosen.append(rng.choice(extra))
-            frac = rng.uniform(0.15, 0.27)
+            frac = rng.uniform(*self.profile.get('sea_frac', (0.15, 0.27)))
             for q, r in self.cells():
                 drop = 0.0
                 for s in chosen:
@@ -1335,7 +1343,7 @@ class MapGenerator:
     def from_map(cls, map_data: dict, profile: Optional[dict] = None) -> 'MapGenerator':
         """A generator holding an existing map (for editing it), with the map's own settings."""
         md = map_data
-        profile = profile or sd.get_profile(md.get('setting', 'generic'), md.get('plane'))
+        profile = profile or sd.get_profile(md.get('setting', 'generic'), md.get('plane'), md.get('layer'))
         g = cls(md['width'], md['height'], md.get('start_direction', 'W'),
                 md.get('user_factions', md.get('factions') or []), md.get('custom_locations') or [], profile,
                 md.get('enabled_terrains'), md.get('enabled_water'), seed=md.get('seed') or 1,
@@ -1726,6 +1734,7 @@ class MapGenerator:
             'seed': self.seed,
             'setting': self.profile['setting'],
             'plane': self.profile.get('plane'),
+            'layer': self.profile.get('layer_key'),
             'enabled_terrains': self.enabled,
             'enabled_water': [w for w, on in (('OCEAN', self.use_ocean), ('LAKE', self.use_lake),
                                               ('RIVER', self.use_river)) if on],

@@ -1776,13 +1776,15 @@ SETTINGS = [
 _CACHE = {}
 
 
-def profile_key(setting, plane=None):
-    return f'{setting}:{plane}' if setting == 'planescape' else setting
+def profile_key(setting, plane=None, layer=None):
+    if setting != 'planescape':
+        return setting
+    return f'{setting}:{plane}:{layer}' if layer else f'{setting}:{plane}'
 
 
 def _finish(p):
     """Index terrains and add the water terrains."""
-    p['key'] = profile_key(p['setting'], p.get('plane'))
+    p['key'] = profile_key(p['setting'], p.get('plane'), p.get('layer_key'))
     p['land_order'] = [t['id'] for t in p['terrains']]
     p['terrains'] = {t['id']: t for t in p['terrains']}
     p['terrains']['LAKE'] = p['lake']
@@ -1801,16 +1803,21 @@ def _finish(p):
     return p
 
 
-def get_profile(setting='generic', plane=None):
+def get_profile(setting='generic', plane=None, layer=None):
+    """The profile for a setting; for Planescape a plane and optionally one of its layers."""
+    import planescape_layers as pl
     if setting not in dict(SETTINGS):
         setting = 'generic'
+    idx, spec = 0, None
     if setting == 'planescape':
         plane = plane or 'outlands'
         if plane not in dict((k, n) for k, n, _ in PLANE_BUILDERS):
             plane = 'outlands'
+        idx, spec = pl.layer_spec(plane, layer)
     else:
         plane = None
-    key = profile_key(setting, plane)
+    layer_key = spec['id'] if (spec and idx > 0) else None
+    key = profile_key(setting, plane, layer_key)
     if key not in _CACHE:
         if setting == 'generic':
             p = _generic_profile()
@@ -1818,8 +1825,69 @@ def get_profile(setting='generic', plane=None):
             p = _fr_profile()
         else:
             p = dict((k, b) for k, _, b in PLANE_BUILDERS)[plane]()
+            first = pl.LAYERS.get(plane, [None])[0]
+            _apply_layer(p, plane, idx, spec or first)
+            p['layer_key'] = layer_key
         _CACHE[key] = _finish(p)
     return _CACHE[key]
+
+
+def _apply_layer(p, plane, idx, spec):
+    """Turn a plane's first-layer profile into the profile of one of its layers."""
+    import planescape_layers as pl
+    if not spec:
+        return
+    p['layer_id'] = spec['id']
+    p['layer_number'] = spec.get('number')
+    if idx == 0:
+        if spec.get('landmarks') and not p.get('landmarks'):
+            p['landmarks'] = list(spec['landmarks'])
+        elif spec.get('landmarks'):
+            p['landmarks'] = list(p['landmarks']) + [l for l in spec['landmarks'] if l not in p['landmarks']]
+        return
+    name = spec['name']
+    if spec.get('number') is not None:
+        p['layer'] = f"layer {spec['number']}: {name}"
+    else:
+        p['layer'] = f"{name} ({pl.ORDINALS[idx] if idx < len(pl.ORDINALS) else str(idx + 1) + 'th'} layer)"
+    p['desc'] = spec.get('desc', p['desc'])
+    if 'climate' in spec:
+        p['climate'] = dict(p['climate'], base=spec['climate'])
+    if 'tilt' in spec:
+        p['tilt'] = spec['tilt']
+    if 'sea_frac' in spec:
+        p['sea_frac'] = tuple(spec['sea_frac'])
+    p['terrain_bias'] = dict(spec.get('bias', {}))
+    p['terrains'] = list(p['terrains']) + list(spec.get('add', []))
+    for t in spec.get('add', []):
+        # a layer's own terrain is what sets it apart, so it is common there
+        p['terrain_bias'].setdefault(t['id'], 1.6 if t['perilous'] else 2.5)
+    p['landmarks'] = list(spec.get('landmarks', []))
+    for k in ('capital', 'settlements', 'factions'):
+        if k in spec:
+            p[k] = spec[k]
+    if spec.get('adjs'):
+        p['poi_adj'] = {'any': list(spec['adjs'])}
+    w = spec.get('water') or {}
+    hydro = p.get('hydrology', True)
+    for k in ('ocean', 'lake', 'river'):
+        if k in w:
+            p['water'][k] = bool(w[k]) and hydro
+    for k in ('ocean_default', 'river_label', 'river_color'):
+        if k in w:
+            p['water'][k] = w[k]
+    if 'ocean_name' in w or 'ocean_color' in w:
+        p['ocean'] = ocean_def(w.get('ocean_name', p['ocean']['name']), w.get('ocean_color', p['ocean']['color']))
+        if 'ocean_name' in w:
+            p['names']['sea'] = ([f"the {w['ocean_name']}" if not w['ocean_name'].lower().startswith('the ')
+                                  else w['ocean_name']], {})
+    if 'lake_name' in w or 'lake_color' in w:
+        p['lake'] = lake_def(w.get('lake_name', p['lake']['name']), w.get('lake_color', p['lake']['color']))
+
+
+def layer_choices(plane):
+    import planescape_layers as pl
+    return pl.layer_choices(plane)
 
 
 def plane_choices():
@@ -1830,3 +1898,10 @@ def all_profiles():
     out = [get_profile('generic'), get_profile('forgotten_realms')]
     out += [get_profile('planescape', k) for k, _, _ in PLANE_BUILDERS]
     return out
+
+
+def all_layer_profiles():
+    """Every Planescape layer after the first, as profiles."""
+    import planescape_layers as pl
+    return [get_profile('planescape', k, lid) for k, _, _ in PLANE_BUILDERS
+            for lid, _ in pl.layer_choices(k)[1:]]
