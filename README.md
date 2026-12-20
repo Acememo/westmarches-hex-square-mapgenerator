@@ -11,7 +11,7 @@ Compared with the original repository:
 | Area | Original | This fork |
 |---|---|---|
 | Grid | Hexes only | **Hexes or squares** (8-way square grid, diagonal step = one move) |
-| Campaign setting | One generic grimdark flavour | **Generic Fantasy**, **Forgotten Realms** and **Planescape** (pick any of 17 planes, including the Outlands with its 16 gate-towns); names, settlements, factions, POIs and hazards all follow the setting |
+| Campaign setting | One generic grimdark flavour | **Generic Fantasy**, **Forgotten Realms** and **Planescape** (pick any of 17 planes and any of their **76 known layers** - all nine Hells, the Seven Heavens, 21 well-known Abyss layers... - or, on the Outlands, any of its 16 gate-towns); names, settlements, factions, POIs and hazards all follow the setting |
 | Terrain | All biomes always used | **Choose which terrains and water features** to use; **terrain subtypes** (Tundra Hills, Oasis, Canyon, Mangrove Swamp, Floodplain...); more **tile symbols** |
 | Height and water | No elevation | **Height for every cell**; seas below sea level, level lakes only in real basins with outlets, rivers that always flow downhill; **Terrain Height** settings (lowest/highest height, ruggedness, landform size, canyons, presets) |
 | Frontier | Fixed opposite side | **Dark Frontier Percentage** (0-100% of the land) with a ragged border |
@@ -42,7 +42,7 @@ The app uses **CustomTkinter** for a modern interface:
 - **Campaign settings** – every name, settlement, faction, point of interest and frontier hazard follows the setting you pick:
   - **Generic Fantasy** – the original flavour, with a grimdark frontier (Blighted Lands, Corrupted Forest, Shadowlands, Deadlands, Cursed Wastes, Abyssal Depths)
   - **Forgotten Realms** – Harpers, Zhentarim and the Lords' Alliance; Netherese ruins, Uthgardt barrows, Delzoun gates and moonwells; a dark frontier of Spellplague scars, Thayan Dread Ring wastes, demon-tainted woods, wild/dead magic zones and Underdark breaches
-  - **Planescape** – choose the plane: **the Outlands** (start in any of the 16 gate-towns, with the Spireward rings of fading magic on the far side) or any Outer Plane: Mount Celestia, Bytopia, Elysium, the Beastlands, Arborea, Ysgard, Limbo, Pandemonium, the Abyss, Carceri, the Gray Waste, Gehenna, Baator, Acheron, Mechanus and Arcadia. Each plane has its own terrain, settlements, factions, landmarks (Golden Hills, Tower of Khin-Oin, Regulus, Nishrek...) and water (the River Styx in the Lower Planes, the River Oceanus in Elysium, the Beastlands and Arborea; none on Mechanus, Acheron or Limbo)
+  - **Planescape** – choose the plane: **the Outlands** (start in any of the 16 gate-towns, with the Spireward rings of fading magic on the far side) or any Outer Plane: Mount Celestia, Bytopia, Elysium, the Beastlands, Arborea, Ysgard, Limbo, Pandemonium, the Abyss, Carceri, the Gray Waste, Gehenna, Baator, Acheron, Mechanus and Arcadia. Each plane has its own terrain, settlements, factions, landmarks (Golden Hills, Tower of Khin-Oin, Regulus, Nishrek...) and water (the River Styx in the Lower Planes, the River Oceanus in Elysium, the Beastlands and Arborea; none on Mechanus, Acheron or Limbo). Then pick the **layer** (see [Planescape Layers](#planescape-layers))
 - **Choose your terrain** – tick exactly which terrain types (and which water features) the generator may use
 - **Height data** – every hex has an elevation. Water follows it:
   - **Oceans** fill low ground connected to the map edge, below sea level
@@ -168,7 +168,7 @@ Each part of the setup page is its own bordered panel with a header bar and icon
   - **Canyon carving**: cuts river beds down into the land, deepest where the most water flows. Rivers still run downhill, never drop below sea level or your lowest height, and never undercut a lake. Gorge and ravine subtypes appear (River Gorge, Deep Gorge, Ravine Country, Wooded Ravine, desert Canyon)
   - Presets: **Lowlands**, **Highlands**, **Badlands**, **Alpine**, and **Reset to defaults**
 - **Campaign Setting**: Generic Fantasy, Forgotten Realms or Planescape
-  - For Planescape, pick the **plane**; for the Outlands you can also pick your starting **gate-town**
+  - For Planescape, pick the **plane**, then the **layer** in the box below it. On the Outlands that same box picks your starting **gate-town** instead (the Outlands is a single layer). Limbo and Mechanus have no layers. The terrain list, description, climate and water change with the layer, and the layer you picked is remembered for each plane
 - **Starting Direction**: Choose where your players start (North, South, East, West)
   - The perilous frontier appears on the opposite side (in the Outlands, that is Spireward)
 - **Dark Frontier Percentage**: How much of the land the perilous frontier covers, from 0% (none) to 100% (the whole map). The border is ragged rather than a straight line, and it is re-balanced after seas form, so the share of the remaining land stays on target. The legend shows the share each map actually got
@@ -211,6 +211,29 @@ Each part of the setup page is its own bordered panel with a header bar and icon
 - **Elevation Shading**: Hillshade the map from the height data
 - **Show Rivers** and **Show Settlement Names**
 - **Elevation units**: metres or feet
+
+## Planescape Layers
+
+Every Outer Plane except Limbo and Mechanus is a stack of layers, and each layer makes a different map. A layer changes the terrain mix (its own terrain is common, terrains it doesn't have are left out of the list), the temperature, the water and the realms placed on it.
+
+| Plane | Layers |
+|---|---|
+| Mount Celestia | Lunia, Mercuria, Venya (Green Fields), Solania (Erackinor), Mertion, Jovar, Chronias |
+| Bytopia | Dothion, Shurrock |
+| Elysium | Amoria, Eronia, Belierin, Thalasia (mostly sea) |
+| The Beastlands | Krigala, Brux (eternal night), Karasuthra (eternal twilight) |
+| Arborea | Olympus, Ossa, Pelion |
+| Ysgard | Ysgard, Muspelheim (fire), Nidavellir (caverns) |
+| Pandemonium | Pandesmos, Cocytus, Phlegethon, Agathion |
+| The Abyss | 21 well-known layers: 1 Plain of Infinite Portals, 4 Grand Abyss, 13 Blood Tor, 23 Iron Wastes, 45–47 Azzagrat, 66 Demonweb Pits, 74 Smaragd, 79 Emessu Tunnels, 88 Gaping Maw, 89 Shadowsea, 113 Thanatos, 176 Hollow's Heart, 181 Rotting Plain, 222 Shedaklah, 400 Woeful Escarand, 422 Death Dells, 471 Androlynne, 503 Torremor, 570 Shendilavri, 600 Endless Maze, 663 Zionyn |
+| Carceri | Othrys, Cathrys, Minethys, Colothys, Porphatys (acid sea), Agathys (black ice) |
+| The Gray Waste | Oinos, Niflheim, Pluton |
+| Gehenna | Khalas, Chamada, Mungoth, Krangath |
+| Baator | Avernus, Dis, Minauros, Phlegethos, Stygia (frozen sea), Malbolge, Maladomini, Cania, Nessus |
+| Acheron | Avalas, Thuldanin, Tintibulus, Ocanthus |
+| Arcadia | Abellio, Buxenus, and an unnamed third layer |
+
+Abyss layer numbers follow the usual Planescape catalogue; different books number some layers differently. The layer is saved with the map, so **Regenerate** and **Load Map** keep it.
 
 ## Painting Water
 
@@ -415,6 +438,7 @@ Each cell contains:
 - `view3d.py` – the 3D tilted perspective view
 - `shape_editor.py` – map shape from an image
 - `roll20_export.py` – Roll20 export (Universal VTT file and picture)
+- `planescape_layers.py` – the layers of the Planescape Outer Planes
 - `talespire_export.py` – TaleSpire slab export
 - `setup.bat` / `run.bat` – Windows: create the `.venv` and install requirements / start the app from it
 
