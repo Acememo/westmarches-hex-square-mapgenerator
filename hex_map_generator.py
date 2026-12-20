@@ -120,6 +120,9 @@ class HexMapApp:
         self.shape_state = None        # shape editor state, so "Edit Shape" reopens it
         self.zoom_size = None          # current cell size on the map screen (None = settings default)
         self.paint_mode = False        # painting water on the map screen
+        self.sculpt_mode = False       # sculpting land heights on the map screen
+        self.paint_rivers = []         # painted river strokes (lists of cells), not yet applied
+        self.sculpt_pending = {}       # (q, r) -> new ground height (m), current stroke
         self.paint_edits = {}          # (q, r) -> tool, not yet applied
         self.paint_undo = []           # snapshots of (grid, water_bodies) before each change
         self._flash_job = None
@@ -1171,7 +1174,15 @@ class HexMapApp:
                                        font=("Arial", 12, "bold"), fg_color='#0369a1', hover_color='#075985',
                                        command=self.toggle_paint_mode)
         self.paint_btn.place(x=8, y=8)
+        self.sculpt_mode = False
+        self.paint_rivers = []
+        self.sculpt_pending = {}
+        self.sculpt_btn = ctk.CTkButton(canvas_container, text="⛏ Sculpt land", width=120, height=32,
+                                        font=("Arial", 12, "bold"), fg_color='#92400e', hover_color='#78350f',
+                                        command=self.toggle_sculpt_mode)
+        self.sculpt_btn.place(x=136, y=8)
         self.paint_panel = self.build_paint_panel(canvas_container)
+        self.sculpt_panel = self.build_sculpt_panel(canvas_container)
 
         sidebar = ctk.CTkFrame(content_frame, width=360)
         sidebar.pack(side='right', fill='y', padx=(5, 0))
@@ -1239,6 +1250,10 @@ class HexMapApp:
 
     def on_press(self, event):
         self.flush_zoom()
+        if self.sculpt_mode:
+            self.canvas.focus_set()
+            self.sculpt_press(event)
+            return
         if self.paint_mode:
             self.canvas.focus_set()
             self._painting = True
@@ -1249,6 +1264,9 @@ class HexMapApp:
         self.canvas.focus_set()
 
     def on_drag(self, event):
+        if self.sculpt_mode:
+            self.sculpt_drag(event)
+            return
         if self.paint_mode:
             if getattr(self, '_painting', False):
                 self.paint_at(event)
@@ -1264,10 +1282,17 @@ class HexMapApp:
         self.canvas.scan_dragto(int(event.x), int(event.y), gain=1)
 
     def on_release(self, event):
+        if self.sculpt_mode:
+            self.sculpt_release(event)
+            return
         if self.paint_mode:
             if getattr(self, '_painting', False):
                 self._painting = False
-                if self.paint_auto_var.get() and self.paint_edits:
+                stroke = getattr(self, '_river_stroke', None)
+                if stroke:
+                    self.paint_rivers.append(stroke)
+                    self._river_stroke = None
+                if self.paint_auto_var.get() and (self.paint_edits or self.paint_rivers):
                     self.apply_paint()
             return
         drag, self._drag = self._drag, None
@@ -1703,10 +1728,10 @@ class HexMapApp:
             pass
 
     # ------------------------------------------------------------ paint water
-    PAINT_TOOLS = (('🏞 Lake', 'lake'), ('🌊 Sea', 'sea'), ('💧 Spring', 'spring'),
-                   ('⛰ Land', 'land'), ('✕ Spring', 'unspring'))
+    PAINT_TOOLS = (('🏞 Lake', 'lake'), ('🌊 Sea', 'sea'), ('〰 River', 'river'), ('💧 Spring', 'spring'),
+                   ('⛰ Land', 'land'), ('✕ River', 'erase'))
     PAINT_COLORS = {'lake': '#7dd3fc', 'sea': '#1e3a8a', 'land': '#a16207', 'spring': '#38bdf8',
-                    'unspring': '#ef4444'}
+                    'unspring': '#ef4444', 'erase': '#ef4444', 'river': '#60a5fa'}
 
     def build_paint_panel(self, parent):
         cw = self.cell_word()
@@ -1724,7 +1749,7 @@ class HexMapApp:
         self.paint_brush_var = tk.StringVar(value='1')
         ctk.CTkSegmentedButton(row, values=['1', '2', '3'], variable=self.paint_brush_var, width=90).pack(
             side='left', padx=6)
-        ctk.CTkLabel(row, text=f"({cw}s across)", font=("Arial", 10)).pack(side='left')
+        ctk.CTkLabel(row, text=f"(1 = one {cw}; River and Spring use one {cw})", font=("Arial", 10)).pack(side='left')
         self.paint_keep_var = tk.BooleanVar(value=True)
         self.paint_auto_var = tk.BooleanVar(value=True)
         ctk.CTkCheckBox(panel, text="Keep rivers from rainfall", variable=self.paint_keep_var,
@@ -1749,19 +1774,24 @@ class HexMapApp:
             messagebox.showinfo("Paint water", f"{self.map_title()} has no rivers or lakes that flow, so there "
                                                "is no water to paint here.")
             return
-        if self.paint_mode and self.paint_edits:
+        if self.paint_mode and (self.paint_edits or self.paint_rivers):
             self.apply_paint()
+        if not self.paint_mode and self.sculpt_mode:
+            self.toggle_sculpt_mode()
         self.paint_mode = not self.paint_mode
         if self.paint_mode:
             self.paint_btn.place_forget()
+            self.sculpt_btn.place_forget()
             self.paint_panel.place(x=8, y=8)
             self.canvas.configure(cursor='pencil')
-            self.paint_status.configure(text=(f"Lake: the water fills the basin up to where it spills and drains "
-                                              f"away as a river. Spring: a river starts here and runs downhill. "
-                                              f"Land: dries a {self.cell_word()} out. Right-drag pans."))
+            self.paint_status.configure(text=("Lake fills its basin and drains away as a river. River: draw it; "
+                                              "it runs from the higher end to the lower end, its bed cut where "
+                                              "needed. ✕ River removes a river from there upstream. "
+                                              "Right-drag pans."))
         else:
             self.paint_panel.place_forget()
             self.paint_btn.place(x=8, y=8)
+            self.sculpt_btn.place(x=136, y=8)
             self.canvas.configure(cursor='')
             self.canvas.delete('paint')
 
@@ -1783,6 +1813,14 @@ class HexMapApp:
         if not hit:
             return
         tool = dict(self.PAINT_TOOLS).get(self.paint_tool_var.get(), 'lake')
+        if tool == 'river':
+            stroke = getattr(self, '_river_stroke', None)
+            if stroke is None:
+                stroke = self._river_stroke = []
+            if not stroke or stroke[-1] != hit:
+                stroke.append(hit)
+                self.draw_paint_preview()
+            return
         cells = [hit] if tool in ('spring', 'unspring') else self.paint_cells(hit)
         new = False
         for q, r in cells:
@@ -1799,10 +1837,34 @@ class HexMapApp:
         if c is None:
             return
         c.delete('paint')
-        if not self.paint_edits:
-            return
         G = grid_geometry(self.map_data)
         size = self.cell_px()
+        strokes = list(self.paint_rivers) + ([self._river_stroke] if getattr(self, '_river_stroke', None) else [])
+        for stroke in strokes:
+            pts = [v for q, r in stroke for v in (G.center(q, r, size)[0] + self.margin,
+                                                  G.center(q, r, size)[1] + self.margin)]
+            if len(pts) >= 4:
+                c.create_line(pts, fill='#0f172a', width=max(4, size * 0.3), capstyle='round', joinstyle='round',
+                              tags='paint')
+                c.create_line(pts, fill=self.PAINT_COLORS['river'], width=max(2, size * 0.18), capstyle='round',
+                              joinstyle='round', tags='paint')
+            else:
+                x, y = pts[0], pts[1]
+                rad = size * 0.25
+                c.create_oval(x - rad, y - rad, x + rad, y + rad, fill=self.PAINT_COLORS['river'], tags='paint')
+        for (q, r), h in self.sculpt_pending.items():
+            x, y = G.center(q, r, size)
+            x, y = x + self.margin, y + self.margin
+            col = render.height_color(h, self.map_data['grid'][r][q]['terrain'])
+            pts = [v for p in G.corners(x, y, size * 0.9) for v in p]
+            c.create_polygon(pts, fill=col, outline='#fbbf24', width=1, tags='paint')
+        ramp = getattr(self, '_ramp_line', None)
+        if ramp:
+            (q0, r0), (q1, r1) = ramp
+            x0, y0 = G.center(q0, r0, size)
+            x1, y1 = G.center(q1, r1, size)
+            c.create_line(x0 + self.margin, y0 + self.margin, x1 + self.margin, y1 + self.margin, fill='#fbbf24',
+                          width=3, dash=(6, 4), arrow='last', tags='paint')
         for (q, r), tool in self.paint_edits.items():
             x, y = G.center(q, r, size)
             x, y = x + self.margin, y + self.margin
@@ -1816,19 +1878,27 @@ class HexMapApp:
 
     def apply_paint(self, force=False):
         """Apply the painted water and work out the flow from the heights."""
-        if not self.map_data or (not self.paint_edits and not force):
+        if not self.map_data or (not self.paint_edits and not self.paint_rivers and not force):
             return
+        edits, self.paint_edits = self.paint_edits, {}
+        rivers, self.paint_rivers = self.paint_rivers, []
+        self.run_reflow(edits, rivers=rivers, status=self.paint_status)
+
+    def run_reflow(self, edits, rivers=None, ground=None, status=None):
+        """Apply water edits, painted rivers and sculpted heights, then work out the water flow."""
         md = self.map_data
         self.paint_undo.append((copy.deepcopy(md['grid']), copy.deepcopy(md.get('water_bodies') or {}),
                                 md.get('river_threshold')))
         del self.paint_undo[:-15]
-        edits, self.paint_edits = self.paint_edits, {}
         try:
             gen = MapGenerator.from_map(md, self.profile)
-            rep = gen.reflow_water(edits, keep_rivers=self.paint_keep_var.get())
+            rep = gen.reflow_water(edits, keep_rivers=self.paint_keep_var.get(), ground=ground,
+                                   river_paths=rivers,
+                                   basins_hold_water=bool(getattr(self, 'sculpt_basin_var', None)
+                                                          and self.sculpt_basin_var.get()))
         except Exception as e:
             self.paint_undo.pop()
-            messagebox.showerror("Paint water", f"Could not work out the water flow:\n{e}")
+            messagebox.showerror("Map editing", f"Could not work out the water flow:\n{e}")
             return
         md['grid'] = gen.grid
         md['water_bodies'] = gen.water_bodies
@@ -1843,23 +1913,274 @@ class HexMapApp:
             notes.append(f"{rep['joined_sea']} lake {cw}{'es' if cw == 'hex' else 's'} touching the sea joined it.")
         if rep['skipped']:
             notes.append(f"{rep['skipped']} settlement {cw}{'es' if cw == 'hex' else 's'} were left dry.")
+        if rep.get('sculpted'):
+            notes.insert(0, f"Reshaped {rep['sculpted']} {cw}{'es' if cw == 'hex' else 's'}.")
         try:
-            self.paint_status.configure(text=' '.join(notes))
+            (status or self.paint_status).configure(text=' '.join(notes))
         except (tk.TclError, AttributeError):
             pass
 
-    def undo_paint(self):
-        if self.paint_edits:
-            self.paint_edits = {}
+    def undo_paint(self, status=None):
+        status = status or self.paint_status
+        if self.paint_edits or self.paint_rivers or self.sculpt_pending:
+            self.paint_edits, self.paint_rivers, self.sculpt_pending = {}, [], {}
             self.draw_paint_preview()
             return
         if not self.paint_undo:
-            self.paint_status.configure(text="Nothing to undo.")
+            status.configure(text="Nothing to undo.")
             return
         grid, wb, thr = self.paint_undo.pop()
         self.map_data['grid'], self.map_data['water_bodies'], self.map_data['river_threshold'] = grid, wb, thr
         self.after_water_change()
-        self.paint_status.configure(text=f"Undone. {len(self.paint_undo)} more step(s) can be undone.")
+        status.configure(text=f"Undone. {len(self.paint_undo)} more step(s) can be undone.")
+
+    # ------------------------------------------------------------ sculpt land
+    SCULPT_TOOLS = (('⬆ Raise', 'raise'), ('⬇ Lower', 'lower'), ('≈ Smooth', 'smooth'),
+                    ('▬ Flatten', 'flatten'), ('◢ Slope', 'ramp'), ('✶ Rough', 'roughen'), ('= Set', 'set'))
+    SCULPT_HELP = {
+        'raise': "Raise: lifts the ground under the brush (a hill with soft edges on).",
+        'lower': "Lower: digs the ground down (a valley or basin).",
+        'smooth': "Smooth: evens out bumps by blending each {c} with its neighbours.",
+        'flatten': "Flatten: brings the ground to the height of the {c} where the stroke starts (a plateau).",
+        'ramp': "Slope: drag from one {c} to another for an even slope between their heights; the brush "
+                "sets how wide it is.",
+        'roughen': "Rough: adds random bumps (crags, badlands).",
+        'set': "Set: sets the ground to the exact height typed below.",
+    }
+
+    def units_factor(self):
+        return 3.28084 if self.settings.get('units') == 'ft' else 1.0
+
+    def build_sculpt_panel(self, parent):
+        cw = self.cell_word()
+        u = 'ft' if self.settings.get('units') == 'ft' else 'm'
+        panel = ctk.CTkFrame(parent, fg_color='#111827', corner_radius=10, border_width=1, border_color='#b45309')
+        head = ctk.CTkFrame(panel, fg_color='transparent')
+        head.pack(fill='x', padx=10, pady=(8, 2))
+        ctk.CTkLabel(head, text="⛏ Sculpt land", font=("Arial", 14, "bold")).pack(side='left')
+        ctk.CTkButton(head, text="Done", width=60, height=26, command=self.toggle_sculpt_mode).pack(side='right')
+        self.sculpt_tool_var = tk.StringVar(value=self.SCULPT_TOOLS[0][0])
+        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.SCULPT_TOOLS], variable=self.sculpt_tool_var,
+                               font=("Arial", 11), command=lambda _v: self.sculpt_help()).pack(padx=10, pady=4)
+
+        def slider_row(label, var, lo, hi, steps, fmt):
+            row = ctk.CTkFrame(panel, fg_color='transparent')
+            row.pack(fill='x', padx=10, pady=1)
+            ctk.CTkLabel(row, text=label, width=70, anchor='w', font=("Arial", 11)).pack(side='left')
+            val = ctk.CTkLabel(row, text='', width=70, anchor='e', font=("Arial", 11))
+            ctk.CTkSlider(row, from_=lo, to=hi, number_of_steps=steps, variable=var, width=220,
+                          command=lambda v: val.configure(text=fmt(v))).pack(side='left', padx=4)
+            val.pack(side='left')
+            val.configure(text=fmt(var.get()))
+        self.sculpt_radius_var = tk.DoubleVar(value=1)
+        self.sculpt_strength_var = tk.DoubleVar(value=100 * self.units_factor())
+        slider_row("Brush:", self.sculpt_radius_var, 0, 6, 6,
+                   lambda v: f"{int(round(v)) * 2 + 1} {cw}{'es' if cw == 'hex' else 's'}" if v >= 0.5 else f"1 {cw}")
+        slider_row("Strength:", self.sculpt_strength_var, 5 * self.units_factor(), 600 * self.units_factor(), 119,
+                   lambda v: f"{v:,.0f} {u}")
+        row = ctk.CTkFrame(panel, fg_color='transparent')
+        row.pack(fill='x', padx=10, pady=2)
+        ctk.CTkLabel(row, text=f"Set height ({u}):", font=("Arial", 11)).pack(side='left')
+        self.sculpt_set_var = tk.StringVar(value=f"{500 * self.units_factor():.0f}")
+        ctk.CTkEntry(row, textvariable=self.sculpt_set_var, width=80).pack(side='left', padx=6)
+        self.sculpt_soft_var = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(row, text="Soft edges", variable=self.sculpt_soft_var, font=("Arial", 11)).pack(
+            side='left', padx=6)
+        row2 = ctk.CTkFrame(panel, fg_color='transparent')
+        row2.pack(fill='x', padx=10, pady=2)
+        self.sculpt_heights_var = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(row2, text="Show heights", variable=self.sculpt_heights_var, font=("Arial", 11),
+                        command=self.sculpt_show_heights).pack(side='left')
+        ctk.CTkCheckBox(row2, text="Keep rivers from rainfall", variable=self.paint_keep_var,
+                        font=("Arial", 11)).pack(side='left', padx=10)
+        self.sculpt_basin_var = tk.BooleanVar(value=True)
+        ctk.CTkCheckBox(panel, text="Deep basins fill with water (lakes)", variable=self.sculpt_basin_var,
+                        font=("Arial", 11)).pack(anchor='w', padx=12, pady=2)
+        row3 = ctk.CTkFrame(panel, fg_color='transparent')
+        row3.pack(fill='x', padx=10, pady=(4, 2))
+        ctk.CTkButton(row3, text="↶ Undo", width=80,
+                      command=lambda: self.undo_paint(self.sculpt_status)).pack(side='left')
+        self.sculpt_status = ctk.CTkLabel(panel, text='', font=("Arial", 10), wraplength=420, justify='left')
+        self.sculpt_status.pack(anchor='w', padx=12, pady=(2, 8))
+        return panel
+
+    def sculpt_help(self):
+        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        try:
+            self.sculpt_status.configure(text=self.SCULPT_HELP[tool].format(c=self.cell_word())
+                                         + " Rivers and lakes follow the new heights. Right-drag pans.")
+        except (tk.TclError, AttributeError):
+            pass
+
+    def toggle_sculpt_mode(self):
+        if not self.map_data:
+            return
+        if not self.sculpt_mode and self.paint_mode:
+            self.toggle_paint_mode()
+        self.sculpt_mode = not self.sculpt_mode
+        if self.sculpt_mode:
+            self.paint_btn.place_forget()
+            self.sculpt_btn.place_forget()
+            self.sculpt_panel.place(x=8, y=8)
+            self.canvas.configure(cursor='crosshair')
+            self._height_view_before = self.height_view
+            self.sculpt_show_heights()
+            self.sculpt_help()
+        else:
+            self.sculpt_pending = {}
+            self._ramp_line = None
+            self.sculpt_panel.place_forget()
+            self.paint_btn.place(x=8, y=8)
+            self.sculpt_btn.place(x=136, y=8)
+            self.canvas.configure(cursor='')
+            if self.height_view != getattr(self, '_height_view_before', self.height_view):
+                self.height_view = self._height_view_before
+                self.draw_map()
+            else:
+                self.canvas.delete('paint')
+
+    def sculpt_show_heights(self):
+        want = bool(self.sculpt_heights_var.get())
+        if want != self.height_view:
+            self.height_view = want
+            self.draw_map()
+
+    def ground_of(self, q, r):
+        """Ground height in metres: a lake cell's bed, otherwise its elevation."""
+        c = self.map_data['grid'][r][q]
+        e = float(c.get('elevation') or 0.0)
+        return e - float(c.get('depth') or 0.0) if c['terrain'] == 'LAKE' else e
+
+    def sculpt_weights(self, center, radius=None):
+        """{cell: weight} under the brush; weights fall off towards the edge with soft edges on."""
+        G = grid_geometry(self.map_data)
+        rad = int(round(self.sculpt_radius_var.get())) if radius is None else radius
+        soft = self.sculpt_soft_var.get()
+        q0, r0 = center
+        W, H = self.map_data['width'], self.map_data['height']
+        out = {}
+        for q in range(q0 - rad - 1, q0 + rad + 2):
+            for r in range(r0 - rad - 1, r0 + rad + 2):
+                if not (0 <= q < W and 0 <= r < H) or self.map_data['grid'][r][q]['terrain'] == 'VOID':
+                    continue
+                d = G.distance((q, r), center)
+                if d <= rad:
+                    out[(q, r)] = 1.0 - 0.75 * (d / (rad + 0.5)) ** 2 if (soft and rad > 0) else 1.0
+        return out
+
+    def sculpt_press(self, event):
+        hit = self.hex_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+        self._sculpt_touched = {}
+        self.sculpt_pending = {}
+        self._sculpt_start = hit
+        self._ramp_line = None
+        self._sculpt_rng = random.Random()
+        if hit is None:
+            return
+        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        self._sculpt_target = self.ground_of(*hit)
+        if tool == 'set':
+            try:
+                self._sculpt_target = float(self.sculpt_set_var.get()) / self.units_factor()
+            except ValueError:
+                self.sculpt_status.configure(text="Type a number for the height to set.")
+                self._sculpt_start = None
+                return
+        if tool == 'ramp':
+            self._ramp_line = (hit, hit)
+            self.draw_paint_preview()
+            return
+        self.sculpt_dab(hit)
+
+    def sculpt_drag(self, event):
+        if getattr(self, '_sculpt_start', None) is None:
+            return
+        hit = self.hex_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+        if hit is None:
+            return
+        if dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get()) == 'ramp':
+            if self._ramp_line and self._ramp_line[1] != hit:
+                self._ramp_line = (self._sculpt_start, hit)
+                self.draw_paint_preview()
+            return
+        self.sculpt_dab(hit)
+
+    def sculpt_dab(self, center):
+        """Apply the brush around a cell. Within one stroke each cell is changed once, at its strongest."""
+        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        amount = self.sculpt_strength_var.get() / self.units_factor()
+        changed = False
+        for cell, w in self.sculpt_weights(center).items():
+            if w <= self._sculpt_touched.get(cell, 0.0):
+                continue
+            self._sculpt_touched[cell] = w
+            old = self.ground_of(*cell)
+            if tool == 'raise':
+                new = old + amount * w
+            elif tool == 'lower':
+                new = old - amount * w
+            elif tool == 'smooth':
+                G = grid_geometry(self.map_data)
+                ns = [n for n in G.neighbors(*cell) if 0 <= n[0] < self.map_data['width']
+                      and 0 <= n[1] < self.map_data['height']
+                      and self.map_data['grid'][n[1]][n[0]]['terrain'] not in ('VOID',)]
+                avg = sum(self.ground_of(*n) for n in ns) / len(ns) if ns else old
+                new = old + (avg - old) * min(1.0, w * (0.4 + amount / 300.0))
+            elif tool in ('flatten', 'set'):
+                new = old + (self._sculpt_target - old) * w
+            elif tool == 'roughen':
+                new = old + self._sculpt_rng.uniform(-1.0, 1.0) * amount * w
+            else:
+                continue
+            self.sculpt_pending[cell] = round(new, 2)
+            changed = True
+        if changed:
+            self.draw_paint_preview()
+
+    def sculpt_release(self, event):
+        start = getattr(self, '_sculpt_start', None)
+        self._sculpt_start = None
+        if start is None:
+            return
+        if dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get()) == 'ramp' and self._ramp_line:
+            a, b = self._ramp_line
+            self._ramp_line = None
+            if a == b:
+                self.draw_paint_preview()
+                self.sculpt_status.configure(text="Slope: drag from one cell to another.")
+                return
+            self.sculpt_pending = self.ramp_heights(a, b)
+        if self.sculpt_pending:
+            ground, self.sculpt_pending = self.sculpt_pending, {}
+            self.run_reflow({}, ground=ground, status=self.sculpt_status)
+
+    def ramp_heights(self, a, b):
+        """An even slope from cell a's height to cell b's, as wide as the brush."""
+        G = grid_geometry(self.map_data)
+        ha, hb = self.ground_of(*a), self.ground_of(*b)
+        ax, ay = G.center(a[0], a[1], 1)
+        bx, by = G.center(b[0], b[1], 1)
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        rad = int(round(self.sculpt_radius_var.get()))
+        step = math.sqrt(3)                     # distance between neighbouring cell centres
+        reach = (rad + 0.5) * step
+        soft = self.sculpt_soft_var.get()
+        out = {}
+        W, H = self.map_data['width'], self.map_data['height']
+        for r in range(H):
+            for q in range(W):
+                if self.map_data['grid'][r][q]['terrain'] == 'VOID':
+                    continue
+                x, y = G.center(q, r, 1)
+                t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+                d = math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+                if d > reach:
+                    continue
+                w = 1.0 - 0.75 * (d / reach) ** 2 if (soft and rad > 0) else 1.0
+                old = self.ground_of(q, r)
+                out[(q, r)] = round(old + (ha + (hb - ha) * t - old) * w, 2)
+        return out
 
     def after_water_change(self):
         self.draw_map()
