@@ -16,10 +16,11 @@ Pipeline:
      and points of interest, all named in the selected setting's style.
 """
 
+import copy
 import heapq
 import math
 import random
-from collections import deque
+from collections import Counter, deque
 from typing import Dict, List, Optional, Tuple
 
 import setting_data as sd
@@ -29,6 +30,7 @@ RIVER_EPS = 0.01          # metres added per hex when draining flats
 LAKE_MIN_DEPTH = 18.0     # a basin must be at least this deep to hold a lake
 LAKE_MAX_FRACTION = 0.07  # lakes may cover at most this share of the land
 RIVER_FRACTION = 0.08     # roughly this share of land hexes carries a river
+PAINT_LAKE_DIG = 4.0      # a painted lake is at least this deep below its spill point
 # Temperature shift (deg C) for the Climate option; it drives subtypes such as sea ice,
 # taiga, jungle, mangroves and savanna.
 CLIMATE_SHIFT = {'cold': -12.0, 'temperate': 0.0, 'warm': 8.0, 'tropical': 15.0}
@@ -336,6 +338,13 @@ class MapGenerator:
         self.use_river = 'RIVER' in ew and water_cfg['river']
         self.grid: List[List[Optional[Dict]]] = []
         self.water_bodies: Dict[str, Dict] = {}
+        self._wb_members: Dict[str, List[Tuple[int, int]]] = {}
+        # Set by reflow_water() (hand-painted water); the defaults give normal generation.
+        self.forced_lakes: Optional[set] = None      # lakes must be exactly the basins holding these
+        self.no_edge_seed: set = set()               # boundary cells that must not drain off the map
+        self.springs: set = set()                    # rivers start here and flow downhill
+        self.keep_flow_rivers = True                 # rivers from rainfall (flow accumulation)
+        self.skip_canyons = False
 
     # ------------------------------------------------------------------ utils
     def in_bounds(self, q: int, r: int) -> bool:
@@ -778,7 +787,7 @@ class MapGenerator:
         heap = []
         counter = 0
         for q, r in land:
-            edge = self.on_boundary(q, r)
+            edge = self.on_boundary(q, r) and (q, r) not in self.no_edge_seed
             sea = [n for n in self.nbrs_all(q, r) if n in self.ocean]
             if edge or sea:
                 filled[(q, r)] = elev[r][q]
@@ -797,6 +806,17 @@ class MapGenerator:
                     receiver[n] = c
                     heapq.heappush(heap, (fn, counter, n))
                     counter += 1
+            if not heap and len(visited) < len(land):
+                # cut off from every outlet (only possible with painted water): drain off the edge
+                rest = [c for c in land if c not in visited]
+                edge = [c for c in rest if self.on_boundary(*c)]
+                rest = [c for c in edge if c not in self.no_edge_seed] or edge or rest
+                c = min(rest, key=lambda x: elev[x[1]][x[0]])
+                filled[c] = max(elev[c[1]][c[0]], 1.0)     # water leaves here, above sea level
+                receiver[c] = 'EDGE'
+                visited.add(c)
+                heapq.heappush(heap, (filled[c], counter, c))
+                counter += 1
 
         # --- lakes: connected flooded regions deep enough to hold water
         flooded = {c for c in land if filled[c] - elev[c[1]][c[0]] > 0.5}
@@ -816,7 +836,10 @@ class MapGenerator:
             comps.append(comp)
 
         lakes = []
-        if self.use_lake:
+        if self.forced_lakes is not None:
+            # hand-painted water: exactly the flooded basins that hold a painted or kept lake
+            lakes = [comp for comp in comps if self.forced_lakes.intersection(comp)]
+        elif self.use_lake:
             scored = []
             for comp in comps:
                 if self.start in comp:
@@ -848,7 +871,7 @@ class MapGenerator:
                 lake_cells[c] = (li, surface)
 
         # Guarantee at least one lake when lakes are on and the land allows it
-        if self.use_lake and not lakes:
+        if self.use_lake and not lakes and self.forced_lakes is None:
             cands = []
             for c in land:
                 q, r = c
@@ -896,7 +919,7 @@ class MapGenerator:
         self.lakes = lakes
         self.lake_cells = lake_cells
 
-        if not self.use_river:
+        if not self.use_river and not self.springs:
             return
         river_land = [c for c in land if c not in lake_cells]
         if not river_land:
@@ -904,16 +927,19 @@ class MapGenerator:
         vals = sorted((acc[c] for c in river_land), reverse=True)
         idx = min(len(vals) - 1, max(0, int(len(vals) * RIVER_FRACTION)))
         threshold = max(vals[idx], 4.0)
-        river = {c for c in river_land if acc[c] >= threshold}
+        river = {c for c in river_land if acc[c] >= threshold} \
+            if (self.use_river and self.keep_flow_rivers) else set()
         # Every lake drains through a visible outlet stream down to the sea,
         # the map edge, another lake or a larger river.
-        for outlet in self.lake_outlets.values():
+        sources = list(self.lake_outlets.values()) + sorted(s for s in self.springs if s in land)
+        for outlet in sources:
             c = outlet
             while c in land and c not in lake_cells and c not in river:
                 river.add(c)
                 c = receiver.get(c)
         self.river_threshold = threshold
-        self._carve_canyons(river, receiver, order, lake_cells, threshold)
+        if not self.skip_canyons:
+            self._carve_canyons(river, receiver, order, lake_cells, threshold)
         for c in river:
             q, r = c
             recv = receiver.get(c)
@@ -1020,6 +1046,7 @@ class MapGenerator:
             name = canonical if (i == 0 and canonical) else fresh(names['river'])
             wid = f'river{i}'
             self.water_bodies[wid] = {'type': 'river', 'name': name, 'cells': len(members)}
+            self._wb_members[wid] = list(members)
             for c in members:
                 self.grid[c[1]][c[0]]['river']['name'] = name
                 self.grid[c[1]][c[0]]['river']['id'] = wid
@@ -1030,6 +1057,7 @@ class MapGenerator:
             surface = self.elev[comp[0][1]][comp[0][0]]
             self.water_bodies[wid] = {'type': 'lake', 'name': name, 'cells': len(comp),
                                       'surface': round(surface, 1)}
+            self._wb_members[wid] = list(comp)
             for q, r in comp:
                 self.grid[r][q]['water_name'] = name
                 self.grid[r][q]['lake_size'] = len(comp)
@@ -1051,6 +1079,7 @@ class MapGenerator:
                         queue.append(n)
             name = fresh(names['sea'])
             self.water_bodies[f'sea{si}'] = {'type': 'sea', 'name': name, 'cells': len(comp)}
+            self._wb_members[f'sea{si}'] = list(comp)
             for q, r in comp:
                 self.grid[r][q]['water_name'] = name
             si += 1
@@ -1276,6 +1305,228 @@ class MapGenerator:
                 cands.sort(key=lambda c: -min(self.G.distance(c, o) for o in others) + rng.random() * 2)
             out[cands[0]] = name
         return out
+
+    # ------------------------------------------------------ hand-painted water
+    @classmethod
+    def from_map(cls, map_data: dict, profile: Optional[dict] = None) -> 'MapGenerator':
+        """A generator holding an existing map (for editing it), with the map's own settings."""
+        md = map_data
+        profile = profile or sd.get_profile(md.get('setting', 'generic'), md.get('plane'))
+        g = cls(md['width'], md['height'], md.get('start_direction', 'W'),
+                md.get('user_factions', md.get('factions') or []), md.get('custom_locations') or [], profile,
+                md.get('enabled_terrains'), md.get('enabled_water'), seed=md.get('seed') or 1,
+                gate_town=md.get('gate_town_choice'), frontier_pct=md.get('frontier_pct', 40),
+                shape=md.get('shape'), climate=md.get('climate', 'temperate'), heights=md.get('height_opts'),
+                grid_type=md.get('grid_type', 'hex'), unique_locations=md.get('unique_places') or [])
+        g.width, g.height = md['width'], md['height']
+        if not g.shape:
+            g.active = {(q, r) for r in range(g.height) for q in range(g.width)}
+        g.grid = copy.deepcopy(md['grid'])
+        g.elev = [[float(c.get('elevation') or 0.0) for c in row] for row in g.grid]
+        g.water_bodies = copy.deepcopy(md.get('water_bodies') or {})
+        g.settlements = [(q, r) for r, row in enumerate(g.grid) for q, c in enumerate(row) if c.get('settlement')]
+        g.start = None
+        return g
+
+    def _land_like(self, q, r) -> str:
+        """A land terrain for a cell that stops being water: the commonest land around it."""
+        cnt = Counter(self.grid[nr][nq]['terrain'] for nq, nr in self.nbrs_all(q, r)
+                      if self.grid[nr][nq]['terrain'] not in ('OCEAN', 'LAKE', 'VOID'))
+        if cnt:
+            return cnt.most_common(1)[0][0]
+        return (self.standard or self.enabled)[0]
+
+    def _subtype_ok(self, q, r) -> bool:
+        cell = self.grid[r][q]
+        t = self.terrain(cell['terrain'])
+        ctx = self._context(q, r)
+        return any(s['name'] == cell.get('subtype') and (s['cond'] is None or s['cond'](ctx))
+                   for s in t['subtypes'])
+
+    def reflow_water(self, edits: Dict[Tuple[int, int], str], keep_rivers: bool = True) -> dict:
+        """Apply hand-painted water and work out where the water flows from the heights.
+
+        edits maps cells to 'lake', 'sea', 'land', 'spring' or 'unspring' (the last
+        tool painted on that cell).  Lakes fill their basin up to the spill point and
+        drain through an outlet river; springs start a river that runs downhill; rivers
+        from rainfall are kept when keep_rivers is True.  Every rule validate_water()
+        checks still holds afterwards.  Returns a short report.
+        """
+        grid, elev = self.grid, self.elev
+        self.rng = random.Random((self.seed or 1) * 31 + 7)
+        rep = {'skipped': 0, 'joined_sea': 0}
+        # remember names so water that is still there keeps them
+        old = {'river': {}, 'lake': {}, 'sea': {}}
+        for q, r in self.all_cells():
+            c = grid[r][q]
+            if c.get('river') and c['river'].get('name'):
+                old['river'][(q, r)] = c['river']['name']
+            if c.get('water_name'):
+                old['lake' if c['terrain'] == 'LAKE' else 'sea'][(q, r)] = c['water_name']
+        old_terrain = {(q, r): grid[r][q]['terrain'] for q, r in self.all_cells()}
+
+        # ground heights: a lake cell's ground is its bed
+        for q, r in self.cells():
+            c = grid[r][q]
+            if c['terrain'] == 'LAKE':
+                elev[r][q] -= float(c.get('depth') or 1.0)
+        springs = {(q, r) for q, r in self.cells() if grid[r][q].get('spring')}
+        forced = {(q, r) for q, r in self.cells() if grid[r][q]['terrain'] == 'LAKE'}
+        new_sea = set()
+        for (q, r), tool in edits.items():
+            if (q, r) not in self.active or not self.in_bounds(q, r):
+                continue
+            c = grid[r][q]
+            t = c['terrain']
+            if t == 'VOID':
+                continue
+            if tool in ('lake', 'sea') and c.get('settlement'):
+                rep['skipped'] += 1
+                continue
+            if tool == 'sea':
+                if t != 'OCEAN':
+                    c['terrain'] = 'OCEAN'
+                    new_sea.add((q, r))
+                forced.discard((q, r))
+                springs.discard((q, r))
+            elif tool == 'lake':
+                if t != 'OCEAN':
+                    forced.add((q, r))
+                    springs.discard((q, r))
+            elif tool == 'land':
+                if t == 'OCEAN':
+                    c['terrain'] = self._land_like(q, r)
+                    elev[r][q] = round(self.rng.uniform(2.0, 8.0), 2)
+                elif t == 'LAKE':
+                    c['terrain'] = self._land_like(q, r)
+                forced.discard((q, r))
+            elif tool == 'spring':
+                if t not in ('OCEAN',) and (q, r) not in forced:
+                    springs.add((q, r))
+            elif tool == 'unspring':
+                springs.discard((q, r))
+        # old lake cells left out of every lake become land again
+        for q, r in self.cells():
+            c = grid[r][q]
+            if c['terrain'] == 'LAKE' and (q, r) not in forced:
+                c['terrain'] = self._land_like(q, r)
+            for k in ('river', 'depth', 'lake_id', 'outlet', 'water_name', 'lake_size', 'spring'):
+                c.pop(k, None)
+        for q, r in self.all_cells():
+            if grid[r][q]['terrain'] in ('OCEAN', 'VOID'):
+                grid[r][q].pop('river', None)
+                grid[r][q].pop('spring', None)
+
+        self.ocean = {(q, r) for q, r in self.all_cells() if grid[r][q]['terrain'] == 'OCEAN'}
+        # painted lakes: those touching the sea join it; the rest are dug below their spill point
+        comps, seen = [], set()
+        for c0 in sorted(forced):
+            if c0 in seen:
+                continue
+            comp, queue = [], deque([c0])
+            seen.add(c0)
+            while queue:
+                x = queue.popleft()
+                comp.append(x)
+                for n in self.nbrs(*x):
+                    if n in forced and n not in seen:
+                        seen.add(n)
+                        queue.append(n)
+            comps.append(comp)
+        self.no_edge_seed = set()
+        for comp in comps:
+            if any(n in self.ocean for c in comp for n in self.nbrs_all(*c)):
+                for q, r in comp:
+                    grid[r][q]['terrain'] = 'OCEAN'
+                    new_sea.add((q, r))
+                    forced.discard((q, r))
+                    springs.discard((q, r))
+                self.ocean.update(comp)
+                rep['joined_sea'] += len(comp)
+                continue
+            cs = set(comp)
+            rim = {n for c in comp for n in self.nbrs(*c) if n not in cs and n not in self.ocean}
+            if not rim:
+                continue
+            spill = min(elev[r][q] for q, r in rim)
+            for q, r in comp:
+                elev[r][q] = min(elev[r][q], spill - PAINT_LAKE_DIG)
+                if self.on_boundary(q, r):
+                    self.no_edge_seed.add((q, r))
+        self.land = {c for c in self.cells() if c not in self.ocean}
+        # dry land never sits at or below sea level (an old lake bed painted as land, say)
+        for q, r in self.land:
+            if (q, r) not in forced and elev[r][q] <= 0.5:
+                elev[r][q] = round(self.rng.uniform(1.0, 4.0), 2)
+
+        # sea floor: painted sea deepens away from the shore
+        dist, queue = {}, deque()
+        for c in self.ocean:
+            if any(n in self.land for n in self.nbrs_all(*c)):
+                dist[c] = 1
+                queue.append(c)
+        while queue:
+            c = queue.popleft()
+            for n in self.nbrs_all(*c):
+                if n in self.ocean and n not in dist:
+                    dist[n] = dist[c] + 1
+                    queue.append(n)
+        for q, r in self.ocean:
+            d = dist.get((q, r), 6)
+            grid[r][q]['land_dist'] = d
+            if (q, r) in new_sea or elev[r][q] >= 0:
+                elev[r][q] = -(10 + 45 * d ** 1.4 + self.rng.uniform(0, 25))
+
+        # flow: the generator's own drainage, with the painted lakes and springs
+        self.forced_lakes = forced
+        self.springs = {c for c in springs if c in self.land}
+        self.keep_flow_rivers = keep_rivers
+        self.skip_canyons = True
+        self.use_lake = self.use_lake or bool(forced)
+        self.lakes, self.lake_cells, self.river_cells, self.lake_outlets = [], {}, set(), {}
+        if self.land:
+            self._hydrology()
+        for q, r in self.cells():
+            c = grid[r][q]
+            if c['terrain'] == 'LAKE' and (q, r) not in self.lake_cells:
+                c['terrain'] = self._land_like(q, r)
+        for q, r in self.springs:
+            if (q, r) not in self.lake_cells:
+                grid[r][q]['spring'] = True
+
+        # names: water that is still there keeps its name
+        self.water_bodies, self._wb_members = {}, {}
+        self._name_water()
+        used = set()
+        for wid, body in sorted(self.water_bodies.items(), key=lambda kv: -kv[1]['cells']):
+            votes = Counter(old[body['type']].get(c) for c in self._wb_members.get(wid, ()))
+            votes.pop(None, None)
+            for name, _ in votes.most_common():
+                if name not in used:
+                    body['name'] = name
+                    for q, r in self._wb_members[wid]:
+                        if body['type'] == 'river':
+                            grid[r][q]['river']['name'] = name
+                        else:
+                            grid[r][q]['water_name'] = name
+                    break
+            used.add(body['name'])
+
+        self._climate()
+        for q, r in self.all_cells():
+            c = grid[r][q]
+            if c['terrain'] == 'VOID':
+                continue
+            if c['terrain'] != old_terrain[(q, r)] or not self._subtype_ok(q, r):
+                t = self.terrain(c['terrain'])
+                ctx = self._context(q, r)
+                opts = [s for s in t['subtypes'] if s['cond'] is None or s['cond'](ctx)] or t['subtypes'][:1]
+                c['subtype'] = self.rng.choices(opts, weights=[s['w'] for s in opts])[0]['name']
+        for q, r in self.all_cells():
+            grid[r][q]['elevation'] = round(elev[r][q], 2)
+        rep.update({'lakes': len(self.lakes), 'river_cells': len(self.river_cells),
+                    'springs': len([s for s in self.springs if s not in self.lake_cells])})
+        return rep
 
     # -------------------------------------------------------------- generate
     def generate(self) -> List[List[Dict]]:
