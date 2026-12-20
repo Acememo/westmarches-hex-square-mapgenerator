@@ -31,6 +31,14 @@ if %errorlevel% neq 0 (
     echo.
 )
 
+REM Install Pillow (used for the Foundry VTT map image)
+python -m pip show pillow >nul 2>&1
+if %errorlevel% neq 0 (
+    echo Pillow not found. Installing now...
+    python -m pip install pillow
+    echo.
+)
+
 REM Install PyInstaller
 echo Checking for PyInstaller...
 python -m pip show pyinstaller >nul 2>&1
@@ -63,14 +71,14 @@ set /p choice="Enter choice (1 or 2): "
 if "%choice%"=="1" (
     echo.
     echo Building single file executable...
-    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter hex_map_generator.py
+    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
 ) else if "%choice%"=="2" (
     echo.
     echo Building folder-based executable...
-    python -m PyInstaller --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter hex_map_generator.py
+    python -m PyInstaller --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
 ) else (
     echo Invalid choice. Building single file by default...
-    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter hex_map_generator.py
+    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
 )
 
 echo.
