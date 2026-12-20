@@ -966,6 +966,13 @@ class HexMapApp:
             ctk.CTkCheckBox(content, text=text, variable=vars_[key], font=("Arial", 12)).pack(
                 anchor='w', pady=6, padx=30)
 
+        coord_frame = ctk.CTkFrame(content)
+        coord_frame.pack(fill='x', pady=(10, 0), padx=20)
+        ctk.CTkLabel(coord_frame, text="Coordinate style:", font=("Arial", 12)).pack(side='left', padx=10)
+        coord_var = tk.StringVar(value=render.COORD_FORMATS[self.settings.get('coord_format', 'qr')])
+        ctk.CTkOptionMenu(coord_frame, values=list(render.COORD_FORMATS.values()), variable=coord_var,
+                          width=240).pack(side='left', padx=8)
+
         units_frame = ctk.CTkFrame(content)
         units_frame.pack(fill='x', pady=10, padx=20)
         ctk.CTkLabel(units_frame, text="Elevation units:", font=("Arial", 12)).pack(side='left', padx=10)
@@ -979,6 +986,8 @@ class HexMapApp:
             for key, _ in toggles:
                 self.settings[key] = vars_[key].get()
             self.settings['units'] = units_var.get()
+            self.settings['coord_format'] = {v: k for k, v in render.COORD_FORMATS.items()}.get(coord_var.get(),
+                                                                                              'qr')
             messagebox.showinfo("Settings", "Settings saved!")
 
         ctk.CTkButton(content, text="Save Settings", font=("Arial", 14, "bold"), height=40, fg_color="green",
@@ -1544,6 +1553,7 @@ class HexMapApp:
                 pass
         ops = render.build_ops(self.map_data, self.profile, size, self.margin, self.margin, {
             'selected': None, 'grid': self.settings['show_grid'], 'coords': self.settings['show_coordinates'],
+            'coords_format': self.settings.get('coord_format', 'qr'),
             'shading': self.settings['elevation_shading'], 'rivers': self.settings['show_rivers'],
             'labels': self.settings['show_labels'], 'height_view': self.height_view,
             'units': self.settings['units'],
@@ -2474,7 +2484,7 @@ class HexMapApp:
             return
         win = ctk.CTkToplevel(self.root)
         win.title("Export to Foundry VTT")
-        win.geometry("520x600")
+        win.geometry("560x680")
         win.transient(self.root)
         win.after(150, lambda: (win.grab_set(), win.focus_force()))
 
@@ -2515,6 +2525,7 @@ class HexMapApp:
             anchor='w', padx=40, pady=(12, 4))
         ctk.CTkCheckBox(win, text="Show settlement names on the image", variable=labels_var).pack(
             anchor='w', padx=40, pady=4)
+        coords_get = self.coords_option(win)
         ctk.CTkLabel(win, text="Map pins have no journal entry, so every player can see them. Use "
                                f"'Explored {cws} only' to avoid spoilers.", font=("Arial", 10),
                      wraplength=460, justify='left').pack(padx=20, pady=(8, 4))
@@ -2539,6 +2550,7 @@ class HexMapApp:
                     self.map_data, self.profile, out_dir, name_var.get() or 'hex map', grid_px=grid_px,
                     distance=distance, units=units_var.get() or 'mi', image_folder=folder_var.get(),
                     fog=fog_var.get(), labels=labels_var.get(), pins=pins, scene_name=name_var.get(),
+                    **coords_get(),
                     layout='v11' if version_var.get() == 'v11' else 'v12')
             except Exception as e:
                 messagebox.showerror("Foundry Export", f"Export failed:\n{e}", parent=win)
@@ -2563,13 +2575,53 @@ class HexMapApp:
         ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="green",
                       hover_color="dark green", command=do_export).pack(pady=15)
 
+    def coords_option(self, win):
+        """The 'bake cell coordinates on the image' row of an export dialog.
+
+        Returns a function giving the export keyword arguments (coords, coords_format).
+        The choices are remembered for the next export."""
+        cws = self.cells_word(self.map_data.get('grid_type'))
+        on_var = tk.BooleanVar(value=self.settings.get('export_coords', False))
+        scope_labels = {'all': f'All {cws}', 'explored': f'Explored {cws} only'}
+        scope_var = tk.StringVar(value=scope_labels[self.settings.get('export_coords_scope', 'all')])
+        fmt_by_label = {v: k for k, v in render.COORD_FORMATS.items()}
+        fmt_var = tk.StringVar(value=render.COORD_FORMATS[self.settings.get('coord_format', 'qr')])
+        box = ctk.CTkFrame(win, fg_color='transparent')
+        box.pack(anchor='w', padx=40, pady=4, fill='x')
+        row1 = ctk.CTkFrame(box, fg_color='transparent')
+        row1.pack(anchor='w', fill='x')
+        row2 = ctk.CTkFrame(box, fg_color='transparent')
+        row2.pack(anchor='w', pady=(4, 0))
+        seg = ctk.CTkSegmentedButton(row1, values=list(scope_labels.values()), variable=scope_var)
+        ctk.CTkLabel(row2, text="Coordinate style:", font=("Arial", 11)).pack(side='left', padx=(28, 6))
+        menu = ctk.CTkOptionMenu(row2, values=list(render.COORD_FORMATS.values()), variable=fmt_var, width=230)
+        menu.pack(side='left')
+
+        def sync():
+            state = 'normal' if on_var.get() else 'disabled'
+            seg.configure(state=state)
+            menu.configure(state=state)
+        ctk.CTkCheckBox(row1, text="Bake cell coordinates on the image", variable=on_var,
+                        command=sync).pack(side='left')
+        seg.pack(side='left', padx=10)
+        sync()
+
+        def get():
+            scope = 'explored' if scope_var.get() == scope_labels['explored'] else 'all'
+            fmt = fmt_by_label.get(fmt_var.get(), 'qr')
+            self.settings['export_coords'] = bool(on_var.get())
+            self.settings['export_coords_scope'] = scope
+            self.settings['coord_format'] = fmt
+            return {'coords': scope if on_var.get() else False, 'coords_format': fmt}
+        return get
+
     # ------------------------------------------------------------- Roll20
     def open_roll20_dialog(self):
         if not self.map_data:
             return
         win = ctk.CTkToplevel(self.root)
         win.title("Export to Roll20")
-        win.geometry("540x640")
+        win.geometry("560x720")
         win.transient(self.root)
         win.after(150, lambda: (win.grab_set(), win.focus_force()))
         cw, cws = self.cell_word(), self.cells_word(self.map_data.get('grid_type'))
@@ -2636,6 +2688,7 @@ class HexMapApp:
             anchor='w', padx=40, pady=(12, 4))
         ctk.CTkCheckBox(win, text="Show settlement names on the picture", variable=labels_var).pack(
             anchor='w', padx=40, pady=4)
+        coords_get = self.coords_option(win)
         ctk.CTkLabel(win, text=("Jumpgate is Roll20's current engine. Pick Legacy only for an older game that "
                                 "hasn't moved to Jumpgate: its hex grid is slightly irregular, and the picture "
                                 "is drawn to match it." if hexy else
@@ -2657,7 +2710,7 @@ class HexMapApp:
                     self.map_data, self.profile, out_dir, name_var.get() or f'{cw} map', px_per_cell=px_var.get(),
                     engine='legacy' if hexy and engine_var.get() == 'Legacy' else 'jumpgate',
                     image_format='jpg' if format_var.get().startswith('JPEG') else 'png',
-                    fog=fog_var.get(), labels=labels_var.get(), distance=distance,
+                    fog=fog_var.get(), labels=labels_var.get(), distance=distance, **coords_get(),
                     units=units_var.get() or 'mi', places=places)
             except Exception as e:
                 messagebox.showerror("Roll20 Export", f"Export failed:\n{e}", parent=win)

@@ -207,6 +207,7 @@ Each part of the setup page is its own bordered panel with a header bar and icon
 - **Default cell size**: The size of hexes or squares at 1:1 zoom (15-50 pixels)
 - **Show Grid Lines**: Toggle hex borders
 - **Show Coordinates**: Display coordinate numbers on hexes
+- **Coordinate style**: `12,7` (column, row from 0, as in the notes panel) or `1308` (column and row from 01, the classic hex-crawl style); also the default for exports
 - **Elevation Shading**: Hillshade the map from the height data
 - **Show Rivers** and **Show Settlement Names**
 - **Elevation units**: metres or feet
@@ -315,7 +316,7 @@ The export writes three files:
 - `<name>-roll20.png` (or `.jpg`) – the same picture, if you'd rather upload it yourself. The `.txt` file gives the page size, grid settings and image dimensions to use.
 - `<name>-roll20.txt` – these steps, plus every settlement and place with its position on the page (as a GM list, explored cells only, or none).
 
-Options: picture pixels per cell (50–200; more is sharper but bigger), PNG or JPEG, fog of war baked into the picture (a player map), and settlement names on or off. Roll20 accepts uploads of up to 20 MB (Free), 50 MB (Plus) or 100 MB (Pro); the export warns when the file is bigger, or when the picture is over 8192 px on a side. Roll20's own **Fog of War** / **Explorer Mode** (Plus and Pro) can hide the map until the party explores it. If the grid is slightly off anyway, Roll20's **Grid Alignment** tool (Ctrl+Shift+A) can nudge it.
+Options: picture pixels per cell (50–200; more is sharper but bigger), PNG or JPEG, fog of war baked into the picture (a player map), settlement names on or off, and **cell coordinates baked on the picture** (all cells or explored only, `12,7` or `1308` style; the places list in the `.txt` uses the same style). Roll20 accepts uploads of up to 20 MB (Free), 50 MB (Plus) or 100 MB (Pro); the export warns when the file is bigger, or when the picture is over 8192 px on a side. Roll20's own **Fog of War** / **Explorer Mode** (Plus and Pro) can hide the map until the party explores it. If the grid is slightly off anyway, Roll20's **Grid Alignment** tool (Ctrl+Shift+A) can nudge it.
 
 ## Foundry VTT Export
 
@@ -323,6 +324,7 @@ Click **🎲 Foundry VTT** on the map screen and choose a scene name, grid size 
 - **Map pins**: explored hexes only (spoiler-free), every settlement and POI (GM), or none. Pins have no journal entry, so players can see them.
 - **Bake fog of war into the image** to make a player-facing map
 - **Show settlement names on the image**
+- **Bake cell coordinates on the image**: on **all cells** or **explored cells only**, in the app's style (`12,7`) or the classic hex-crawl style (`1308`: column then row, counted from 01). Your choice is remembered for the next export
 
 The export writes `<name>-<date-time>.png` and `<name>-foundry-scene.json`. Each export gets a new image name on purpose: Foundry and browsers cache images by path, and an older image of a different size would be stretched over the new scene and drift out of alignment. To use them:
 1. Put the PNG in your Foundry user data folder under `Data/hexmaps/` (or upload it there with Foundry's File Browser).

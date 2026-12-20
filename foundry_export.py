@@ -180,14 +180,15 @@ def paint_ops(img, ops, ss=1):
             draw.text((op['x'], op['y']), op['text'], font=f, fill=op['color'], anchor='mm')
 
 
-def render_png(map_data, profile, path, grid_px=100, fog=False, labels=True, supersample=2, layout='v12'):
+def render_png(map_data, profile, path, grid_px=100, fog=False, labels=True, supersample=2, layout='v12',
+               coords=False, coords_format='qr'):
     """Render the map to a PNG that lines up with a Foundry hex grid."""
     from PIL import Image
     size, img_w, img_h, ox, oy = scene_geometry(map_data, grid_px, layout)
     ss = supersample
     ops = render.build_ops(map_data, profile, size * ss, ox * ss, oy * ss, {
-        'fog': fog, 'selected': None, 'grid': True, 'coords': False, 'labels': labels,
-        'shading': True, 'rivers': True, 'height_view': False,
+        'fog': fog, 'selected': None, 'grid': True, 'coords': coords, 'coords_format': coords_format,
+        'labels': labels, 'shading': True, 'rivers': True, 'height_view': False,
     })
     img = Image.new('RGB', (img_w * ss, img_h * ss), '#1f2937')
     paint_ops(img, ops, ss)
@@ -272,7 +273,7 @@ def _note(x, y, text, icon, icon_size, q, r):
 
 def export_scene(map_data, profile, out_dir, base_name, grid_px=100, distance=6, units='mi',
                  image_folder='hexmaps', fog=False, labels=True, pins='explored', scene_name=None,
-                 layout='v12'):
+                 layout='v12', coords=False, coords_format='qr'):
     """Write the PNG and scene JSON. Returns (png_path or None, json_path, image_src, warning)."""
     slug = slugify(base_name)
     # A unique image name per export: Foundry (and browsers) cache textures by path, and an
@@ -285,7 +286,8 @@ def export_scene(map_data, profile, out_dir, base_name, grid_px=100, distance=6,
     img_src = f'{folder}/{png_name}' if folder else png_name
     warning = None
     try:
-        img_w, img_h = render_png(map_data, profile, png_path, grid_px, fog=fog, labels=labels, layout=layout)
+        img_w, img_h = render_png(map_data, profile, png_path, grid_px, fog=fog, labels=labels, layout=layout,
+                                  coords=coords, coords_format=coords_format)
     except ImportError:
         _, img_w, img_h, _, _ = scene_geometry(map_data, grid_px, layout)
         png_path = None
