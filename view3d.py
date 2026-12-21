@@ -14,6 +14,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 import render
+from i18n import N_, _
 from map_generation import SQRT3, grid_geometry
 
 METRES_PER_UNIT = 1500.0   # at x1 exaggeration, 1500 m of height = one hex radius
@@ -215,7 +216,7 @@ class Scene3D:
 class Terrain3DWindow:
     """A window that shows the current map as a rotatable, tiltable 3D model."""
 
-    PRESETS = [('Top-down', 0, 90), ('Isometric', 45, 35), ('Low angle', 20, 18), ('From the south', 0, 40)]
+    PRESETS = [(N_('Top-down'), 0, 90), (N_('Isometric'), 45, 35), (N_('Low angle'), 20, 18), (N_('From the south'), 0, 40)]
 
     def __init__(self, app):
         import customtkinter as ctk
@@ -227,7 +228,7 @@ class Terrain3DWindow:
         self.exag = tk.DoubleVar(value=self.scene.default_exaggeration())
         self.zoom = 1.0
         self.pan = [0.0, 0.0]
-        self.color_mode = tk.StringVar(value='Terrain')
+        self.color_mode = tk.StringVar(value=_('Terrain'))
         self.opt = {k: tk.BooleanVar(value=v) for k, v in (
             ('rivers', True), ('markers', True), ('pois', False), ('labels', False), ('grid', True),
             ('perspective', True), ('fog', bool(app.map_data.get('fog_of_war_enabled', True))))}
@@ -237,52 +238,51 @@ class Terrain3DWindow:
         self._drag = None
 
         win = self.win = ctk.CTkToplevel(app.root)
-        win.title(f"3D View - {app.map_title()}")
+        win.title(_('3D View - {map_title}', map_title=app.map_title()))
         win.geometry("1180x800")
         win.protocol("WM_DELETE_WINDOW", self.close)
 
         panel = ctk.CTkScrollableFrame(win, width=250)
         panel.pack(side='left', fill='y', padx=(8, 4), pady=8)
-        ctk.CTkLabel(panel, text="3D View", font=("Arial", 18, "bold")).pack(pady=(4, 8))
+        ctk.CTkLabel(panel, text=_('3D View'), font=("Arial", 18, "bold")).pack(pady=(4, 8))
 
         self.labels = {}
-        self._slider(panel, "Rotation", self.rot, 0, 360, 360, lambda v: f"{v:.0f}°")
-        self._slider(panel, "Tilt", self.tilt, 10, 90, 80, lambda v: f"{v:.0f}°")
-        self._slider(panel, "Height exaggeration", self.exag, 0.2, 8, 78, lambda v: f"×{v:.1f}")
+        self._slider(panel, _('Rotation'), self.rot, 0, 360, 360, lambda v: f"{v:.0f}°")
+        self._slider(panel, _('Tilt'), self.tilt, 10, 90, 80, lambda v: f"{v:.0f}°")
+        self._slider(panel, _('Height exaggeration'), self.exag, 0.2, 8, 78, lambda v: f"×{v:.1f}")
 
-        ctk.CTkLabel(panel, text="Views", font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(10, 2))
+        ctk.CTkLabel(panel, text=_('Views'), font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(10, 2))
         grid_f = ctk.CTkFrame(panel, fg_color='transparent')
         grid_f.pack(fill='x', padx=4)
         for i, (name, rr, tt) in enumerate(self.PRESETS):
-            ctk.CTkButton(grid_f, text=name, width=112, height=28,
+            ctk.CTkButton(grid_f, text=_(name), width=112, height=28,
                           command=lambda rr=rr, tt=tt: self.set_view(rr, tt)).grid(row=i // 2, column=i % 2,
                                                                                   padx=2, pady=2)
         rowb = ctk.CTkFrame(panel, fg_color='transparent')
         rowb.pack(fill='x', padx=4, pady=(4, 0))
         ctk.CTkButton(rowb, text="⟲ 45°", width=72, command=lambda: self.nudge(-45, 0)).pack(side='left', padx=2)
         ctk.CTkButton(rowb, text="45° ⟳", width=72, command=lambda: self.nudge(45, 0)).pack(side='left', padx=2)
-        self.spin_btn = ctk.CTkButton(rowb, text="▶ Spin", width=80, fg_color="#0e7490", hover_color="#155e75",
+        self.spin_btn = ctk.CTkButton(rowb, text=_('▶ Spin'), width=80, fg_color="#0e7490", hover_color="#155e75",
                                       command=self.toggle_spin)
         self.spin_btn.pack(side='left', padx=2)
-        ctk.CTkButton(panel, text="Reset view", command=self.reset_view, fg_color="#6b7280",
+        ctk.CTkButton(panel, text=_('Reset view'), command=self.reset_view, fg_color="#6b7280",
                       hover_color="#4b5563").pack(fill='x', padx=6, pady=6)
 
-        ctk.CTkLabel(panel, text="Colour", font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(8, 2))
-        ctk.CTkSegmentedButton(panel, values=['Terrain', 'Height'], variable=self.color_mode,
+        ctk.CTkLabel(panel, text=_('Colour'), font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(8, 2))
+        ctk.CTkSegmentedButton(panel, values=[_('Terrain'), _('Height')], variable=self.color_mode,
                                command=lambda _v: self.request()).pack(fill='x', padx=6)
 
-        ctk.CTkLabel(panel, text="Show", font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(10, 2))
+        ctk.CTkLabel(panel, text=_('Show'), font=("Arial", 12, "bold")).pack(anchor='w', padx=6, pady=(10, 2))
         cell = self.app.cell_word() if hasattr(self.app, 'cell_word') else 'hex'
-        for key, text in (('rivers', 'Rivers'), ('markers', 'Settlements & landmarks'), ('pois', 'All POIs'),
-                          ('labels', 'Settlement names'), ('grid', f'{cell.title()} outlines'),
-                          ('perspective', 'Perspective'), ('fog', 'Respect fog of war')):
+        for key, text in (('rivers', _('Rivers')), ('markers', _('Settlements & landmarks')), ('pois', _('All POIs')),
+                          ('labels', _('Settlement names')), ('grid', _('{title} outlines', title=_(cell.title()))),
+                          ('perspective', _('Perspective')), ('fog', _('Respect fog of war'))):
             ctk.CTkCheckBox(panel, text=text, variable=self.opt[key], command=self.request).pack(
                 anchor='w', padx=10, pady=3)
 
-        ctk.CTkButton(panel, text="📷 Save Image", fg_color="green", hover_color="dark green",
+        ctk.CTkButton(panel, text=_('📷 Save Image'), fg_color="green", hover_color="dark green",
                       command=self.save_image).pack(fill='x', padx=6, pady=(12, 4))
-        ctk.CTkLabel(panel, text=f"Drag: rotate & tilt\nRight-drag: pan\nWheel: zoom\nClick a {cell}: select it\n"
-                                 "Arrow keys: rotate / tilt",
+        ctk.CTkLabel(panel, text=_('Drag: rotate & tilt\nRight-drag: pan\nWheel: zoom\nClick a {cell}: select it\nArrow keys: rotate / tilt', cell=_(cell)),
                      font=("Arial", 10), justify='left').pack(anchor='w', padx=8, pady=(8, 4))
 
         self.canvas = tk.Canvas(win, bg='#111827', highlightthickness=0)
@@ -316,7 +316,7 @@ class Terrain3DWindow:
         if reset_exaggeration:
             self.exag.set(self.scene.default_exaggeration())
         self.update_labels()
-        self.win.title(f"3D View - {self.app.map_title()}")
+        self.win.title(_('3D View - {map_title}', map_title=self.app.map_title()))
         self.request()
 
     # ------------------------------------------------------------ controls
@@ -365,7 +365,7 @@ class Terrain3DWindow:
 
     def toggle_spin(self):
         self.spinning = not self.spinning
-        self.spin_btn.configure(text="■ Stop" if self.spinning else "▶ Spin")
+        self.spin_btn.configure(text=_('■ Stop') if self.spinning else _('▶ Spin'))
         if self.spinning:
             self._spin()
         else:
@@ -443,7 +443,7 @@ class Terrain3DWindow:
 
     def current_opts(self):
         o = {k: v.get() for k, v in self.opt.items()}
-        o['color'] = self.color_mode.get().lower()
+        o['color'] = 'height' if self.color_mode.get() == _('Height') else 'terrain'
         o['selected'] = self.app.selected_hex
         big = len(self.scene.cells) > 900
         if self._fast and big:
@@ -471,11 +471,11 @@ class Terrain3DWindow:
         try:
             from PIL import Image
         except ImportError:
-            messagebox.showerror("Save Image", "Pillow is needed to save images: pip install pillow", parent=self.win)
+            messagebox.showerror(_('Save Image'), _('Pillow is needed to save images: pip install pillow'), parent=self.win)
             return
         import foundry_export
         path = filedialog.asksaveasfilename(parent=self.win, defaultextension='.png',
-                                            filetypes=[('PNG image', '*.png')], initialfile='hex-map-3d.png')
+                                            filetypes=[(_('PNG image'), '*.png')], initialfile='hex-map-3d.png')
         if not path:
             return
         w, h = max(800, self.canvas.winfo_width()), max(600, self.canvas.winfo_height())
@@ -487,7 +487,7 @@ class Terrain3DWindow:
         img = Image.new('RGB', (w * ss, h * ss), '#111827')
         foundry_export.paint_ops(img, ops, ss)
         img.resize((w, h), Image.LANCZOS).save(path)
-        messagebox.showinfo("Save Image", "3D view saved.", parent=self.win)
+        messagebox.showinfo(_('Save Image'), _('3D view saved.'), parent=self.win)
 
     def close(self):
         self.spinning = False

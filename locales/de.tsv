@@ -1,0 +1,1320 @@
+0	Kalt
+1	Gemäßigt
+2	Warm
+3	Tropisch
+4	Schicht {n}: {name}
+5	{name} (Schicht {n})
+6	Ozean / Meer
+7	Seen
+8	Flüsse
+9	Hexkarten-Generator - West Marches
+10	Sprache:
+11	Hexkarten-Generator
+12	Werkzeug für West-Marches-Kampagnen
+13	📍 Neue Karte
+14	📂 Karte laden
+15	⚙ Einstellungen
+16	← Zurück
+17	Karteneinrichtung
+18	Kartengröße
+19	Breite ({cells}):
+20	Höhe ({cells}):
+21	Seed (optional):
+22	Raster:
+23	Quadrate
+24	Hexfelder
+25	  Quadrate nutzen das 8-Richtungen-Raster: Ein diagonaler Schritt zählt als ein Zug.
+26	Kartenform
+27	🖼 Form aus Bild…
+28	✏ Form bearbeiten
+29	▭ Rechteck
+30	Kampagnenwelt
+31	Welt:
+32	Ebene:
+33	Schicht:
+34	Zufällig
+35	{n} (Tor nach {p})
+36	Klima:
+37	(Meereis und Taiga bei Kälte, Dschungel und Mangroven in den Tropen)
+38	Startrichtung
+39	Norden
+40	Süden
+41	Osten
+42	Westen
+43	Anteil der dunklen Grenzlande
+44	Geländearten
+45	Alle auswählen
+46	Alle abwählen
+47	Keine gefährlichen Grenzlande
+48	Fraktionen
+49	Name der Fraktion
+50	Auswahl entfernen
+51	Leeren
+52	⭐ Standardwerte der Welt
+53	💾 Fraktionen speichern
+54	📂 Fraktionen laden
+55	Eigene Orte
+56	★ Einmalige Orte
+57	Jeder wird genau einmal platziert, über die ganze Karte verteilt.
+58	z. B. Grab des Drachenkönigs
+59	↻ Wiederholbare Orte
+60	Können oft vorkommen, gemischt mit den erzeugten Sehenswürdigkeiten.
+61	z. B. Goblinlager
+62	⇄ Zu wiederholbar verschieben
+63	⇄ Zu einmalig verschieben
+64	💾 Orte speichern
+65	📂 Orte laden
+66	▶ Karte erzeugen
+67	Hinzufügen
+68	Torstadt:
+69	(deine Startstadt)
+70	Eine einzige unendliche Schicht
+71	(diese Ebene hat keine Schichten)
+72	({n} bekannte Schicht)|({n} bekannte Schichten)
+73	({n} Schicht)|({n} Schichten)
+74	Deine Torstadt liegt an diesem Rand; die gegenüberliegende Seite weist zur Spitze, wo die Magie schwindet.
+75	Die gegenüberliegende Seite der Karte birgt: {lower}.
+76	Wie viel Land {lower} bedeckt, gemessen von der gegenüberliegenden Kartenseite. 0 % = nichts, 100 % = die ganze Karte. Es werden nur die unten angehakten gefährlichen Gelände genutzt; ist keines angehakt, gibt es keine Grenzlande.
+77	Bleibt die Liste leer, nutzen Siedlungen die Fraktionen dieser Welt:
+78	Land
+79	Wasser (passend zu den Höhendaten platziert)
+80	{value} (nicht auf dieser Ebene)
+81	Sehr sanft
+82	Sanft
+83	Hügelig
+84	Mäßig
+85	Zerklüftet
+86	Sehr zerklüftet
+87	Schroff
+88	Kleine, unruhige Landformen
+89	Eher kleine Landformen
+90	Mittlere Landformen
+91	Große Landformen
+92	Weite Landformen
+93	Keine Schluchten
+94	Flache Flusstäler
+95	Flusstäler
+96	Canyons
+97	Tiefe Canyons
+98	Sehr tiefe Schluchten
+99	Geländehöhe
+100	Niedrigste Landhöhe ({units}, leer = automatisch):
+101	Höchster Gipfel ({units}, leer = automatisch):
+102	Wie schnell sich die Höhe ändert
+103	Größe der Landformen
+104	Canyon-Erosion
+105	Standardwerte
+106	Tiefland
+107	Hochland
+108	Ödland
+109	Alpin
+110	Lass die Höhen leer für Automatik (der natürliche Bereich jedes Geländes). Ein eigener Bereich streckt das Land zwischen deiner niedrigsten und höchsten Höhe; Meere, Seen und Flüsse folgen ihm trotzdem. Die Canyon-Erosion schneidet Flussbetten ins Land, am tiefsten dort, wo am meisten Wasser fließt, und fügt Schlucht- und Klamm-Untertypen hinzu.
+111	offenes Meer
+112	leer (nicht Teil der Karte)
+113	Eigene Form aus {value}: {width} × {height} {cells_word}, {value2} in der Form. Außerhalb der Form: {outside}.\nKartengröße und Startrand richten sich nach der Form.
+114	einem Bild
+115	Rechteck: Die Karte füllt die oben angegebene Breite und Höhe. Mit „Form aus Bild“ kannst du eine Insel, Wüste oder Region aus einem beliebigen Kartenbild nachzeichnen.
+116	Der Formeditor braucht Pillow: pip install pillow
+117	Die eigene Form ließ sich in ihrem Maßstab nicht mit {cells_word} neu zeichnen, daher ist die Karte wieder ein Rechteck. Richte sie mit „Form bearbeiten“ ein.
+118	{title} speichern
+119	Es gibt noch keine {label} zum Speichern.
+120	JSON-Dateien
+121	Textdateien (einer pro Zeile)
+122	Alle Dateien
+123	{label}.json
+124	{len} {label} gespeichert.
+125	Speichern fehlgeschlagen:\n{e}
+126	{title} laden
+127	JSON- oder Textdateien
+128	Laden fehlgeschlagen:\n{e}
+129	Keine {label} in dieser Datei gefunden.
+130	Die aktuellen {len} {label} ersetzen?\n\nJa = ersetzen, Nein = zur Liste hinzufügen
+131	Orte speichern
+132	Es gibt noch keine Orte zum Speichern.
+133	Textdateien
+134	{len} einmalige und {len2} wiederholbare Orte gespeichert.
+135	Orte laden
+136	Keine Orte in dieser Datei gefunden.
+137	Die aktuellen {value} Orte ersetzen?\n\nJa = ersetzen, Nein = zu den Listen hinzufügen
+138	Einstellungen
+139	Die ganze App wechselt auf einmal.
+140	Standard-Feldgröße (Pixel):
+141	Rasterlinien anzeigen
+142	Koordinaten anzeigen
+143	Reliefschattierung
+144	Flüsse anzeigen
+145	Siedlungsnamen anzeigen
+146	Koordinatenstil:
+147	Höheneinheit:
+148	Meter
+149	Fuß
+150	Einstellungen gespeichert!
+151	Einstellungen speichern
+152	Fehler
+153	Bitte gültige Zahlen für Breite und Höhe eingeben
+154	Breite und Höhe müssen zwischen 5 und 80 {cells_word} liegen
+155	Der höchste Gipfel muss höher sein als die niedrigste Landhöhe
+156	Wähle mindestens eine Land-Geländeart
+157	Nur gefährliches Gelände
+158	Es ist nur gefährliches Gelände ausgewählt, die ganze Karte wird also gefährliches Grenzland. Fortfahren?
+159	Karte neu erzeugen
+160	Diese Karte hat Notizen oder aufgedeckte {cells_word}, die verloren gehen. Trotzdem neu erzeugen?
+161	Hexkarten-Generator - {map_title}
+162	← Menü
+163	🔁 Neu erzeugen
+164	💾 Speichern
+165	🎲 Foundry
+166	🏰 TaleSpire
+167	🐉 Roll20
+168	👁 Aufdecken
+169	🔒 Verbergen
+170	🌫️ Nebel
+171	⛰ Höhen
+172	  ·  Seed {seed}
+173	Einpassen
+174	🖌 Wasser malen
+175	⛏ Land formen
+176	Legende
+177	Notizen
+178	Wähle ein {cell_word}, um Notizen zu sehen/bearbeiten · Mausrad = Zoom, Ziehen = Verschieben
+179	Klicke auf ein {cell_word}, um Details zu sehen und Notizen zu bearbeiten...
+180	💾 Notizen speichern
+181	{value}: {frontier_actual:g} % des Landes (verlangt: {value2:g} %)
+182	Wasser & Symbole
+183	{river_name} (fließt bergab)
+184	Küste / Seeufer
+185	Start-{capital}
+186	Stadt / Dorf
+187	Festung / Burg
+188	Lager / Außenposten
+189	Tempel / Schrein / Kloster
+190	Hafen
+191	Sehenswürdigkeit ( + = mehrere )
+192	Wahrzeichen / Reich
+193	Ruinen
+194	Grab / Hügelgrab
+195	Höhle / Hort
+196	Portal / Riss
+197	Mine / Schmiede
+198	Turm
+199	Schlachtfeld
+200	Quelle / Wasserfall
+201	Modron- / Formianer-Station
+202	NOTIZEN:\n
+203	Gespeichert
+204	Notizen gespeichert!
+205	Nebel des Krieges
+206	Nebel des Krieges an – unerkundete {cells_word} sind jetzt verborgen
+207	Nebel des Krieges aus – alle {cells_word} sind jetzt sichtbar
+208	✪ Wahrzeichen
+209	⌂ Siedlungen
+210	🔎 Ort finden
+211	Einkreisen
+212	  · unerkundet
+213	Wählen…
+214	Keine einmaligen Orte auf dieser Karte
+215	Keine Wahrzeichen auf dieser Karte
+216	Keine Siedlungen
+217	{len} · {explored} erkundet
+218	🏞 See
+219	🌊 Meer
+220	〰 Fluss
+221	💧 Quelle
+222	⛰ Land
+223	✕ Fluss
+224	Fertig
+225	Pinsel:
+226	(1 = ein {cw}; Fluss und Quelle nutzen ein {cw})
+227	Flüsse aus dem Regen behalten
+228	Abfluss nach jedem Strich berechnen
+229	↶ Rückgängig
+230	💧 Abfluss berechnen
+231	Male auf der Karte. Rechts ziehen verschiebt.
+232	Wasser malen
+233	{map_title} hat keine fließenden Flüsse oder Seen, daher gibt es hier kein Wasser zu malen.
+234	See füllt sein Becken und fließt als Fluss ab. Fluss: zeichne ihn; er fließt vom höheren zum tieferen Ende, sein Bett wird wo nötig eingeschnitten. ✕ Fluss entfernt einen Fluss ab dort flussaufwärts. Rechts ziehen verschiebt.
+235	Kartenbearbeitung
+236	Der Wasserabfluss konnte nicht berechnet werden:\n{e}
+237	{n} See|{n} Seen
+238	{n} Flussquadrat|{n} Flussquadrate
+239	{n} Fluss-Hexfeld|{n} Fluss-Hexfelder
+240	{n} Quelle.|{n} Quellen.
+241	{n} Seequadrat am Meer wurde mit ihm vereint.|{n} Seequadrate am Meer wurden mit ihm vereint.
+242	{n} See-Hexfeld am Meer wurde mit ihm vereint.|{n} See-Hexfelder am Meer wurden mit ihm vereint.
+243	{n} Siedlungsquadrat blieb trocken.|{n} Siedlungsquadrate blieben trocken.
+244	{n} Siedlungs-Hexfeld blieb trocken.|{n} Siedlungs-Hexfelder blieben trocken.
+245	{n} Quadrat umgeformt.|{n} Quadrate umgeformt.
+246	{n} Hexfeld umgeformt.|{n} Hexfelder umgeformt.
+247	Nichts rückgängig zu machen.
+248	Rückgängig gemacht. Noch {len} Schritt(e) möglich.
+249	⬆ Anheben
+250	⬇ Absenken
+251	≈ Glätten
+252	▬ Ebnen
+253	◢ Hang
+254	✶ Aufrauen
+255	= Setzen
+256	Anheben: hebt den Boden unter dem Pinsel (ein Hügel mit weichen Rändern).
+257	Absenken: gräbt den Boden ab (ein Tal oder Becken).
+258	Glätten: gleicht Unebenheiten aus, indem jedes {c} mit seinen Nachbarn vermischt wird.
+259	Ebnen: bringt den Boden auf die Höhe des {c}, wo der Strich beginnt (ein Plateau).
+260	Hang: ziehe von einem {c} zu einem anderen für einen gleichmäßigen Hang zwischen ihren Höhen; der Pinsel bestimmt die Breite.
+261	Aufrauen: fügt zufällige Buckel hinzu (Klippen, Ödland).
+262	Setzen: setzt den Boden auf die unten eingegebene genaue Höhe.
+263	{n} Quadrat|{n} Quadrate
+264	{n} Hexfeld|{n} Hexfelder
+265	Stärke:
+266	Höhe setzen ({u}):
+267	Weiche Ränder
+268	Höhen anzeigen
+269	Tiefe Becken füllen sich mit Wasser (Seen)
+270	 Flüsse und Seen folgen den neuen Höhen. Rechts ziehen verschiebt.
+271	Gib eine Zahl für die zu setzende Höhe ein.
+272	Hang: ziehe von einem Feld zu einem anderen.
+273	aus der Karte hinaus
+274	in {value}
+275	das Meer
+276	einen See
+277	{name}, fließt nach {direction} {where}
+278	{title} ({q}, {r})\n{value}\n\nStatus: UNERKUNDET\n\n
+279	Dieses {cell_word} wurde noch nicht erkundet.\nDecke es auf, um Gelände, Sehenswürdigkeiten und Notizen zu sehen.
+280	Gelände: {name}\n
+281	Untertyp: {subtype}\n
+282	Tiefe: {format_elev} unter dem Meeresspiegel\n
+283	Wasseroberfläche: {format_elev}
+284	 (Tiefe {format_elev})
+285	Höhe: {format_elev} ({format_elev2})\n
+286	Klima: {climate_word} (~{temperature:.0f} °C)\n
+287	Wasser: {water_name}\n
+288	Fluss: {describe_river}\n
+289	Quelle: Der Fluss entspringt hier\n
+290	Siedlung: {name}\nTyp: {type}{value}\n
+291	 (Hafen)
+292	Tor nach: {gate_to}\n
+293	Fraktion: {faction}\n
+294	 (einmalig)
+295	 (Wahrzeichen)
+296	Sehenswürdigkeiten ({len}): {join}\n\n
+297	Sehenswürdigkeit: {value}\n\n
+298	Status: {value}\n{value2}\n\n
+299	ERKUNDET
+300	UNERKUNDET
+301	hexkarte-{strftime}.json
+302	Exportieren
+303	Karte erfolgreich exportiert!
+304	Exportfehler
+305	Karte konnte nicht exportiert werden:\n{str}
+306	Ladefehler
+307	Karte konnte nicht geladen werden:\n{str}
+308	Nach TaleSpire exportieren
+309	Hexkarte {map_title}
+310	Sanfte Hänge
+311	Normal
+312	Alle Hexfelder
+313	Baut die Karte aus echten TaleSpire-Kacheln und -Requisiten als Blöcke, die du mit Strg+V einfügst.
+314	Jedes {cell_name} ist {t} Kacheln ({value} Fuß) breit; die Karte ist etwa {w} × {h} Kacheln groß.{value2}
+315	  TaleSpire zeigt von einem Punkt aus etwa 300 Kacheln.
+316	Name:
+317	Kacheln pro {cell_word}:
+318	Höchster Boden (Kacheln):
+319	Das höchste Land liegt {value} Kacheln ({value2} Fuß) über dem Meeresspiegel.
+320	Gelände:
+321	Terrassierte Hexfelder
+322	Bäume und Felsen:
+323	Keine
+324	Wenige
+325	Dicht
+326	Einschließen:
+327	Nur erkundete Hexfelder
+328	Flussrinnen einschneiden
+329	Aufdeck-Set für den Kriegsnebel (1 Block je {cell_word} + Basis)
+330	Das Gelände besteht aus echten Kacheln auf dem 1×1-Raster von TaleSpire, daher blockieren Hügel, Klippen und Bäume Sichtlinien, Sichtgrenzen und den Nebel des Krieges. Füge mit dem Aufdeck-Set Hexfelder ein, sobald die Gruppe sie entdeckt; alle Blöcke teilen sich einen Eckkiesel, damit die Teile zusammenpassen.
+331	Wähle einen Ordner für die TaleSpire-Dateien
+332	Hexkarte
+333	TaleSpire-Export
+334	Export fehlgeschlagen:\n{e}
+335	Exportieren…
+336	TaleSpire-Blöcke
+337	TaleSpire-Blöcke bereit
+338	Kopiere ein Teil, wechsle zu TaleSpire (Baumodus) und drücke Strg+V, dann klicke zum Platzieren. Setze jedes weitere Teil so, dass sein Eckkiesel auf dem Kiesel des ersten Teils liegt.
+339	Teil {n} kopiert: füge es in TaleSpire mit Strg+V ein.
+340	Teil {n} von {len}: {len2} Hexfelder, {count:,} Objekte, {value:.0%} des Blocklimits
+341	📋 Kopieren
+342	Auch gespeichert in {dirname}:\n{files}
+343	Nach Foundry VTT exportieren
+344	Nur erkundete {cws}
+345	v12 oder neuer
+346	Erstellt ein Kartenbild und eine Szenendatei für den Datenimport von Foundry.
+347	Szenenname:
+348	Foundry-Version:
+349	Rastergröße (px pro {cw}):
+350	Entfernung pro {cw}:
+351	Entfernungseinheit:
+352	Bildordner in Foundry:
+353	Kartennadeln:
+354	Alle Siedlungen & Sehenswürdigkeiten (SL)
+355	Nebel des Krieges ins Bild einbrennen (Spielerkarte)
+356	Siedlungsnamen im Bild anzeigen
+357	Kartennadeln haben keinen Journaleintrag, daher sieht jeder Spieler sie. Nutze „Nur erkundete {cws}“, um Spoiler zu vermeiden.
+358	Foundry-Export
+359	Rastergröße und Entfernung müssen Zahlen sein.
+360	Die Rastergröße muss zwischen 50 und 400 Pixeln liegen.
+361	Wähle einen Ordner für die Foundry-Dateien
+362	(Stammverzeichnis deines Data-Ordners)
+363	Geschriebene Dateien:\n  {value}\n  {basename}\n\nSo nutzt du sie in Foundry:\n1. Lege das Bild in deinen Foundry-Benutzerdatenordner unter Data/{folder}/ (oder lade es mit dem Dateibrowser dorthin hoch). Die Szene erwartet es unter „{src}“.\n2. Erstelle eine neue Szene, klicke sie in der Szenen-Seitenleiste mit rechts an, wähle „Daten importieren“ und dann die Szenen-JSON-Datei.\n3. Das Raster ist auf {value2}, {grid_px} px, {distance:g} {value3} pro {cw} eingestellt.\n\nImportiere in eine neue Szene statt in eine bereits benutzte.
+364	(kein Bild)
+365	Quadrat
+366	Hexagonale Spalten (ungerade)
+367	 Liegt das Raster vertikal noch ein halbes Hexfeld daneben, exportiere erneut mit der anderen Foundry-Versionseinstellung.
+368	Alle {cws}
+369	Feldkoordinaten ins Bild einbrennen
+370	Nach Roll20 exportieren
+371	{cw}-Karte {map_title}
+372	Jumpgate (aktuelles Roll20)
+373	Alle (SL-Liste)
+374	Erstellt eine Universal-VTT-Datei für „Upload Background“ in Roll20: eine neue Seite mit der Karte bereits passend zum Roll20-Raster.
+375	Seitenname:
+376	Roll20-Rastersystem:
+377	Legacy
+378	{value} px pro {cw} → Bild {w} × {h} px ({mp:.0f} Megapixel), Seite {units_w} × {units_h} Einheiten
+379	  ⚠ groß
+380	Bild-px pro {cw}:
+381	Bildformat:
+382	JPEG (kleiner)
+383	Ortsliste:
+384	Nebel des Krieges ins Bild einbrennen (Spielerkarte)
+385	Siedlungsnamen im Bild anzeigen
+386	Jumpgate ist das aktuelle System von Roll20. Wähle Legacy nur für ein älteres Spiel, das nicht zu Jumpgate gewechselt ist: Sein Hexraster ist leicht unregelmäßig, und das Bild wird passend dazu gezeichnet.
+387	Quadratkarten liegen in Jumpgate- und Legacy-Spielen gleich.
+388	Roll20-Export
+389	Die Entfernung muss eine Zahl sein.
+390	Wähle einen Ordner für die Roll20-Dateien
+391	{cw}-Karte
+392	1. Öffne in Roll20 das Seitenmenü, wähle „Upload Background“ und dann die .uvtt-Datei.
+393	2. Seiteneinstellungen > Raster: Typ Hex (H), und multipliziere die Zellbreite mit {cell_width:.10f} (ist sie 1, gib {cell_width:.10f} ein).
+394	2. Seiteneinstellungen > Raster: Typ auf Hex (H) stellen. Die Zellbreite unverändert lassen.
+395	{value}. Stelle den Seitenmaßstab auf {distance:g} {value2} pro Zelle.
+396	Geschriebene Dateien:\n
+397	\n\nUploadgröße {uvtt_mb:.1f} MB (Roll20 erlaubt 20 MB bei Free, 50 MB bei Plus, 100 MB bei Pro).\n\n
+398	\n\nDie .txt-Datei enthält diese Schritte, die Einstellungen für das Hochladen des Bildes von Hand und wo jede Siedlung und jeder Ort auf der Seite liegt.
+399	Bereich wählen
+400	Land (kein Wasser)
+401	Wasser
+402	Farbabgleich
+403	Ersetzen
+404	Kartenform aus Bild
+405	📂 Bild öffnen…
+406	Kein Bild geladen
+407	1. Bereich wählen
+408	Klicke auf den Bereich im Bild.
+409	Farbtoleranz
+410	Nur zusammenhängender Bereich
+411	Rand/Rahmen des Bildes überspringen
+412	Abziehen
+413	2. Freihand bearbeiten
+414	Pinsel
+415	Lasso
+416	Pinsel/Lasso fügen mit Hinzufügen oder Ersetzen hinzu und löschen mit Abziehen\n(oder rechte Maustaste gedrückt halten zum Löschen).
+417	Pinselgröße
+418	Löcher füllen
+419	Glätten
+420	Erweitern
+421	Verkleinern
+422	Umkehren
+423	Alles auswählen
+424	3. Maßstab
+425	{title} über den Bereich
+426	Kartenentfernung
+427	Bildbreite (Meilen):
+428	Meilen pro {cell}:
+429	Ein {cell} zählt, wenn es bedeckt ist
+430	{cell}-Vorschau anzeigen
+431	4. Außerhalb der Form
+432	Offenes Meer (Inseln, Küsten)
+433	Leer – nicht Teil der Karte (Regionen)
+434	✔ Diese Form verwenden
+435	Abbrechen
+436	Kartenbild öffnen
+437	Bilder
+438	Bild öffnen
+439	Dieses Bild konnte nicht geöffnet werden:\n{e}
+440	{source}  ({value}×{value2} px)
+441	Öffne ein Kartenbild, um zu beginnen.\n\nKlicke auf eine Insel, Wüste oder Region, um sie auszuwählen,\nbessere mit Pinsel oder Lasso nach\nund wähle dann den Maßstab.
+442	Noch nichts ausgewählt.
+443	Die Auswahl ist für diesen Maßstab zu klein.
+444	Zu viele {cells_word} ({width}×{height}). Wähle einen größeren Maßstab.
+445	\nMehr als {MAX_HEXES_SIDE} {cw} pro Seite; wähle einen größeren Maßstab.
+446	Karte: {width} × {height} {cw}\n{count} {cw} in der Form (~{value:,.0f} Quadratmeilen bei {miles:g} mi/{cell}){warn}
+447	Wähle zuerst einen Bereich.
+448	Die Karte wäre {width}×{height} {cells_word} groß. Wähle einen größeren Maßstab (weniger {cells_word}).
+449	Die Form braucht mindestens 6 {cells_word}.
+450	Von oben
+451	Isometrisch
+452	Flacher Winkel
+453	Von Süden
+454	Gelände
+455	3D-Ansicht - {map_title}
+456	3D-Ansicht
+457	Drehung
+458	Neigung
+459	Höhenüberhöhung
+460	Ansichten
+461	▶ Drehen
+462	Ansicht zurücksetzen
+463	Farbe
+464	Höhe
+465	Anzeigen
+466	Siedlungen & Wahrzeichen
+467	Alle Sehenswürdigkeiten
+468	Siedlungsnamen
+469	Umrisse der {title}
+470	Perspektive
+471	Nebel des Krieges beachten
+472	📷 Bild speichern
+473	Ziehen: drehen & neigen\nRechts ziehen: verschieben\nMausrad: Zoom\nKlick auf ein {cell}: auswählen\nPfeiltasten: drehen / neigen
+474	■ Stopp
+475	Bild speichern
+476	Zum Speichern von Bildern wird Pillow benötigt: pip install pillow
+477	PNG-Bild
+478	3D-Ansicht gespeichert.
+479	Hexfeld
+480	Hexfelder
+481	Quadrat
+482	Quadrate
+483	Hexfeld
+484	eisig
+485	kalt
+486	gemäßigt
+487	warm
+488	heiß
+489	Fluss
+490	Dunkle Grenzlande
+491	Generische Fantasy
+492	Vergessene Reiche
+493	Planescape
+494	Die Außenlande
+495	Berg Celestia
+496	Bytopia
+497	Elysium
+498	Die Tierlande
+499	Arborea
+500	Ysgard
+501	Limbus
+502	Pandämonium
+503	Der Abyss
+504	Carceri
+505	Die Graue Ödnis des Hades
+506	Gehenna
+507	Baator (die Neun Höllen)
+508	Acheron
+509	Mechanus
+510	Arkadien
+511	die Tierlande
+512	der Abyss
+513	die Graue Ödnis
+514	Baator
+515	12,7 (wie in der App)
+516	1308 (Spalte, Zeile ab 01)
+517	Düstere Grenzlande
+518	Großstadt
+519	Ozean
+520	See
+521	Dorf
+522	Weiler
+523	Stadt
+524	Außenposten
+525	Fort
+526	Burg
+527	Ebenen
+528	Grasland
+529	Wildblumenwiese
+530	Ackerland
+531	Aue
+532	Steppe
+533	Savanne
+534	Moorheide
+535	Sandküste
+536	Hügelgräberhöhen
+537	Schluchtenland
+538	Wald
+539	Laubwald
+540	Urwald
+541	Kiefernwald
+542	Taiga
+543	Dschungel
+544	Auwald
+545	Mangrovenwald
+546	Totholzdickicht
+547	Bewaldete Schlucht
+548	Hügel
+549	Sanfte Hügel
+550	Felsige Hügel
+551	Bewaldete Hügel
+552	Vorgebirge
+553	Hochmoor
+554	Meeresklippen
+555	Höhenzüge
+556	Ödlandhügel
+557	Flussschlucht
+558	Gebirge
+559	Gipfel
+560	Schneebedeckte Gipfel
+561	Gletscher
+562	Gebirgspass
+563	Felsklippen
+564	Vulkangipfel
+565	Küstenklippen
+566	Tiefe Schlucht
+567	Sumpf
+568	Marsch
+569	Hochmoor
+570	Niedermoor
+571	Salzmarsch
+572	Mangrovensumpf
+573	Zypressensumpf
+574	Torfmoor
+575	Wüste
+576	Sanddünen
+577	Felswüste
+578	Buschland
+579	Oase
+580	Salzebenen
+581	Tafelbergland
+582	Canyon
+583	Kältewüste
+584	Tundra
+585	Gefrorene Ebenen
+586	Tundrahügel
+587	Permafrostmoor
+588	Eisfeld
+589	Taigasaum
+590	Gefrorene Küste
+591	Flechtenöde
+592	Verfluchte Lande
+593	Verdorrte Felder
+594	Seuchenöde
+595	Faulendes Ackerland
+596	Vergiftete Aue
+597	Verderbter Wald
+598	Verdrehtes Dickicht
+599	Weinende Wälder
+600	Pilzfäule
+601	Schattenlande
+602	Umbrales Tal
+603	Schattenhügel
+604	Düstergipfel
+605	Totenlande
+606	Knochenfelder
+607	Aschenöde
+608	Gräberöde
+609	Verfluchte Öde
+610	Verhextes Ödland
+611	Irrlichtmoor
+612	Land des gebrochenen Kreises
+613	Abgründige Tiefen
+614	Dolinenfelder
+615	Bodenlose Schlünde
+616	Schwarze Gruben
+617	Offenes Meer
+618	Küstenuntiefen
+619	Tiefes Wasser
+620	Korallenriff
+621	Kelpwald
+622	Meereis
+623	Bergsee
+624	Gletschersee
+625	Teich
+626	Schilfumsäumter See
+627	Meer
+628	Ummauerte Stadt
+629	Handelsposten
+630	Abtei
+631	Narbe der Zauberpest
+632	Blaufeuer-Öde
+633	Felder der Schwebebrocken
+634	Zaubernarbige Ruinen
+635	Schattenberührtes Tal
+636	Übergang zum Schattenfall
+637	Netherische Schattenruinen
+638	Düsterhöhen
+639	Öde des Schreckensrings
+640	Thayanische Knochenfelder
+641	Nekrotische Öde
+642	Zerstörter Schreckensring
+643	Dämonenverseuchte Wälder
+644	Höllentor-verseuchter Wald
+645	Unholdverseuchte Lichtung
+646	Jagdgründe der Tanarukk
+647	Zone wilder & toter Magie
+648	Zone wilder Magie
+649	Zone toter Magie
+650	Mythal-Trümmer
+651	Bresche ins Unterreich
+652	Raubtunnel der Drow
+653	Faerzress-Riss
+654	Planescape — Die Außenlande
+655	Gefährliche Weiten (Richtung Spitze & Grenzlande)
+656	Torstadt
+657	das Land
+658	Kate
+659	Burgflecken
+660	Karawanserei
+661	Befestigtes Gasthaus
+662	Bittstellerweiler
+663	Grasländer
+664	Land der Karawanenstraßen
+665	Waldland
+666	Marschen
+667	Ödländer
+668	Hochmoore
+669	Windgepeitschtes Hochland
+670	Frostmoor
+671	Steinige Heide
+672	Ringe zur Spitze (schwindende Magie)
+673	Ring geschwundener Magie
+674	Ring toter Magie
+675	Schatten der Spitze
+676	Grenzland der Niederen Ebenen
+677	Von Unholden heimgesuchte Öde
+678	Gleitende Lande
+679	Scharmützelfeld des Blutkriegs
+680	Zone planaren Durchsickerns
+681	Felder wandernder Portale
+682	Halbplanare Hügel
+683	Verdrehtes Wäldchen
+684	Planescape — Berg Celestia
+685	Gefährliche Weiten
+686	Pilgerzuflucht
+687	Silbermeer aus Weihwasser
+688	Weihwassersee
+689	Heiliger Bach
+690	Schreindorf
+691	Pilgerherberge
+692	Kloster
+693	Archonten-Zitadelle
+694	Laternenturm
+695	Silberküsten
+696	Pilgerstrand
+697	Sternenwiese
+698	Pilgerweg
+699	Laternenhaine
+700	Laternenhain
+701	Silberrindenwald
+702	Uferlaube
+703	Terrassierte Hänge
+704	Gebetsterrassen
+705	Sanfter Anstieg
+706	Schreinstufen
+707	Flanken des heiligen Berges
+708	Strahlende Hänge
+709	Schnee von Mercuria
+710	Pilgerpass
+711	Weihwassermoore
+712	Gesegnetes Moor
+713	Silberne Schilfbetten
+714	Steiler Anstieg
+715	Klippen der Unwürdigen
+716	Blendende Höhen
+717	Prüfungspfade
+718	Pfad der Buße
+719	Archonten-Prüfgelände
+720	Schilfumsäumter Weihwassersee
+721	Planescape — Bytopia
+722	Marktflecken
+723	Bauerndorf
+724	Gnomisches Höhlendorf
+725	Zwergenfeste
+726	Mühlenstadt
+727	Weideland
+728	Weiden
+729	Bestellte Felder
+730	Mühlwiesen
+731	Obstwälder
+732	Gepflegter Obstgarten
+733	Hartholzwald
+734	Niederwald
+735	Bauhügel
+736	Von Minen durchlöcherte Hügel
+737	Grasige Höhen
+738	Werkstattgipfel
+739	Steinbruchgipfel
+740	Verschneite Gipfel
+741	Mühlteichmoore
+742	Mühlteichmoor
+743	Schilfbetten
+744	Himmelhohe Gipfel
+745	Gipfel Richtung Shurrock
+746	Umgekehrter Gipfel
+747	Ungezähmte Wildnis
+748	Shurrock-Wildes Dickicht
+749	Von Bestien heimgesuchte Schlucht
+750	Planescape — Elysium
+751	Hospiz
+752	Dorf am Fluss
+753	Guardinal-Hain
+754	Pilgergasthaus
+755	Gesegnete Felder
+756	Goldene Wiese
+757	Bittstellergärten
+758	Oceanus-Auwiese
+759	Sonnige Wälder
+760	Sonnengesprenkelter Wald
+761	Uferweiden
+762	Sanfte Hügel
+763	Rebenbewachsene Hänge
+764	Gelassene Gipfel
+765	Schneekronen
+766	Auwiesen
+767	Lotusteiche
+768	Schilfwiese
+769	Lotuswiesen (elysische Trägheit)
+770	Schläfrige Wiese
+771	Felder des Vergessens
+772	Träumende Täler
+773	Träumendes Tal
+774	Nebel der Zufriedenheit
+775	Planescape — Die Tierlande
+776	Waldläuferhütte
+777	Druidenkreis
+778	Baumkronendorf
+779	Jägerlager
+780	Bittstellerbau
+781	Wilde Ebenen
+782	Hochgrasebenen
+783	Herdengründe
+784	Flussgrasland
+785	Urzeitwald
+786	Riesenbaum-Kronendach
+787	Dampfender Dschungel
+788	Lianenüberwucherte Schlucht
+789	Bestienhügel
+790	Bauhügel
+791	Weidehöhen
+792	Klippengebirge
+793	Horstklippen
+794	Schneegipfel
+795	Wilde Moore
+796	Krokodilmoor
+797	Reihermarsch
+798	Jagdgründe der Spitzenräuber
+799	Räuberrevier
+800	Knochenübersätes Dickicht
+801	Urzeitliches Dickicht
+802	Sumpfwald der Urzeit
+803	Planescape — Arborea
+804	Tempelstadt
+805	Weinfarbenes Meer
+806	Elfendorf
+807	Eladrin-Hof
+808	Tempelflecken
+809	Festhalle
+810	Heldenschrein
+811	Olympische Lichtungen
+812	Sonnige Lichtung
+813	Olivenhaine
+814	Festwiese
+815	Hochragender Wald
+816	Eladrin-Waldland
+817	Weinberghügel
+818	Felsige Hänge
+819	Olympische Höhen
+820	Wolkenumkränzter Gipfel
+821	Nymphenquellen
+822	Schilfdelta
+823	Festhaine (Bacchanal)
+824	Endloses Bacchanal
+825	Mänadendickicht
+826	Sturmgepeitschte Höhen
+827	Donnerklippen
+828	Planescape — Ysgard
+829	Methalle
+830	Fjordmeer
+831	Langhaus-Gehöft
+832	Einherjer-Lager
+833	Schmiedefeste
+834	Bariaur-Lager
+835	Schlachtebenen
+836	Gehöftfelder
+837	Verschneite Kiefern
+838	Hochland der Erdberge
+839	Treibender Erdberg
+840	Mächtige Gipfel
+841	Gletscherkronen
+842	Fjordmoore
+843	Torfmoor
+844	Fjord-Untiefen
+845	Frostfjell
+846	Eisfelder
+847	Ewiges Schlachtfeld
+848	Feld der Einherjer
+849	Speerwaldgrund
+850	Erdberg-Riss
+851	Riss über den Erdflüssen
+852	Bröckelnder Erdbergrand
+853	Planescape — Limbus
+854	Gefährliche Weiten (rohes Chaos)
+855	Githzerai-Kloster
+856	das sich ewig wandelnde Chaos
+857	Githzerai-Festung
+858	Stabilisierte Enklave
+859	Xaositen-Kommune
+860	Chaosstoff-Strudel
+861	Wechselnder Farbensturm
+862	Elementarer Mahlstrom
+863	Feuer-und-Eis-Wirbel
+864	Blitzbö
+865	Von Githzerai stabilisierte Insel
+866	Erwillte Insel
+867	Klosterterrassen
+868	Treibende Erdbrocken
+869	Rollende Felsblöcke
+870	Schwebende Klippe
+871	Kochende Wasserkugeln
+872	Treibende Wasserkugeln
+873	Dampfwolken
+874	Slaad-Brutstätten
+875	Slaad-Laichsumpf
+876	Quakendes Chaos
+877	Rohes Chaos
+878	Ungeformtes Chaos
+879	Geistzerreißender Fluss
+880	Planescape — Pandämonium
+881	Gefährliche Weiten (Wahnsinnswinde)
+882	Windschutz
+883	Höhlensee
+884	Unterirdischer Fluss
+885	Höhlenfeste
+886	Lager der Verbannten
+887	Kultgrotte
+888	Eremitenbau
+889	Windgepeitschte Tunnel
+890	Stöhnende Galerien
+891	Gewaltige Höhlen
+892	Gewaltige Höhle
+893	Stalaktitenhalle
+894	Pilzgrotten
+895	Pilzwald
+896	Leuchtpilzgrotte
+897	Schluchthöhen
+898	Spiralschacht
+899	Tropfende Galerien
+900	Tropfende Galerie
+901	Schleimtümpel
+902	Heulende Sturmschächte
+903	Heulender Schacht
+904	Tunnel des Wahnsinnswinds
+905	Lichtlose Tiefen
+906	Stilles Dunkel
+907	Stiller Tümpel
+908	Planescape — Der Abyss
+909	Befestigtes Portallager
+910	Fauliger Tümpel
+911	Dämonenfestung
+912	Sklavengrube
+913	Zerstörte Festungsstadt
+914	Kult-Enklave
+915	Kriegerhaufenlager
+916	Söldnervorposten
+917	Verheerte Öde
+918	Öde der Sklavenstraße
+919	Von Portalen zernarbte Ebene
+920	Grubenfeld
+921	Gezackte Grate
+922	Klingenhügel
+923	Aschedünen
+924	Schlackeebenen
+925	Klingenrankendickichte
+926	Klingenrankendickicht
+927	Fleischholzwäldchen
+928	Ichorsümpfe
+929	Ichorsumpf
+930	Kochendes Moor
+931	Felder der Schichtrisse
+932	Feld der Schichtrisse
+933	Gähnender Abstieg
+934	Knochenöde
+935	Friedhof des Blutkriegs
+936	Kochender Grubensee
+937	Planescape — Carceri
+938	Lager der Verbannten
+939	Stehender Weiher
+940	Gefängnisstadt
+941	Wärterturm
+942	Titanenkult-Schrein
+943	Sumpfhütten
+944	Saugende Moore
+945	Saugendes Moor
+946	Mückenmoor
+947	Trostlose Heiden
+948	Trostlose Heide
+949	Gefangenenpfade
+950	Sumpfwälder
+951	Sumpfwald
+952	Wald aus hängendem Moos
+953	Grüblerische Hügel
+954	Mit Steinmännern übersäte Hügel
+955	Titanengipfel
+956	Angeketteter Gipfel
+957	Kugelrand (Rand der Roten Leere)
+958	Kugelrand
+959	Aussicht auf die Rote Leere
+960	Jagdmoore der Gehreleths
+961	Gehreleth-Moore
+962	Faulende Höhlen
+963	Schilfumsäumter stehender Weiher
+964	Planescape — Die Graue Ödnis des Hades
+965	Söldnerlager
+966	Grauer Weiher
+967	Yugoloth-Zitadelle
+968	Hexenzirkel-Hof
+969	Verzweiflungsstadt
+970	Zerstörtes Dorf
+971	Aschfahle Ebenen
+972	Graues Grasland
+973	Tote Wälder
+974	Graue Kiefern
+975	Graue Hügel
+976	Hügelgräberhügel
+977	Kahle Gipfel
+978	Nebelverhangener Gipfel
+979	Graue Moore
+980	Nebelmarsch
+981	Öde der Verzweiflung (farblos)
+982	Farblose Öde
+983	Feld der Teilnahmslosen
+984	Yugoloth-Schlachtfelder
+985	Schlachtfelder
+986	Söldnerfriedhof
+987	Bleierner Tümpel
+988	Planescape — Gehenna
+989	Kochender Tümpel
+990	Yugoloth-Festung
+991	Schmiedezitadelle
+992	Klippenbau
+993	Schlackehänge
+994	Schlackehang
+995	Ascheregen-Hang
+996	Geröllhänge
+997	Geröllhang
+998	Erdrutschrinne
+999	Obsidianklippen
+1000	Gläserne Spitzen
+1001	Schwelende Schlote
+1002	Schwefelkruste
+1003	Schwefelquellen
+1004	Schwefelquelle
+1005	Brühheißer Schlamm
+1006	Lavaströme
+1007	Lavastrom
+1008	Erkaltende Kruste
+1009	Calderaränder
+1010	Calderarand
+1011	Ausbrechender Kegel
+1012	Planescape — Baator (die Neun Höllen)
+1013	Befestigte Zuflucht
+1014	Fauliger Tümpel
+1015	Höllenzitadelle
+1016	Kriegslager
+1017	Sklavenpferche
+1018	Bastion
+1019	Verheerte Felsfelder
+1020	Verheertes Felsfeld
+1021	Marschstraße der Legionen
+1022	Zertrümmertes Ödland
+1023	Feuerballkrater
+1024	Hügel der Belagerungsgräben
+1025	Höllenklippen
+1026	Rauchende Gipfel
+1027	Faulige Sümpfe
+1028	Fauliger Sumpf
+1029	Teergruben
+1030	Front des Blutkriegs
+1031	Belagerungslinien
+1032	Feuerball-Öde
+1033	Verglaste Krater
+1034	Schilfumsäumter fauliger Tümpel
+1035	Planescape — Acheron
+1036	Belagerungslager
+1037	Eisenfestung
+1038	Ork-Kriegsfeste
+1039	Goblinbau
+1040	Rüstkammer
+1041	Eisenebenen
+1042	Eisenebene
+1043	Aufmarschgelände
+1044	Rostfelder
+1045	Rostfeld
+1046	Abblätternde Platten
+1047	Grabenwerke
+1048	Erdwallbastionen
+1049	Bollwerkgrate
+1050	Bollwerkgrat
+1051	Würfeleckspitze
+1052	Zertrümmertes Eisen
+1053	Schrottöde
+1054	Würfelkante (die Leere)
+1055	Würfelkante
+1056	Rand der Leere
+1057	Kollisionsnarbe
+1058	Zerknitterte Platte
+1059	Planescape — Mechanus
+1060	Gefährliche Weiten (die Maschinerie)
+1061	Uhrwerk-Raststation
+1062	das Uhrwerk-Nirwana
+1063	Modron-Station
+1064	Formianer-Stock
+1065	Inevitable-Bastion
+1066	Guvner-Archiv
+1067	Zahnradflächen
+1068	Drehende Zahnradfläche
+1069	Modron-Durchgangsstraße
+1070	Zahnkranzgrate
+1071	Zahnkranzgrat
+1072	Gezahnter Rand
+1073	Achsentürme
+1074	Achsenturm
+1075	Große Spindel
+1076	Kupferplatten
+1077	Kupferbeschlag
+1078	Grünspanplatten
+1079	Kristallgitterhaine
+1080	Kristallgitter
+1081	Formianer-Stockgitter
+1082	Mahlende Zähne
+1083	Ineinandergreifende Zähne
+1084	Zermalmender Spalt
+1085	Zahnradlücken
+1086	Lücke zwischen Zahnrädern
+1087	Sturz in die drehende Leere
+1088	Planescape — Arkadien
+1089	Obstgartenstadt
+1090	Spiegelteich
+1091	Ordentliches Dorf
+1092	Harmonium-Garnison
+1093	Kloster der Ordnung
+1094	Zitadelle
+1095	Geordnete Felder
+1096	Rasterweide
+1097	Kanalwiese
+1098	Obstbaumreihen
+1099	Symmetrischer Wald
+1100	Terrassierte Hügel
+1101	Gestufte Weinberge
+1102	Geordnete Gipfel
+1103	Gleich hoher Gipfel
+1104	Exakt angelegte Reisfelder
+1105	Schilfquadrate
+1106	Sturmfelder der Sturmkönige
+1107	Sturmfeld
+1108	Blitzableitergelände
+1109	Harmonium-Prüfgelände
+1110	Prüfgelände
+1111	Umerziehungslager
+1112	Schilfumsäumter Spiegelteich
+1113	Hallen der geehrten Toten
+1114	Grabterrassen
+1115	Heldengrab
+1116	Reihe goldener Mausoleen
+1117	Perlschimmerndes Ackerland
+1118	Terrassenfelder
+1119	Halblings-Höhlenhügel
+1120	Höhen des silbernen Kreuzgangs
+1121	Klostersimse
+1122	Silberne Schneefelder
+1123	Eremitenhöhlen
+1124	Platinplateaus
+1125	Windgepeitschtes Plateau
+1126	Paradeplatz des Champions
+1127	Glitzernde Edelsteinhänge
+1128	Edelsteinbesetzter Hang
+1129	Zikkuratterrassen
+1130	Strahlender Gipfel
+1131	Blendender Glanz
+1132	Lichtgewobene Höhen
+1133	Verworrener alter Wald
+1134	Sturmgefälltes Holz
+1135	Erzvernarbte Schlucht
+1136	Täler aus weißem Granit
+1137	Granittal
+1138	Hirtenhochland
+1139	Nebelverhangene Moore
+1140	Nebliges Schilfmoor
+1141	Leuchtturmdamm
+1142	Meer von Thalasia
+1143	Heldeninseln
+1144	Inselwiese
+1145	Heldenhallen-Insel
+1146	Mondbeschienener Wald
+1147	Mondbeschienene Kiefern
+1148	Von Eulen heimgesuchte Eichen
+1149	Zwielichtwald
+1150	Abendhain
+1151	Pfad der Riesentiere
+1152	Wilde Küste
+1153	Sonniger Strand
+1154	Klippen mit Meereshöhlen
+1155	Unbetretene Hügel
+1156	Wildes Hochland
+1157	Satyrmulden
+1158	Feuersee
+1159	Feuerfluss
+1160	Brennende Erdberge
+1161	Schwelender Erdberg
+1162	Lavakanäle
+1163	Schilfumsäumter Feuersee
+1164	Erdberg-Stollen
+1165	Tunnelmündungen
+1166	Schmiedegalerien
+1167	Klagende Tunnel
+1168	Heulender Gang
+1169	Echokammer
+1170	Sinterhöhlen
+1171	Stalaktitenwald
+1172	Versiegelte Hohlräume
+1173	Versiegelte Lufttasche
+1174	Vergessenes Kerkergewölbe
+1175	Schluchtwände
+1176	Von Portalen durchsetzte Klippen
+1177	Endloser Absturz
+1178	Gefrorene Eisenöde
+1179	Eisenhartes Eis
+1180	Gehöftlande der Frostriesen
+1181	Dekadentes Umland
+1182	Lustgüter
+1183	Schattenobstgärten
+1184	Netzfäden
+1185	Netzbrücken
+1186	Kokontrauben
+1187	Smaragddschungel
+1188	Ruinen des Schlangentempels
+1189	Tunnel lebendiger Finsternis
+1190	Schwarze Tunnel
+1191	Atmende Höhle
+1192	Solemeer
+1193	Soleebenen
+1194	Salzkruste
+1195	Soletümpel
+1196	Schattensee
+1197	Endlose Friedhöfe
+1198	Grabsteinfelder
+1199	Mausoleenreihen
+1200	Wechselnde Illusionen
+1201	Lande der Trugbilder
+1202	Falsches Paradies
+1203	Faulender Morast
+1204	Schmutzebene
+1205	Troglodytensuhlen
+1206	Amöbenmeer
+1207	Schleimtümpel
+1208	Pilzwälder
+1209	Riesenpilze
+1210	Sporenwolken
+1211	Schilfumsäumter Schleimtümpel
+1212	Mordmulden
+1213	Trockene Schluchten
+1214	Jagdgründe der Gnolle
+1215	Lande des fahlen Schleiers
+1216	Treibende Schleier
+1217	Verstummte Ruinen
+1218	Schwebende Felsen
+1219	Schwebende Klippen
+1220	Windtürme
+1221	Verführerische Gärten
+1222	Duftende Gärten
+1223	Lustpaläste
+1224	Labyrinthmauern
+1225	Irrgartengänge
+1226	Minotaurenhort
+1227	Von Ungeziefer wimmelnde Lande
+1228	Insektenschwarmfelder
+1229	Riesige Stockhügel
+1230	Scharlachroter Dschungel
+1231	Klingengrasdickicht
+1232	Blutrotes Kronendach
+1233	Häutende Sandstürme
+1234	Sturmdünen
+1235	Wirbelwindebenen
+1236	Klippensimse
+1237	Schluchtrand
+1238	Säuremeer
+1239	Von Säure zerfressene Inseln
+1240	Zerfressenes Inselchen
+1241	Säureschneefeld
+1242	Schwarzeis
+1243	Schwarzeisebene
+1244	Gefrorene Gefangene
+1245	Nebelkiefern
+1246	Im Nebel ertrunkene Kiefern
+1247	Graue Lichtung
+1248	Leblose graue Erde
+1249	Aschgraue Öde
+1250	Knochenmulden
+1251	Ausbrechende Hänge
+1252	Lavadecken
+1253	Rauchverhangene Hänge
+1254	Säureschneehänge
+1255	Ätzendes Schneefeld
+1256	Matschlawinenbahn
+1257	Lichtlose Hänge
+1258	Lichtlose Klippen
+1259	Stille Höhlen
+1260	Ausufernde Eisenstadt
+1261	Rotglühende Eisenstraßen
+1262	Eiserne Wachtürme
+1263	Eisenschlackehügel
+1264	Versinkende Sümpfe
+1265	Öliger Sumpf
+1266	Ruinen der versunkenen Stadt
+1267	Lavasee
+1268	Lavafluss
+1269	Feuerfelder
+1270	Brennender Boden
+1271	Lavaströme
+1272	Schilfumsäumter Lavasee
+1273	Gefrorenes Meer von Stygia
+1274	Stygisches Eis
+1275	Schelfeis
+1276	Eisbergfeld
+1277	Blitzvernarbte Scholle
+1278	Felsbrockenhänge
+1279	Feld rollender Felsbrocken
+1280	Erdrutschnarbe
+1281	Verlassene Städte und Steinbrüche
+1282	Zerstörte Alleen
+1283	Steinbruchgruben
+1284	Schlackehalden
+1285	Gefrorener See
+1286	Gletscher von Cania
+1287	Schneesturmöde
+1288	Schilfumsäumter gefrorener See
+1289	Risse von Nessus
+1290	Bodenloser Riss
+1291	Canyonwände
+1292	Versteinerte Trümmer
+1293	Steinerne Kriegsmaschinen
+1294	Feld versteinerter Relikte
+1295	Mahlende Geometrie
+1296	Basaltprismen
+1297	Mahlende Flächen
+1298	Messerscharfe Eissplitter
+1299	Treibende Eisklingen
+1300	Splittersturm
+1301	Versiegelte vollkommene Lande
+1302	Unbetretene Felder
+1303	Ringe der Wachtore
+1304	Fraktionen
+1305	Orte
+1306	Orte
+1307	Siedlung
+1308	Osten
+1309	Nordosten
+1310	Norden
+1311	Nordwesten
+1312	Westen
+1313	Südwesten
+1314	Süden
+1315	Südosten
+1316	Wasserfall
+1317	Stromschnellen
+1318	Delta
+1319	flussabwärts

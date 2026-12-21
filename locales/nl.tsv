@@ -1,0 +1,1320 @@
+0	Koud
+1	Gematigd
+2	Warm
+3	Tropisch
+4	Laag {n}: {name}
+5	{name} (laag {n})
+6	Oceaan / zee
+7	Meren
+8	Rivieren
+9	Hexkaartgenerator - West Marches
+10	Taal:
+11	Hexkaartgenerator
+12	Hulpmiddel voor West Marches-campagnes
+13	📍 Nieuwe kaart
+14	📂 Kaart laden
+15	⚙ Instellingen
+16	← Terug
+17	Kaartinstellingen
+18	Kaartgrootte
+19	Breedte ({cells}):
+20	Hoogte ({cells}):
+21	Seed (optioneel):
+22	Raster:
+23	Vierkanten
+24	Hexen
+25	  Vierkanten gebruiken het 8-richtingenraster: een diagonale stap telt als één zet.
+26	Kaartvorm
+27	🖼 Vorm uit afbeelding…
+28	✏ Vorm bewerken
+29	▭ Rechthoek
+30	Campagnewereld
+31	Wereld:
+32	Plan:
+33	Laag:
+34	Willekeurig
+35	{n} (poort naar {p})
+36	Klimaat:
+37	(zee-ijs en taiga bij kou, jungle en mangroven in de tropen)
+38	Startrichting
+39	Noord
+40	Zuid
+41	Oost
+42	West
+43	Percentage duistere grens
+44	Terreintypen
+45	Alles selecteren
+46	Alles wissen
+47	Geen gevaarlijke grens
+48	Facties
+49	Naam van de factie
+50	Selectie verwijderen
+51	Leegmaken
+52	⭐ Standaarden van de wereld
+53	💾 Facties opslaan
+54	📂 Facties laden
+55	Eigen plaatsen
+56	★ Unieke plaatsen
+57	Elk wordt precies één keer geplaatst, verspreid over de kaart.
+58	bv. Graf van de Drakenkoning
+59	↻ Herhaalbare plaatsen
+60	Kunnen vaak voorkomen, gemengd met de gegenereerde bezienswaardigheden.
+61	bv. Goblinkamp
+62	⇄ Naar herhaalbaar
+63	⇄ Naar uniek
+64	💾 Plaatsen opslaan
+65	📂 Plaatsen laden
+66	▶ Kaart genereren
+67	Toevoegen
+68	Poortstad:
+69	(je startstad)
+70	Eén oneindige laag
+71	(dit plan heeft geen lagen)
+72	({n} bekende laag)|({n} bekende lagen)
+73	({n} laag)|({n} lagen)
+74	Je poortstad ligt aan deze rand; de overkant wijst naar de Spits, waar de magie vervaagt.
+75	De overkant van de kaart herbergt: {lower}.
+76	Hoeveel land {lower} beslaat, gemeten vanaf de overkant van de kaart. 0% = niets, 100% = de hele kaart. Alleen de hieronder aangevinkte gevaarlijke terreinen worden gebruikt; is er geen aangevinkt, dan is er geen grens.
+77	Laat je de lijst leeg, dan gebruiken nederzettingen de facties van deze wereld:
+78	Land
+79	Water (geplaatst volgens de hoogtegegevens)
+80	{value} (niet op dit plan)
+81	Zeer zacht
+82	Zacht
+83	Glooiend
+84	Gemiddeld
+85	Ruig
+86	Zeer ruig
+87	Grillig
+88	Kleine, drukke landvormen
+89	Vrij kleine landvormen
+90	Middelgrote landvormen
+91	Grote landvormen
+92	Brede landvormen
+93	Geen kloven
+94	Ondiepe rivierdalen
+95	Rivierdalen
+96	Canyons
+97	Diepe canyons
+98	Zeer diepe kloven
+99	Terreinhoogte
+100	Laagste landhoogte ({units}, leeg = automatisch):
+101	Hoogste top ({units}, leeg = automatisch):
+102	Hoe snel de hoogte verandert
+103	Grootte van landvormen
+104	Canyonuitslijting
+105	Standaardwaarden
+106	Laagland
+107	Hoogland
+108	Badlands
+109	Alpien
+110	Laat de hoogtes leeg voor automatisch (het natuurlijke bereik van elk terrein). Een eigen bereik rekt het land uit tussen je laagste en hoogste hoogte; zeeën, meren en rivieren volgen het nog steeds. Canyonuitslijting snijdt rivierbeddingen in het land, het diepst waar het meeste water stroomt, en voegt kloof- en ravijnsubtypen toe.
+111	open zee
+112	leeg (geen deel van de kaart)
+113	Eigen vorm uit {value}: {width} × {height} {cells_word}, {value2} in de vorm. Buiten de vorm: {outside}.\nKaartgrootte en startrand volgen de vorm.
+114	een afbeelding
+115	Rechthoek: de kaart vult de breedte en hoogte hierboven. Gebruik 'Vorm uit afbeelding' om een eiland, woestijn of streek over te trekken van elke kaartafbeelding.
+116	De vormeditor heeft Pillow nodig: pip install pillow
+117	De eigen vorm kon op zijn schaal niet opnieuw met {cells_word} worden getekend, dus de kaart is weer een rechthoek. Gebruik Vorm bewerken om hem in te stellen.
+118	{title} opslaan
+119	Er zijn nog geen {label} om op te slaan.
+120	JSON-bestanden
+121	Tekstbestanden (één per regel)
+122	Alle bestanden
+123	{label}.json
+124	{len} {label} opgeslagen.
+125	Opslaan mislukt:\n{e}
+126	{title} laden
+127	JSON- of tekstbestanden
+128	Laden mislukt:\n{e}
+129	Geen {label} gevonden in dat bestand.
+130	De huidige {len} {label} vervangen?\n\nJa = vervangen, Nee = aan de lijst toevoegen
+131	Plaatsen opslaan
+132	Er zijn nog geen plaatsen om op te slaan.
+133	Tekstbestanden
+134	{len} unieke en {len2} herhaalbare plaatsen opgeslagen.
+135	Plaatsen laden
+136	Geen plaatsen gevonden in dat bestand.
+137	De huidige {value} plaatsen vervangen?\n\nJa = vervangen, Nee = aan de lijsten toevoegen
+138	Instellingen
+139	De hele app wisselt in één keer.
+140	Standaard celgrootte (pixels):
+141	Rasterlijnen tonen
+142	Coördinaten tonen
+143	Reliëfschaduw
+144	Rivieren tonen
+145	Namen van nederzettingen tonen
+146	Coördinatenstijl:
+147	Hoogte-eenheid:
+148	Meter
+149	Voet
+150	Instellingen opgeslagen!
+151	Instellingen opslaan
+152	Fout
+153	Voer geldige getallen in voor breedte en hoogte
+154	Breedte en hoogte moeten tussen 5 en 80 {cells_word} liggen
+155	De hoogste top moet hoger zijn dan de laagste landhoogte
+156	Kies minstens één landterreintype
+157	Alleen gevaarlijk terrein
+158	Alleen gevaarlijk terrein is gekozen, dus de hele kaart wordt gevaarlijke grens. Doorgaan?
+159	Kaart opnieuw genereren
+160	Deze kaart heeft notities of onthulde {cells_word} die verloren gaan. Toch opnieuw genereren?
+161	Hexkaartgenerator - {map_title}
+162	← Menu
+163	🔁 Opnieuw
+164	💾 Opslaan
+165	🎲 Foundry
+166	🏰 TaleSpire
+167	🐉 Roll20
+168	👁 Onthullen
+169	🔒 Verbergen
+170	🌫️ Mist
+171	⛰ Hoogtes
+172	  ·  seed {seed}
+173	Passend
+174	🖌 Water schilderen
+175	⛏ Land boetseren
+176	Legenda
+177	Notities
+178	Kies een {cell_word} om notities te zien/bewerken · wiel = zoom, slepen = verschuiven
+179	Klik op een {cell_word} voor details en om notities te bewerken...
+180	💾 Notities opslaan
+181	{value}: {frontier_actual:g}% van het land (gevraagd: {value2:g}%)
+182	Water & symbolen
+183	{river_name} (stroomt bergaf)
+184	Kustlijn / meeroever
+185	Start-{capital}
+186	Stad / dorp
+187	Vesting / burcht
+188	Kamp / buitenpost
+189	Tempel / heiligdom / klooster
+190	Haven
+191	Bezienswaardigheid ( + = meerdere )
+192	Herkenningspunt / rijk
+193	Ruïnes
+194	Graf / grafheuvel
+195	Grot / hol
+196	Portaal / scheur
+197	Mijn / smidse
+198	Toren
+199	Slagveld
+200	Bron / waterval
+201	Modron- / formianstation
+202	NOTITIES:\n
+203	Opgeslagen
+204	Notities opgeslagen!
+205	Oorlogsmist
+206	Oorlogsmist aan - onverkende {cells_word} zijn nu verborgen
+207	Oorlogsmist uit - alle {cells_word} zijn nu zichtbaar
+208	✪ Herkenningspunten
+209	⌂ Nederzettingen
+210	🔎 Plaats zoeken
+211	Omcirkelen
+212	  · onverkend
+213	Kiezen…
+214	Geen unieke plaatsen op deze kaart
+215	Geen herkenningspunten op deze kaart
+216	Geen nederzettingen
+217	{len} · {explored} verkend
+218	🏞 Meer
+219	🌊 Zee
+220	〰 Rivier
+221	💧 Bron
+222	⛰ Land
+223	✕ Rivier
+224	Klaar
+225	Penseel:
+226	(1 = één {cw}; Rivier en Bron gebruiken één {cw})
+227	Rivieren van regenval behouden
+228	Afvoer na elke streek berekenen
+229	↶ Ongedaan maken
+230	💧 Afvoer berekenen
+231	Schilder op de kaart. Rechts slepen verschuift.
+232	Water schilderen
+233	{map_title} heeft geen stromende rivieren of meren, dus hier valt geen water te schilderen.
+234	Meer vult zijn bekken en stroomt af als rivier. Rivier: teken hem; hij stroomt van het hoogste naar het laagste eind, met de bedding waar nodig ingesneden. ✕ Rivier verwijdert een rivier vanaf daar stroomopwaarts. Rechts slepen verschuift.
+235	Kaart bewerken
+236	De waterafvoer kon niet worden berekend:\n{e}
+237	{n} meer|{n} meren
+238	{n} riviervierkant|{n} riviervierkanten
+239	{n} rivierhex|{n} rivierhexen
+240	{n} bron.|{n} bronnen.
+241	{n} meervierkant aan zee is erin opgegaan.|{n} meervierkanten aan zee zijn erin opgegaan.
+242	{n} meerhex aan zee is erin opgegaan.|{n} meerhexen aan zee zijn erin opgegaan.
+243	{n} nederzettingsvierkant bleef droog.|{n} nederzettingsvierkanten bleven droog.
+244	{n} nederzettingshex bleef droog.|{n} nederzettingshexen bleven droog.
+245	{n} vierkant omgevormd.|{n} vierkanten omgevormd.
+246	{n} hex omgevormd.|{n} hexen omgevormd.
+247	Niets om ongedaan te maken.
+248	Ongedaan gemaakt. Nog {len} stap(pen) mogelijk.
+249	⬆ Ophogen
+250	⬇ Verlagen
+251	≈ Gladmaken
+252	▬ Egaliseren
+253	◢ Helling
+254	✶ Ruw
+255	= Instellen
+256	Ophogen: tilt de grond onder het penseel op (een heuvel met zachte randen).
+257	Verlagen: graaft de grond af (een dal of bekken).
+258	Gladmaken: vlakt bulten af door elke {c} te mengen met zijn buren.
+259	Egaliseren: brengt de grond op de hoogte van de {c} waar de streek begint (een plateau).
+260	Helling: sleep van de ene {c} naar een andere voor een gelijkmatige helling tussen hun hoogtes; het penseel bepaalt de breedte.
+261	Ruw: voegt willekeurige bulten toe (rotsen, badlands).
+262	Instellen: zet de grond op de exacte hoogte die hieronder staat.
+263	{n} vierkant|{n} vierkanten
+264	{n} hex|{n} hexen
+265	Sterkte:
+266	Hoogte instellen ({u}):
+267	Zachte randen
+268	Hoogtes tonen
+269	Diepe bekkens lopen vol water (meren)
+270	 Rivieren en meren volgen de nieuwe hoogtes. Rechts slepen verschuift.
+271	Typ een getal voor de in te stellen hoogte.
+272	Helling: sleep van de ene cel naar de andere.
+273	van de kaart af
+274	naar {value}
+275	de zee
+276	een meer
+277	{name}, stroomt naar het {direction} {where}
+278	{title} ({q}, {r})\n{value}\n\nStatus: ONVERKEND\n\n
+279	Deze {cell_word} is nog niet verkend.\nOnthul hem om terrein, bezienswaardigheden en notities te zien.
+280	Terrein: {name}\n
+281	Subtype: {subtype}\n
+282	Diepte: {format_elev} onder zeeniveau\n
+283	Wateroppervlak: {format_elev}
+284	 (diepte {format_elev})
+285	Hoogte: {format_elev} ({format_elev2})\n
+286	Klimaat: {climate_word} (~{temperature:.0f} °C)\n
+287	Water: {water_name}\n
+288	Rivier: {describe_river}\n
+289	Bron: de rivier ontspringt hier\n
+290	Nederzetting: {name}\nType: {type}{value}\n
+291	 (haven)
+292	Poort naar: {gate_to}\n
+293	Factie: {faction}\n
+294	 (uniek)
+295	 (herkenningspunt)
+296	Bezienswaardigheden ({len}): {join}\n\n
+297	Bezienswaardigheid: {value}\n\n
+298	Status: {value}\n{value2}\n\n
+299	VERKEND
+300	ONVERKEND
+301	hexkaart-{strftime}.json
+302	Exporteren
+303	Kaart geëxporteerd!
+304	Exportfout
+305	Kaart exporteren mislukt:\n{str}
+306	Laadfout
+307	Kaart laden mislukt:\n{str}
+308	Exporteren naar TaleSpire
+309	Hexkaart van {map_title}
+310	Zachte hellingen
+311	Normaal
+312	Alle hexen
+313	Bouwt de kaart uit echte TaleSpire-tegels en -props als blokken die je plakt met Ctrl+V.
+314	Elke {cell_name} is {t} tegels ({value} ft) breed; de kaart is ongeveer {w} × {h} tegels.{value2}
+315	  TaleSpire toont ongeveer 300 tegels vanaf één punt.
+316	Naam:
+317	Tegels per {cell_word}:
+318	Hoogste grond (tegels):
+319	Het hoogste land ligt {value} tegels ({value2} ft) boven zeeniveau.
+320	Terrein:
+321	Terrasvormige hexen
+322	Bomen en rotsen:
+323	Geen
+324	Weinig
+325	Dicht
+326	Opnemen:
+327	Alleen verkende hexen
+328	Rivierbeddingen uitsnijden
+329	Onthulset voor de mist (1 blok per {cell_word} + basis)
+330	Het terrein bestaat uit echte tegels op het 1×1-raster van TaleSpire, dus heuvels, kliffen en bomen blokkeren zichtlijnen, zichtgrenzen en oorlogsmist. Gebruik de onthulset om hexen te plakken zodra de groep ze ontdekt; alle blokken delen één hoekkiezel, zodat de stukken op elkaar aansluiten.
+331	Kies een map voor de TaleSpire-bestanden
+332	hexkaart
+333	TaleSpire-export
+334	Export mislukt:\n{e}
+335	Exporteren…
+336	TaleSpire-blokken
+337	TaleSpire-blokken klaar
+338	Kopieer een stuk, schakel naar TaleSpire (bouwmodus) en druk op Ctrl+V, klik dan om het te plaatsen. Plaats elk volgend stuk zo dat zijn hoekkiezel op de kiezel van het eerste stuk ligt.
+339	Stuk {n} gekopieerd: plak het in TaleSpire met Ctrl+V.
+340	Stuk {n} van {len}: {len2} hexen, {count:,} assets, {value:.0%} van de bloklimiet
+341	📋 Kopiëren
+342	Ook opgeslagen in {dirname}:\n{files}
+343	Exporteren naar Foundry VTT
+344	Alleen verkende {cws}
+345	v12 of nieuwer
+346	Maakt een kaartafbeelding en een scènebestand voor Import Data van Foundry.
+347	Scènenaam:
+348	Foundry-versie:
+349	Rastergrootte (px per {cw}):
+350	Afstand per {cw}:
+351	Afstandseenheid:
+352	Afbeeldingsmap in Foundry:
+353	Kaartspelden:
+354	Alle nederzettingen & bezienswaardigheden (SL)
+355	Oorlogsmist in de afbeelding branden (spelerskaart)
+356	Namen van nederzettingen in de afbeelding tonen
+357	Kaartspelden hebben geen journaalitem, dus elke speler ziet ze. Gebruik 'Alleen verkende {cws}' om spoilers te vermijden.
+358	Foundry-export
+359	Rastergrootte en afstand moeten getallen zijn.
+360	De rastergrootte moet tussen 50 en 400 pixels liggen.
+361	Kies een map voor de Foundry-bestanden
+362	(de hoofdmap van je Data-map)
+363	Geschreven bestanden:\n  {value}\n  {basename}\n\nZo gebruik je ze in Foundry:\n1. Zet de afbeelding in je Foundry-gebruikersdatamap onder Data/{folder}/ (of upload hem daarheen met de bestandsbrowser). De scène verwacht hem op "{src}".\n2. Maak een nieuwe scène, klik er rechts op in de Scènes-zijbalk, kies Import Data en kies dan het JSON-bestand van de scène.\n3. Het raster staat op {value2}, {grid_px} px, {distance:g} {value3} per {cw}.\n\nImporteer in een nieuwe scène, niet in een die je al gebruikt hebt.
+364	(geen afbeelding)
+365	Vierkant
+366	Hexagonale kolommen (oneven)
+367	 Staat het raster verticaal nog een halve hex verkeerd, exporteer dan opnieuw met de andere Foundry-versie-instelling.
+368	Alle {cws}
+369	Celcoördinaten in de afbeelding branden
+370	Exporteren naar Roll20
+371	{cw}kaart van {map_title}
+372	Jumpgate (huidige Roll20)
+373	Alles (SL-lijst)
+374	Maakt een Universal VTT-bestand voor Upload Background in Roll20: een nieuwe pagina met de kaart al op maat van het Roll20-raster.
+375	Paginanaam:
+376	Roll20-rastersysteem:
+377	Legacy
+378	{value} px per {cw} → afbeelding {w} × {h} px ({mp:.0f} megapixel), pagina {units_w} × {units_h} eenheden
+379	  ⚠ groot
+380	Afbeeldings-px per {cw}:
+381	Afbeeldingsformaat:
+382	JPEG (kleiner)
+383	Plaatsenlijst:
+384	Oorlogsmist in de afbeelding branden (spelerskaart)
+385	Namen van nederzettingen in de afbeelding tonen
+386	Jumpgate is het huidige systeem van Roll20. Kies Legacy alleen voor een ouder spel dat niet naar Jumpgate is overgestapt: het hexraster daarvan is iets onregelmatig, en de afbeelding wordt daarop afgestemd.
+387	Vierkantkaarten sluiten in Jumpgate- en legacy-spellen op dezelfde manier aan.
+388	Roll20-export
+389	De afstand moet een getal zijn.
+390	Kies een map voor de Roll20-bestanden
+391	{cw}kaart
+392	1. Open in Roll20 het paginamenu, kies Upload Background en kies het .uvtt-bestand.
+393	2. Pagina-instellingen > Raster: type Hex (H), en vermenigvuldig de celbreedte met {cell_width:.10f} (is die 1, vul dan {cell_width:.10f} in).
+394	2. Pagina-instellingen > Raster: zet het type op Hex (H). Laat de celbreedte zoals hij is.
+395	{value}. Zet de paginaschaal op {distance:g} {value2} per cel.
+396	Geschreven bestanden:\n
+397	\n\nUploadgrootte {uvtt_mb:.1f} MB (Roll20 staat 20 MB toe bij Free, 50 MB bij Plus, 100 MB bij Pro).\n\n
+398	\n\nHet .txt-bestand bevat deze stappen, de instellingen om de afbeelding met de hand te uploaden en waar elke nederzetting en plaats op de pagina ligt.
+399	Gebied kiezen
+400	Land (geen water)
+401	Water
+402	Kleurovereenkomst
+403	Vervangen
+404	Kaartvorm uit afbeelding
+405	📂 Afbeelding openen…
+406	Geen afbeelding geladen
+407	1. Kies het gebied
+408	Klik op het gebied in de afbeelding.
+409	Kleurtolerantie
+410	Alleen aaneengesloten gebied
+411	Rand/lijst van de afbeelding overslaan
+412	Aftrekken
+413	2. Uit de vrije hand bewerken
+414	Penseel
+415	Lasso
+416	Penseel/Lasso voegen toe met Toevoegen of Vervangen, wissen met Aftrekken\n(of houd de rechtermuisknop ingedrukt om te wissen).
+417	Penseelgrootte
+418	Gaten vullen
+419	Gladmaken
+420	Groeien
+421	Krimpen
+422	Omkeren
+423	Alles kiezen
+424	3. Schaal
+425	{title} over het gebied
+426	Kaartafstand
+427	Breedte afbeelding (mijl):
+428	Mijl per {cell}:
+429	Een {cell} telt mee als die bedekt is
+430	{cell}-voorbeeld tonen
+431	4. Buiten de vorm
+432	Open zee (eilanden, kusten)
+433	Leeg - geen deel van de kaart (streken)
+434	✔ Deze vorm gebruiken
+435	Annuleren
+436	Open een kaartafbeelding
+437	Afbeeldingen
+438	Afbeelding openen
+439	Kon die afbeelding niet openen:\n{e}
+440	{source}  ({value}×{value2} px)
+441	Open een kaartafbeelding om te beginnen.\n\nKlik op een eiland, woestijn of streek om die te kiezen,\nwerk hem bij met penseel of lasso\nen kies dan de schaal.
+442	Nog niets gekozen.
+443	De selectie is te klein voor deze schaal.
+444	Te veel {cells_word} ({width}×{height}). Kies een grotere schaal.
+445	\nMeer dan {MAX_HEXES_SIDE} {cw} per zijde; kies een grotere schaal.
+446	Kaart: {width} × {height} {cw}\n{count} {cw} in de vorm (~{value:,.0f} vierkante mijl bij {miles:g} mi/{cell}){warn}
+447	Kies eerst een gebied.
+448	De kaart zou {width}×{height} {cells_word} worden. Kies een grotere schaal (minder {cells_word}).
+449	De vorm heeft minstens 6 {cells_word} nodig.
+450	Van boven
+451	Isometrisch
+452	Lage hoek
+453	Vanuit het zuiden
+454	Terrein
+455	3D-weergave - {map_title}
+456	3D-weergave
+457	Draaiing
+458	Kanteling
+459	Hoogteoverdrijving
+460	Weergaven
+461	▶ Draaien
+462	Weergave herstellen
+463	Kleur
+464	Hoogte
+465	Tonen
+466	Nederzettingen & herkenningspunten
+467	Alle bezienswaardigheden
+468	Namen van nederzettingen
+469	Omtrekken van {title}
+470	Perspectief
+471	Oorlogsmist respecteren
+472	📷 Afbeelding opslaan
+473	Slepen: draaien & kantelen\nRechts slepen: verschuiven\nWiel: zoom\nKlik op een {cell}: kiezen\nPijltjestoetsen: draaien / kantelen
+474	■ Stop
+475	Afbeelding opslaan
+476	Pillow is nodig om afbeeldingen op te slaan: pip install pillow
+477	PNG-afbeelding
+478	3D-weergave opgeslagen.
+479	hex
+480	hexen
+481	vierkant
+482	vierkanten
+483	Hex
+484	ijzig
+485	koud
+486	gematigd
+487	warm
+488	heet
+489	Rivier
+490	Duistere grens
+491	Generieke fantasy
+492	Forgotten Realms
+493	Planescape
+494	De Buitenlanden
+495	Berg Celestia
+496	Bytopia
+497	Elysium
+498	De Dierenlanden
+499	Arborea
+500	Ysgard
+501	Limbo
+502	Pandemonium
+503	De Afgrond
+504	Carceri
+505	De Grijze Woestenij van Hades
+506	Gehenna
+507	Baator (de Negen Hellen)
+508	Acheron
+509	Mechanus
+510	Arcadia
+511	de Dierenlanden
+512	de Afgrond
+513	de Grijze Woestenij
+514	Baator
+515	12,7 (zoals in de app)
+516	1308 (kolom, rij vanaf 01)
+517	Grimmige grens
+518	Grote stad
+519	Oceaan
+520	Meer
+521	Dorp
+522	Gehucht
+523	Stad
+524	Buitenpost
+525	Fort
+526	Burcht
+527	Vlakten
+528	Grasland
+529	Wildebloemenweide
+530	Akkerland
+531	Uiterwaarden
+532	Steppe
+533	Savanne
+534	Hei
+535	Zandkust
+536	Grafheuvelland
+537	Ravijnenland
+538	Bos
+539	Loofbos
+540	Oerbos
+541	Dennenbos
+542	Taiga
+543	Jungle
+544	Ooibos
+545	Mangrovebos
+546	Dood-houtstruweel
+547	Bebost ravijn
+548	Heuvels
+549	Glooiende heuvels
+550	Rotsige heuvels
+551	Beboste heuvels
+552	Uitlopers
+553	Hooglandhei
+554	Zeekliffen
+555	Duinheuvels
+556	Badlandheuvels
+557	Rivierkloof
+558	Bergen
+559	Toppen
+560	Besneeuwde toppen
+561	Gletsjer
+562	Bergpas
+563	Rotsen
+564	Vulkaantop
+565	Kustkliffen
+566	Diepe kloof
+567	Moeras
+568	Drasland
+569	Hoogveen
+570	Laagveen
+571	Kwelder
+572	Mangrovemoeras
+573	Cipressenmoeras
+574	Veenhei
+575	Woestijn
+576	Zandduinen
+577	Rotswoestijn
+578	Struikland
+579	Oase
+580	Zoutvlakten
+581	Tafelbergland
+582	Canyon
+583	Koude woestijn
+584	Toendra
+585	Bevroren vlakten
+586	Toendraheuvels
+587	Permafrostveen
+588	IJsveld
+589	Taigarand
+590	Bevroren kust
+591	Korstmosvlakten
+592	Verpeste landen
+593	Verdorde velden
+594	Pestvlakten
+595	Rottend akkerland
+596	Vergiftigde uiterwaarden
+597	Verdorven bos
+598	Verwrongen struikgewas
+599	Treurende bossen
+600	Schimmelrot
+601	Schaduwlanden
+602	Schaduwdal
+603	Schaduwheuvels
+604	Somberpieken
+605	Dodenlanden
+606	Beendervelden
+607	Asvlakten
+608	Grafvlakten
+609	Vervloekte woestenij
+610	Behekste badlands
+611	Dwaallichthei
+612	Land van de gebroken kring
+613	Afgrondelijke diepten
+614	Zinkgatvelden
+615	Bodemloze kloven
+616	Zwarte putten
+617	Open zee
+618	Kustondiepten
+619	Diep water
+620	Koraalrif
+621	Kelpwoud
+622	Zee-ijs
+623	Bergmeertje
+624	Gletsjermeer
+625	Vijver
+626	Meer met rietkraag
+627	Zee
+628	Ommuurde stad
+629	Handelspost
+630	Abdij
+631	Litteken van de Spreukpest
+632	Blauwvuurvlakten
+633	Zweefkluitvelden
+634	Door magie getekende ruïnes
+635	Door schaduw beroerd dal
+636	Overgang naar de Schaduwval
+637	Netherese schaduwruïnes
+638	Somberheuvels
+639	Woestenij van de Gruwelring
+640	Thayaanse beendervelden
+641	Necrotische vlakten
+642	Verwoeste Gruwelring
+643	Door demonen besmette bossen
+644	Door een hellepoort besmet bos
+645	Door duivels verpeste open plek
+646	Jachtgronden van tanarukks
+647	Zone van wilde & dode magie
+648	Zone van wilde magie
+649	Zone van dode magie
+650	Mythal-wrakstukken
+651	Bres naar het Onderduister
+652	Rooftunnels van drow
+653	Faerzress-scheur
+654	Planescape — De Buitenlanden
+655	Gevaarlijke uithoeken (richting Spits & grensland)
+656	Poortstad
+657	het Land
+658	Buurtschap
+659	Vlek
+660	Karavanserai
+661	Versterkte herberg
+662	Gehucht van smekelingen
+663	Graslanden
+664	Land van karavaanwegen
+665	Bosland
+666	Moerassen
+667	Kale vlakten
+668	Hooglandheiden
+669	Winderig hoogland
+670	Vorsthei
+671	Stenige hei
+672	Ringen richting Spits (afnemende magie)
+673	Ring van verzwakte magie
+674	Ring van dode magie
+675	Schaduw van de Spits
+676	Grensland van de Lagere Plannen
+677	Door duivels geplaagde woestenij
+678	Glijdende Landen
+679	Schermutselingsveld van de Bloedoorlog
+680	Zone van planaire lekkage
+681	Velden van zwervende portalen
+682	Halfplanaire heuvels
+683	Verwrongen bosje
+684	Planescape — Berg Celestia
+685	Gevaarlijke uithoeken
+686	Pelgrimsoord
+687	Zilveren Zee van wijwater
+688	Wijwatermeertje
+689	Heilige beek
+690	Heiligdomdorp
+691	Pelgrimsherberg
+692	Klooster
+693	Archontencitadel
+694	Lantaarntoren
+695	Zilveren kusten
+696	Pelgrimsstrand
+697	Sterrenweide
+698	Pelgrimsweg
+699	Lantaarnverlichte bosjes
+700	Lantaarnbosje
+701	Zilverbastbos
+702	Prieel aan de rivier
+703	Terrasvormige hellingen
+704	Gebedsterrassen
+705	Zachte klim
+706	Heiligdomtreden
+707	Flanken van de heilige berg
+708	Stralende hellingen
+709	Sneeuw van Mercuria
+710	Pelgrimspas
+711	Wijwatermoerassen
+712	Gezegend moeras
+713	Zilveren rietvelden
+714	Steile klim
+715	Kliffen van de onwaardigen
+716	Verblindende hoogten
+717	Beproevingspaden
+718	Pad van boetedoening
+719	Archontenproefterrein
+720	Wijwatermeertje met rietkraag
+721	Planescape — Bytopia
+722	Marktstad
+723	Boerendorp
+724	Gnomenholendorp
+725	Dwergenburcht
+726	Molenstad
+727	Weilanden
+728	Weiden
+729	Geploegde akkers
+730	Molenweiden
+731	Boomgaardbossen
+732	Verzorgde boomgaard
+733	Hardhoutbos
+734	Hakhoutbos
+735	Holenheuvels
+736	Doorgraven mijnheuvels
+737	Grazige heuvels
+738	Werkplaatspieken
+739	Steengroevepieken
+740	Besneeuwde toppen
+741	Molenvijvermoerassen
+742	Molenvijvermoeras
+743	Rietvelden
+744	Hemelhoge pieken
+745	Pieken richting Shurrock
+746	Omgekeerde top
+747	Ongetemde wildernis
+748	Wild Shurrock-struikgewas
+749	Door beesten geplaagd dal
+750	Planescape — Elysium
+751	Hospitium
+752	Rivierdorp
+753	Guardinal-bosje
+754	Pelgrimsherberg
+755	Gezegende velden
+756	Gouden weide
+757	Smekelingentuinen
+758	Oceanus-uiterwaard
+759	Zonnige bossen
+760	Zongevlekt bos
+761	Wilgen aan de rivier
+762	Zachte heuvels
+763	Met wijnranken begroeide hellingen
+764	Serene pieken
+765	Besneeuwde kruinen
+766	Uiterwaarden
+767	Lotusvijvers
+768	Rietweide
+769	Lotusweiden (Elysische loomheid)
+770	Dommelende weide
+771	Velden van vergetelheid
+772	Dromende dalen
+773	Dromend dal
+774	Nevel van tevredenheid
+775	Planescape — De Dierenlanden
+776	Woudloperslodge
+777	Druïdenkring
+778	Boomtopdorp
+779	Jagerskamp
+780	Smekelingenhol
+781	Wilde vlakten
+782	Hooggrasvlakten
+783	Kuddegronden
+784	Riviergrasland
+785	Oerwoud
+786	Reuzenboomkronendak
+787	Dampende jungle
+788	Door lianen verstikt ravijn
+789	Beestenheuvels
+790	Holenheuvels
+791	Graasheuvels
+792	Rotsbergen
+793	Horstrotsen
+794	Sneeuwpieken
+795	Wilde venen
+796	Krokodillenveen
+797	Reigermoeras
+798	Jachtgronden van toproofdieren
+799	Roofdierenterrein
+800	Met botten bezaaid struikgewas
+801	Oerstruikgewas
+802	Moerasbos uit de oertijd
+803	Planescape — Arborea
+804	Tempelstad
+805	Wijndonkere zee
+806	Elfendorp
+807	Eladrinhof
+808	Tempelvlek
+809	Feestzaal
+810	Heldenschrijn
+811	Olympische open plekken
+812	Zonnige open plek
+813	Olijfgaarden
+814	Feestgazon
+815	Torenhoog bos
+816	Eladrinbos
+817	Wijngaardheuvels
+818	Rotsige hellingen
+819	Olympische hoogten
+820	In wolken gehulde top
+821	Nimfenbronnen
+822	Rietdelta
+823	Feestbosjes (bacchanaal)
+824	Eindeloos bacchanaal
+825	Maenadenstruikgewas
+826	Door stormen geteisterde hoogten
+827	Donderrotsen
+828	Planescape — Ysgard
+829	Medezaal
+830	Fjordzee
+831	Langhuishoeve
+832	Einherjarkamp
+833	Smidseburcht
+834	Bariaurkamp
+835	Slagvlakten
+836	Hoevevelden
+837	Besneeuwde dennen
+838	Hoogland van aardbergen
+839	Drijvende aardberg
+840	Machtige pieken
+841	Gletsjerkruinen
+842	Fjordvenen
+843	Veen
+844	Fjordondiepten
+845	Vorstfjellen
+846	IJsvelden
+847	Eeuwig slagveld
+848	Veld van de einherjar
+849	Speerwoudgrond
+850	Aardbergkloof
+851	Kloof boven de aardrivieren
+852	Afbrokkelende aardbergrand
+853	Planescape — Limbo
+854	Gevaarlijke uithoeken (rauwe chaos)
+855	Githzerai-klooster
+856	de Eeuwig Veranderende Chaos
+857	Githzerai-vesting
+858	Gestabiliseerde enclave
+859	Xaositische commune
+860	Kolkende chaosstof
+861	Verschuivende kleurenstorm
+862	Elementaire maalstroom
+863	Wervel van vuur en ijs
+864	Bliksembui
+865	Door githzerai gestabiliseerd eiland
+866	Door wilskracht gevormd eiland
+867	Kloosterterrassen
+868	Drijvende aardbrokken
+869	Rollende keien
+870	Zwevende rots
+871	Kokende waterbollen
+872	Drijvende waterbollen
+873	Stoomwolken
+874	Slaad-broedplaatsen
+875	Slaad-paaimoeras
+876	Kwakende chaos
+877	Rauwe chaos
+878	Vormloze chaos
+879	Geestverscheurende vloed
+880	Planescape — Pandemonium
+881	Gevaarlijke uithoeken (waanzinwinden)
+882	Windbeschutting
+883	Grotmeer
+884	Ondergrondse rivier
+885	Grotburcht
+886	Ballingenkamp
+887	Cultusgrot
+888	Kluizenaarshol
+889	Door wind geteisterde tunnels
+890	Kreunende galerijen
+891	Enorme grotten
+892	Enorme grot
+893	Stalactietenzaal
+894	Schimmelgrotten
+895	Paddenstoelenwoud
+896	Gloeihoedgrot
+897	Kloofhoogten
+898	Spiraalschacht
+899	Druppelende galerijen
+900	Druppelende galerij
+901	Slijmpoelen
+902	Huilende stormschachten
+903	Huilende schacht
+904	Tunnel van de waanzinwind
+905	Lichtloze diepten
+906	Stil duister
+907	Stille poel
+908	Planescape — De Afgrond
+909	Versterkt portaalkamp
+910	Vuile poel
+911	Demonenvesting
+912	Slavenput
+913	Verwoeste vestingstad
+914	Cultusenclave
+915	Bendekamp
+916	Huurlingenpost
+917	Verschroeide vlakten
+918	Woestenij van de slavenweg
+919	Door portalen gepokte vlakte
+920	Puttenveld
+921	Gekartelde kammen
+922	Scheermesheuvels
+923	Asduinen
+924	Sintelvlakten
+925	Scheerrankstruiken
+926	Scheerrankstruik
+927	Vleeshoutbosje
+928	Ichormoerassen
+929	Ichormoeras
+930	Kokend veen
+931	Velden van laagscheuren
+932	Veld van laagscheuren
+933	Gapende afdaling
+934	Beenderwoestenij
+935	Kerkhof van de Bloedoorlog
+936	Kokend putmeer
+937	Planescape — Carceri
+938	Ballingenkamp
+939	Stilstaande plas
+940	Gevangenisstad
+941	Bewakerstoren
+942	Heiligdom van de titanencultus
+943	Moerashutten
+944	Zuigende venen
+945	Zuigend veen
+946	Muggenveen
+947	Troosteloze heiden
+948	Troosteloze hei
+949	Gevangenenpaden
+950	Moerasbossen
+951	Moerasbos
+952	Bos van hangend mos
+953	Broeierige heuvels
+954	Met steenhopen bezaaide heuvels
+955	Titanenpieken
+956	Geketende top
+957	Bolrand (rand van de Rode Leegte)
+958	Bolrand
+959	Uitkijk over de Rode Leegte
+960	Jachtvenen van gehreleths
+961	Gehrelethvenen
+962	Rottende holen
+963	Stilstaande plas met rietkraag
+964	Planescape — De Grijze Woestenij van Hades
+965	Huurlingenkamp
+966	Grijze plas
+967	Yugolothcitadel
+968	Heksenkringhof
+969	Wanhoopsstad
+970	Verwoest dorp
+971	Asgrauwe vlakten
+972	Grijs grasland
+973	Dode bossen
+974	Grijze dennen
+975	Grijze heuvels
+976	Grafheuvels
+977	Kale pieken
+978	In mist gehulde top
+979	Grijze venen
+980	Mistmoeras
+981	Wanhoopswoestenij (kleurloos)
+982	Kleurloze woestenij
+983	Veld der lustelozen
+984	Moordvelden van yugoloths
+985	Moordvelden
+986	Huurlingenkerkhof
+987	Loodkleurige poel
+988	Planescape — Gehenna
+989	Kokende poel
+990	Yugolothvesting
+991	Smidsecitadel
+992	Klifhol
+993	Sintelhellingen
+994	Sintelhelling
+995	Asregenhelling
+996	Puinhellingen
+997	Puinhelling
+998	Aardverschuivingsgeul
+999	Obsidiaanrotsen
+1000	Glazige spitsen
+1001	Smeulende schoorstenen
+1002	Zwavelkorst
+1003	Zwavelbronnen
+1004	Zwavelbron
+1005	Kokende modder
+1006	Lavastromen
+1007	Lavastroom
+1008	Afkoelende korst
+1009	Calderaranden
+1010	Calderarand
+1011	Uitbarstende kegel
+1012	Planescape — Baator (de Negen Hellen)
+1013	Versterkte schuilplaats
+1014	Stinkende poel
+1015	Helse citadel
+1016	Oorlogskamp
+1017	Slavenhokken
+1018	Bastion
+1019	Verwoeste rotsvelden
+1020	Verwoest rotsveld
+1021	Marsweg van de legioenen
+1022	Verbrijzelde badlands
+1023	Vuurbalkraters
+1024	Heuvels met belegeringsgrachten
+1025	Helse rotsen
+1026	Rokende toppen
+1027	Stinkende moerassen
+1028	Stinkend moeras
+1029	Teerputten
+1030	Front van de Bloedoorlog
+1031	Belegeringslinies
+1032	Vuurbalwoestenij
+1033	Verglaasde kraters
+1034	Stinkende poel met rietkraag
+1035	Planescape — Acheron
+1036	Belegeringskamp
+1037	IJzeren vesting
+1038	Orkse oorlogsburcht
+1039	Goblinhol
+1040	Wapenkamer
+1041	IJzervlakten
+1042	IJzervlakte
+1043	Marsterreinen
+1044	Roestvelden
+1045	Roestveld
+1046	Schilferende platen
+1047	Loopgravenwerken
+1048	Aarden bastions
+1049	Bolwerkkammen
+1050	Bolwerkkam
+1051	Kubushoekspits
+1052	Verbrijzeld ijzer
+1053	Schrootwoestenij
+1054	Kubusrand (de Leegte)
+1055	Kubusrand
+1056	Rand van de Leegte
+1057	Botsingslitteken
+1058	Verfrommelde plaat
+1059	Planescape — Mechanus
+1060	Gevaarlijke uithoeken (de machinerie)
+1061	Uurwerkpleisterplaats
+1062	het Uurwerknirwana
+1063	Modronstation
+1064	Formiankorf
+1065	Inevitable-bastion
+1066	Guvner-archief
+1067	Tandradvlakken
+1068	Draaiend tandradvlak
+1069	Modron-verkeersweg
+1070	Tandkammen
+1071	Tandkam
+1072	Getande rand
+1073	Asttorens
+1074	Astoren
+1075	Grote spil
+1076	Koperplaten
+1077	Koperbeslag
+1078	Kopergroenplaten
+1079	Kristalroosterbosjes
+1080	Kristalrooster
+1081	Formian-korfrooster
+1082	Malende tanden
+1083	Grijpende tanden
+1084	Verpletterende kier
+1085	Tandradkieren
+1086	Kier tussen tandraderen
+1087	Val in de draaiende leegte
+1088	Planescape — Arcadia
+1089	Boomgaardstad
+1090	Spiegelvijver
+1091	Ordelijk dorp
+1092	Harmonium-garnizoen
+1093	Klooster van de orde
+1094	Citadel
+1095	Geordende velden
+1096	Rasterweide
+1097	Kanaalweide
+1098	Boomgaardrijen
+1099	Symmetrisch bos
+1100	Terrasvormige heuvels
+1101	Getrapte wijngaarden
+1102	Ordelijke pieken
+1103	Gelijkmatige top
+1104	Strak aangelegde rijstvelden
+1105	Rietvierkanten
+1106	Stormvelden van de Stormkoningen
+1107	Stormveld
+1108	Bliksemafleiderterrein
+1109	Harmonium-proefterrein
+1110	Proefterrein
+1111	Heropvoedingskamp
+1112	Spiegelvijver met rietkraag
+1113	Zalen van de geëerde doden
+1114	Grafterrassen
+1115	Heldengraf
+1116	Rij gouden mausolea
+1117	Parelverlicht akkerland
+1118	Terrasvelden
+1119	Halfling-holheuvels
+1120	Hoogten van het zilveren klooster
+1121	Kloosterrichels
+1122	Zilveren sneeuwvelden
+1123	Kluizenaarsgrotten
+1124	Platinaplateaus
+1125	Door wind geteisterd plateau
+1126	Paradeterrein van de kampioen
+1127	Glinsterende edelsteenhellingen
+1128	Met edelstenen bezette helling
+1129	Zigguratterrassen
+1130	Stralende top
+1131	Verblindende glans
+1132	Uit licht geweven hoogten
+1133	Verward oud bos
+1134	Door storm geveld hout
+1135	Door erts getekend dal
+1136	Dalen van wit graniet
+1137	Granietdal
+1138	Herdershoogland
+1139	In mist gehulde venen
+1140	Mistig rietveen
+1141	Vuurtorendam
+1142	Zee van Thalasia
+1143	Heldeneilanden
+1144	Eilandweide
+1145	Heldenhaleiland
+1146	Maanverlicht bos
+1147	Maanverlichte dennen
+1148	Door uilen bewoonde eiken
+1149	Schemerwoud
+1150	Avondbosje
+1151	Pad van reuzenbeesten
+1152	Wilde kust
+1153	Zonnig strand
+1154	Kliffen met zeegrotten
+1155	Onbetreden heuvels
+1156	Wild hoogland
+1157	Satersdellen
+1158	Vuurmeer
+1159	Vuurrivier
+1160	Brandende aardbergen
+1161	Smeulende aardberg
+1162	Lavageulen
+1163	Vuurmeer met rietkraag
+1164	Aardberggangen
+1165	Tunnelmonden
+1166	Smidsegalerijen
+1167	Jammerende tunnels
+1168	Huilende gang
+1169	Echokamer
+1170	Druipsteengrotten
+1171	Stalactietenwoud
+1172	Verzegelde holten
+1173	Verzegelde luchtbel
+1174	Vergeten kerkerkluis
+1175	Kloofwanden
+1176	Door portalen doorzeefde kliffen
+1177	Eindeloze val
+1178	Bevroren ijzerwoestenij
+1179	IJzerhard ijs
+1180	Hoevelanden van vorstreuzen
+1181	Decadent platteland
+1182	Lustoorden
+1183	Schaduwboomgaarden
+1184	Webdraden
+1185	Webbruggen
+1186	Coconclusters
+1187	Smaragden jungle
+1188	Ruïnes van de slangentempel
+1189	Tunnels van levende duisternis
+1190	Zwarte tunnels
+1191	Ademende grot
+1192	Pekelzee
+1193	Pekelvlakten
+1194	Zoutkorst
+1195	Pekelpoelen
+1196	Schaduwzee
+1197	Eindeloze kerkhoven
+1198	Grafsteenvelden
+1199	Rijen mausolea
+1200	Verschuivende illusies
+1201	Landen van luchtspiegelingen
+1202	Vals paradijs
+1203	Rottende drab
+1204	Vuilvlakte
+1205	Troglodietenwoelplaatsen
+1206	Amoebezee
+1207	Slijmpoel
+1208	Paddenstoelenwouden
+1209	Reuzenpaddenstoelen
+1210	Sporenwolken
+1211	Slijmpoel met rietkraag
+1212	Moorddellen
+1213	Droge ravijnen
+1214	Jachtgronden van gnollen
+1215	Landen van de bleke sluier
+1216	Drijvende sluiers
+1217	Stille ruïnes
+1218	Zwevende rotsen
+1219	Zwevende kliffen
+1220	Windtorens
+1221	Verleidelijke tuinen
+1222	Geparfumeerde tuinen
+1223	Lustpaleizen
+1224	Labyrintmuren
+1225	Doolhofgangen
+1226	Minotaurushol
+1227	Van ongedierte krioelende landen
+1228	Insectenzwermvelden
+1229	Reusachtige korfheuvels
+1230	Scharlaken jungle
+1231	Scheermesgrasstruikgewas
+1232	Bloedrood bladerdak
+1233	Villende zandstormen
+1234	Stormduinen
+1235	Wervelwindvlakten
+1236	Klifrichels
+1237	Kloofrand
+1238	Zuurzee
+1239	Door zuur aangevreten eilanden
+1240	Aangevreten eilandje
+1241	Zuursneeuwveld
+1242	Zwart ijs
+1243	Zwart-ijsvlakte
+1244	Bevroren gevangenen
+1245	Mistdennen
+1246	In nevel verdronken dennen
+1247	Grijze open plek
+1248	Levenloze grijze aarde
+1249	Asgrijze vlakten
+1250	Beenderkuilen
+1251	Uitbarstende hellingen
+1252	Lavadekens
+1253	Door rook verstikte hellingen
+1254	Zuursneeuwhellingen
+1255	Bijtend sneeuwveld
+1256	Natte-sneeuwlawinebaan
+1257	Lichtloze hellingen
+1258	Lichtloze rotsen
+1259	Stille grotten
+1260	Uitgestrekte ijzerstad
+1261	Roodgloeiende ijzeren straten
+1262	IJzeren wachttorens
+1263	IJzerslakheuvels
+1264	Wegzinkende moerassen
+1265	Olieachtig moeras
+1266	Ruïnes van de verzonken stad
+1267	Lavameer
+1268	Lavarivier
+1269	Vuurvelden
+1270	Brandende grond
+1271	Lavastromen
+1272	Lavameer met rietkraag
+1273	Bevroren Zee van Stygia
+1274	Stygisch ijs
+1275	IJsplaat
+1276	IJsbergenveld
+1277	Door bliksem getekende ijsschots
+1278	Keienhellingen
+1279	Veld van rollende keien
+1280	Aardverschuivingslitteken
+1281	Verlaten steden en groeven
+1282	Verwoeste lanen
+1283	Groeveputten
+1284	Slakkenheuvels
+1285	Bevroren meer
+1286	Gletsjers van Cania
+1287	Sneeuwstormwoestenij
+1288	Bevroren meer met rietkraag
+1289	Kloven van Nessus
+1290	Bodemloze kloof
+1291	Canyonwanden
+1292	Versteende wrakstukken
+1293	Stenen oorlogsmachines
+1294	Veld van versteende relikwieën
+1295	Malende geometrie
+1296	Basaltprisma's
+1297	Malende vlakken
+1298	Vlijmscherpe ijsscherven
+1299	Drijvende ijsbladen
+1300	Scherfstorm
+1301	Verzegelde volmaakte landen
+1302	Onbetreden velden
+1303	Ringen van de wachtpoorten
+1304	facties
+1305	plaatsen
+1306	Plaatsen
+1307	Nederzetting
+1308	oosten
+1309	noordoosten
+1310	noorden
+1311	noordwesten
+1312	westen
+1313	zuidwesten
+1314	zuiden
+1315	zuidoosten
+1316	Waterval
+1317	Stroomversnellingen
+1318	Delta
+1319	stroomafwaarts
