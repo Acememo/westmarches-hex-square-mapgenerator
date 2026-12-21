@@ -17,6 +17,7 @@ from tkinter import filedialog, messagebox
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+from i18n import _
 from map_generation import grid_geometry
 
 SQRT3 = math.sqrt(3)
@@ -215,11 +216,11 @@ class ShapeModel:
         if not on:
             return None
         # trim empty borders; leading columns only in pairs to keep the odd-column offset
-        qmin = min(q for q, _ in on)
+        qmin = min(q for q, _v in on)
         qmin -= qmin % 2
-        rmin = min(r for _, r in on)
-        qmax = max(q for q, _ in on)
-        rmax = max(r for _, r in on)
+        rmin = min(r for _k, r in on)
+        qmax = max(q for q, _v in on)
+        rmax = max(r for _k, r in on)
         width, height = qmax - qmin + 1, rmax - rmin + 1
         rows = [''.join('1' if (q + qmin, r + rmin) in on else '0' for q in range(width)) for r in range(height)]
         cells = []
@@ -253,10 +254,10 @@ class ShapeModel:
                     on.add((q, r))
         if not on:
             return None
-        qmin = min(q for q, _ in on)
-        rmin = min(r for _, r in on)
-        width = max(q for q, _ in on) - qmin + 1
-        height = max(r for _, r in on) - rmin + 1
+        qmin = min(q for q, _v in on)
+        rmin = min(r for _k, r in on)
+        width = max(q for q, _v in on) - qmin + 1
+        height = max(r for _k, r in on) - rmin + 1
         rows = [''.join('1' if (q + qmin, r + rmin) in on else '0' for q in range(width)) for r in range(height)]
         cells = [(q - qmin, r - rmin, ox + side * q, oy + side * r) for (q, r) in on]
         return {'width': width, 'height': height, 'rows': rows, 'count': len(on), 'cells': cells,
@@ -302,12 +303,13 @@ class ShapeEditorWindow:
         self.hexinfo = None
 
         st = state or {}
-        self.tool = tk.StringVar(value='Select area')
-        self.method = tk.StringVar(value=st.get('method', 'Land (not water)'))
+        self.tool = tk.StringVar(value=_('Select area'))
+        self.method = tk.StringVar(value={'land': _('Land (not water)'), 'water': _('Water'),
+                                          'colour': _('Colour match')}.get(st.get('method_key'), _('Land (not water)')))
         self.tolerance = tk.IntVar(value=st.get('tolerance', 45))
         self.contiguous = tk.BooleanVar(value=st.get('contiguous', True))
         self.skip_border = tk.BooleanVar(value=st.get('skip_border', True))
-        self.action = tk.StringVar(value='Replace')
+        self.action = tk.StringVar(value=_('Replace'))
         self.brush = tk.IntVar(value=st.get('brush', 14))
         self.scale_mode = tk.StringVar(value=st.get('scale_mode', 'across'))
         self.hexes_across = tk.IntVar(value=st.get('hexes_across', 30))
@@ -318,59 +320,58 @@ class ShapeEditorWindow:
         self.show_grid = tk.BooleanVar(value=True)
 
         win = self.win = ctk.CTkToplevel(app.root)
-        win.title("Map Shape from Image")
+        win.title(_('Map Shape from Image'))
         win.geometry("1240x820")
         win.transient(app.root)
 
         panel = ctk.CTkScrollableFrame(win, width=290)
         panel.pack(side='left', fill='y', padx=(8, 4), pady=8)
-        ctk.CTkLabel(panel, text="Map Shape from Image", font=("Arial", 17, "bold")).pack(pady=(4, 6))
-        ctk.CTkButton(panel, text="📂 Open Image…", command=self.open_image).pack(fill='x', padx=6, pady=4)
-        self.file_label = ctk.CTkLabel(panel, text="No image loaded", font=("Arial", 10), wraplength=260)
+        ctk.CTkLabel(panel, text=_('Map Shape from Image'), font=("Arial", 17, "bold")).pack(pady=(4, 6))
+        ctk.CTkButton(panel, text=_('📂 Open Image…'), command=self.open_image).pack(fill='x', padx=6, pady=4)
+        self.file_label = ctk.CTkLabel(panel, text=_('No image loaded'), font=("Arial", 10), wraplength=260)
         self.file_label.pack(padx=6)
 
-        self._head(panel, "1. Select the area")
-        ctk.CTkLabel(panel, text="Click the area on the picture.", font=("Arial", 10)).pack(anchor='w', padx=8)
-        ctk.CTkOptionMenu(panel, values=['Land (not water)', 'Colour match', 'Water'], variable=self.method).pack(
+        self._head(panel, _('1. Select the area'))
+        ctk.CTkLabel(panel, text=_('Click the area on the picture.'), font=("Arial", 10)).pack(anchor='w', padx=8)
+        ctk.CTkOptionMenu(panel, values=[_('Land (not water)'), _('Colour match'), _('Water')], variable=self.method).pack(
             fill='x', padx=6, pady=3)
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=6)
-        ctk.CTkLabel(row, text="Colour tolerance", font=("Arial", 10)).pack(side='left')
+        ctk.CTkLabel(row, text=_('Colour tolerance'), font=("Arial", 10)).pack(side='left')
         self.tol_label = ctk.CTkLabel(row, text=str(self.tolerance.get()), font=("Arial", 10))
         self.tol_label.pack(side='right')
         ctk.CTkSlider(panel, from_=10, to=250, variable=self.tolerance,
                       command=lambda v: self.tol_label.configure(text=str(int(float(v))))).pack(fill='x', padx=6)
-        ctk.CTkCheckBox(panel, text="Connected area only", variable=self.contiguous).pack(anchor='w', padx=8, pady=3)
-        ctk.CTkCheckBox(panel, text="Skip the picture's border/frame", variable=self.skip_border).pack(
+        ctk.CTkCheckBox(panel, text=_('Connected area only'), variable=self.contiguous).pack(anchor='w', padx=8, pady=3)
+        ctk.CTkCheckBox(panel, text=_("Skip the picture's border/frame"), variable=self.skip_border).pack(
             anchor='w', padx=8, pady=3)
-        ctk.CTkSegmentedButton(panel, values=['Replace', 'Add', 'Subtract'], variable=self.action).pack(
+        ctk.CTkSegmentedButton(panel, values=[_('Replace'), _('Add'), _('Subtract')], variable=self.action).pack(
             fill='x', padx=6, pady=3)
 
-        self._head(panel, "2. Edit freehand")
-        ctk.CTkSegmentedButton(panel, values=['Select area', 'Brush', 'Lasso'], variable=self.tool).pack(
+        self._head(panel, _('2. Edit freehand'))
+        ctk.CTkSegmentedButton(panel, values=[_('Select area'), _('Brush'), _('Lasso')], variable=self.tool).pack(
             fill='x', padx=6, pady=3)
-        ctk.CTkLabel(panel, text="Brush/Lasso add with Add or Replace, erase with Subtract\n"
-                                 "(or hold the right mouse button to erase).",
-                     font=("Arial", 10), justify='left').pack(anchor='w', padx=8)
+        ctk.CTkLabel(panel, text=_('Brush/Lasso add with Add or Replace, erase with Subtract\n(or hold the right mouse button to erase).'),
+                     font=("Arial", 10), justify='left', wraplength=270).pack(anchor='w', padx=8)
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=6)
-        ctk.CTkLabel(row, text="Brush size", font=("Arial", 10)).pack(side='left')
+        ctk.CTkLabel(row, text=_('Brush size'), font=("Arial", 10)).pack(side='left')
         ctk.CTkSlider(panel, from_=2, to=60, variable=self.brush).pack(fill='x', padx=6)
         grid_b = ctk.CTkFrame(panel, fg_color='transparent')
         grid_b.pack(fill='x', padx=4, pady=4)
-        for i, (text, cmd) in enumerate([("Fill holes", self.do(lambda m: m.fill_holes())),
-                                         ("Smooth", self.do(lambda m: m.smooth())),
-                                         ("Grow", self.do(lambda m: m.grow())),
-                                         ("Shrink", self.do(lambda m: m.shrink())),
-                                         ("Invert", self.do(lambda m: m.invert())),
-                                         ("Select all", self.do(lambda m: m.select_all())),
-                                         ("Clear", self.do(lambda m: m.clear())),
-                                         ("↶ Undo", self.do(lambda m: m.undo()))]):
+        for i, (text, cmd) in enumerate([(_('Fill holes'), self.do(lambda m: m.fill_holes())),
+                                         (_('Smooth'), self.do(lambda m: m.smooth())),
+                                         (_('Grow'), self.do(lambda m: m.grow())),
+                                         (_('Shrink'), self.do(lambda m: m.shrink())),
+                                         (_('Invert'), self.do(lambda m: m.invert())),
+                                         (_('Select all'), self.do(lambda m: m.select_all())),
+                                         (_('Clear'), self.do(lambda m: m.clear())),
+                                         (_('↶ Undo'), self.do(lambda m: m.undo()))]):
             ctk.CTkButton(grid_b, text=text, width=130, height=28, command=cmd).grid(
                 row=i // 2, column=i % 2, padx=2, pady=2)
 
-        self._head(panel, "3. Scale")
-        ctk.CTkRadioButton(panel, text=f"{self.cells_word.title()} across the area", variable=self.scale_mode, value='across',
+        self._head(panel, _('3. Scale'))
+        ctk.CTkRadioButton(panel, text=_('{title} across the area', title=_(self.cells_word.title())), variable=self.scale_mode, value='across',
                            command=self.schedule_preview).pack(anchor='w', padx=8, pady=2)
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=6)
@@ -380,40 +381,40 @@ class ShapeEditorWindow:
                       command=lambda v: (self.across_label.configure(text=str(int(float(v)))),
                                          self.scale_mode.set('across'), self.schedule_preview())).pack(side='left')
         self.across_label.pack(side='left')
-        self.hexes_across.trace_add('write', lambda *_: self.across_label.configure(text=str(self.hexes_across.get())))
-        self.tolerance.trace_add('write', lambda *_: self.tol_label.configure(text=str(self.tolerance.get())))
-        self.coverage.trace_add('write', lambda *_: self.cov_label.configure(text=f"{self.coverage.get()}%"))
-        ctk.CTkRadioButton(panel, text="Map distance", variable=self.scale_mode, value='miles',
+        self.hexes_across.trace_add('write', lambda *_e: self.across_label.configure(text=str(self.hexes_across.get())))
+        self.tolerance.trace_add('write', lambda *_e: self.tol_label.configure(text=str(self.tolerance.get())))
+        self.coverage.trace_add('write', lambda *_e: self.cov_label.configure(text=f"{self.coverage.get()}%"))
+        ctk.CTkRadioButton(panel, text=_('Map distance'), variable=self.scale_mode, value='miles',
                            command=self.schedule_preview).pack(anchor='w', padx=8, pady=(6, 2))
-        for label, var in (("Picture width (miles):", self.image_miles), (f"Miles per {self.cell}:", self.miles_per_hex)):
+        for label, var in ((_('Picture width (miles):'), self.image_miles), (_('Miles per {cell}:', cell=_(self.cell)), self.miles_per_hex)):
             row = ctk.CTkFrame(panel, fg_color='transparent')
             row.pack(fill='x', padx=6, pady=1)
-            ctk.CTkLabel(row, text=label, font=("Arial", 10), width=140, anchor='w').pack(side='left')
+            ctk.CTkLabel(row, text=label, font=("Arial", 10), width=170, anchor='w', justify='left', wraplength=166).pack(side='left')
             e = ctk.CTkEntry(row, textvariable=var, width=90)
             e.pack(side='left')
             e.bind('<KeyRelease>', lambda _e: (self.scale_mode.set('miles'), self.schedule_preview()))
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=6, pady=(6, 0))
-        ctk.CTkLabel(row, text=f"A {self.cell} is in if it is covered", font=("Arial", 10)).pack(side='left')
+        ctk.CTkLabel(row, text=_('A {cell} is in if it is covered', cell=_(self.cell)), font=("Arial", 10)).pack(side='left')
         self.cov_label = ctk.CTkLabel(row, text=f"{self.coverage.get()}%", font=("Arial", 10))
         self.cov_label.pack(side='right')
         ctk.CTkSlider(panel, from_=10, to=90, variable=self.coverage,
                       command=lambda v: (self.cov_label.configure(text=f"{int(float(v))}%"),
                                          self.schedule_preview())).pack(fill='x', padx=6)
-        ctk.CTkCheckBox(panel, text=f"Show {self.cell} preview", variable=self.show_grid,
+        ctk.CTkCheckBox(panel, text=_('Show {cell} preview', cell=_(self.cell)), variable=self.show_grid,
                         command=self.schedule_preview).pack(anchor='w', padx=8, pady=3)
 
-        self._head(panel, "4. Outside the shape")
-        ctk.CTkRadioButton(panel, text="Open sea (islands, coasts)", variable=self.outside, value='sea').pack(
+        self._head(panel, _('4. Outside the shape'))
+        ctk.CTkRadioButton(panel, text=_('Open sea (islands, coasts)'), variable=self.outside, value='sea').pack(
             anchor='w', padx=8, pady=2)
-        ctk.CTkRadioButton(panel, text="Empty - not part of the map (regions)", variable=self.outside,
+        ctk.CTkRadioButton(panel, text=_('Empty - not part of the map (regions)'), variable=self.outside,
                            value='void').pack(anchor='w', padx=8, pady=2)
 
         self.stats = ctk.CTkLabel(panel, text="", font=("Arial", 11, "bold"), wraplength=260, justify='left')
         self.stats.pack(anchor='w', padx=8, pady=(10, 4))
-        ctk.CTkButton(panel, text="✔ Use This Shape", fg_color="green", hover_color="dark green", height=38,
+        ctk.CTkButton(panel, text=_('✔ Use This Shape'), fg_color="green", hover_color="dark green", height=38,
                       command=self.use_shape).pack(fill='x', padx=6, pady=(4, 4))
-        ctk.CTkButton(panel, text="Cancel", fg_color="#6b7280", hover_color="#4b5563",
+        ctk.CTkButton(panel, text=_('Cancel'), fg_color="#6b7280", hover_color="#4b5563",
                       command=self.win.destroy).pack(fill='x', padx=6, pady=(0, 8))
 
         self.canvas = tk.Canvas(win, bg='#111827', highlightthickness=0, cursor='crosshair')
@@ -445,17 +446,17 @@ class ShapeEditorWindow:
         return run
 
     def open_image(self):
-        path = filedialog.askopenfilename(parent=self.win, title="Open a map picture",
-                                          filetypes=[('Images', '*.png *.jpg *.jpeg *.webp *.bmp *.gif'),
-                                                     ('All files', '*.*')])
+        path = filedialog.askopenfilename(parent=self.win, title=_('Open a map picture'),
+                                          filetypes=[(_('Images'), '*.png *.jpg *.jpeg *.webp *.bmp *.gif'),
+                                                     (_('All files'), '*.*')])
         if not path:
             return
         try:
             self.model = ShapeModel.open(path)
         except Exception as e:
-            messagebox.showerror("Open Image", f"Could not open that image:\n{e}", parent=self.win)
+            messagebox.showerror(_('Open Image'), _('Could not open that image:\n{e}', e=e), parent=self.win)
             return
-        self.file_label.configure(text=f"{self.model.source}  ({self.model.src_size[0]}×{self.model.src_size[1]} px)")
+        self.file_label.configure(text=_('{source}  ({value}×{value2} px)', source=self.model.source, value=self.model.src_size[0], value2=self.model.src_size[1]))
         self.redraw()
 
     # --------------------------------------------------------------- mouse
@@ -469,33 +470,36 @@ class ShapeEditorWindow:
         self._erase = erase
         x, y = self.to_work(e.x, e.y)
         tool = self.tool.get()
-        if tool == 'Select area':
+        if tool == _('Select area'):
             if erase:
                 return
-            method = {'Land (not water)': 'land', 'Water': 'water'}.get(self.method.get(), 'colour')
+            method = {_('Land (not water)'): 'land', _('Water'): 'water'}.get(self.method.get(), 'colour')
             self.win.configure(cursor='watch')
             self.win.update_idletasks()
             try:
                 self.model.select(x, y, method, self.tolerance.get(), self.contiguous.get(),
-                                  self.action.get().lower(), self.skip_border.get())
+                                  self.action_key(), self.skip_border.get())
             finally:
                 self.win.configure(cursor='')
             self.redraw()
         else:
             self.model.push_undo()
             self._stroke = [(x, y)]
-            if tool == 'Brush':
+            if tool == _('Brush'):
                 self.model.brush(self._stroke, self.brush.get() / self.view[0] * 0.5, self.adding())
                 self.schedule_overlay()
 
+    def action_key(self):
+        return {_('Add'): 'add', _('Subtract'): 'subtract'}.get(self.action.get(), 'replace')
+
     def adding(self):
-        return not getattr(self, '_erase', False) and self.action.get() != 'Subtract'
+        return not getattr(self, '_erase', False) and self.action_key() != 'subtract'
 
     def motion(self, e):
-        if not self.model or self.tool.get() == 'Select area' or not self._stroke:
+        if not self.model or self.tool.get() == _('Select area') or not self._stroke:
             return
         x, y = self.to_work(e.x, e.y)
-        if self.tool.get() == 'Brush':
+        if self.tool.get() == _('Brush'):
             self.model.brush([self._stroke[-1], (x, y)], self.brush.get() / self.view[0] * 0.5, self.adding())
             self._stroke.append((x, y))
             self.schedule_overlay()
@@ -508,7 +512,7 @@ class ShapeEditorWindow:
     def release(self, e):
         if not self.model or not self._stroke:
             return
-        if self.tool.get() == 'Lasso':
+        if self.tool.get() == _('Lasso'):
             self.model.undo_stack.pop()          # lasso() pushes its own undo step
             self.model.lasso(self._stroke, self.adding())
         self._stroke = []
@@ -523,7 +527,7 @@ class ShapeEditorWindow:
         self._overlay_job = None
         self._draw_image()
 
-    def schedule_preview(self, *_):
+    def schedule_preview(self, *_a):
         if self._preview_job:
             self.win.after_cancel(self._preview_job)
         self._preview_job = self.win.after(150, self.redraw)
@@ -535,8 +539,7 @@ class ShapeEditorWindow:
         if not self.model:
             c.delete('all')
             c.create_text(cw / 2, ch / 2, fill='#9ca3af', font=("Arial", 14),
-                          text="Open a map picture to begin.\n\nClick an island, desert or region to select it,\n"
-                               "touch it up with the brush or lasso,\nthen pick the scale.")
+                          text=_('Open a map picture to begin.\n\nClick an island, desert or region to select it,\ntouch it up with the brush or lasso,\nthen pick the scale.'))
             return
         w, h = self.model.work.size
         s = min(cw / w, ch / h)
@@ -558,27 +561,24 @@ class ShapeEditorWindow:
             return
         self.hexinfo = None
         if not self.model.has_selection():
-            self.stats.configure(text="Nothing selected yet.")
+            self.stats.configure(text=_('Nothing selected yet.'))
             return
         size = self.model.hex_size_for(self.scale_mode.get(), self.hexes_across.get(),
                                        self._float(self.image_miles.get()), self._float(self.miles_per_hex.get()),
                                        self.grid_type)
         info = self.model.hexes(size, self.coverage.get() / 100.0, self.grid_type) if size else None
         if not info:
-            self.stats.configure(text="The selection is too small for this scale.")
+            self.stats.configure(text=_('The selection is too small for this scale.'))
             return
         if info.get('too_big') and 'rows' not in info:
-            self.stats.configure(text=f"Too many {self.cells_word} ({info['width']}×{info['height']}). "
-                                      f"Use a larger scale.")
+            self.stats.configure(text=_('Too many {cells_word} ({width}×{height}). Use a larger scale.', cells_word=_(self.cells_word), width=info['width'], height=info['height']))
             return
         self.hexinfo = info
         cw = self.cells_word
-        warn = f"\nLarger than {MAX_HEXES_SIDE} {cw} on a side; use a larger scale." if info['too_big'] else ''
+        warn = _('\nLarger than {MAX_HEXES_SIDE} {cw} on a side; use a larger scale.', MAX_HEXES_SIDE=MAX_HEXES_SIDE, cw=_(cw)) if info['too_big'] else ''
         miles = self._float(self.miles_per_hex.get()) or 6
         area = 1.0 if self.grid_type == 'square' else 0.866
-        self.stats.configure(text=f"Map: {info['width']} × {info['height']} {cw}\n{info['count']} {cw} in the "
-                                  f"shape (~{info['count'] * miles * miles * area:,.0f} sq mi at "
-                                  f"{miles:g} mi/{self.cell}){warn}")
+        self.stats.configure(text=_('Map: {width} × {height} {cw}\n{count} {cw} in the shape (~{value:,.0f} sq mi at {miles:g} mi/{cell}){warn}', width=info['width'], height=info['height'], cw=_(cw), count=info['count'], value=info['count'] * miles * miles * area, miles=miles, cell=_(self.cell), warn=warn))
         if self.show_grid.get():
             s, ox, oy = self.view
             r = info['size'] * s
@@ -597,7 +597,8 @@ class ShapeEditorWindow:
 
     # ----------------------------------------------------------------- done
     def state(self):
-        return {'model': self.model, 'method': self.method.get(), 'tolerance': self.tolerance.get(),
+        return {'model': self.model, 'method_key': {_('Land (not water)'): 'land', _('Water'): 'water'}.get(
+                    self.method.get(), 'colour'), 'tolerance': self.tolerance.get(),
                 'contiguous': self.contiguous.get(), 'skip_border': self.skip_border.get(), 'brush': self.brush.get(), 'scale_mode': self.scale_mode.get(),
                 'hexes_across': self.hexes_across.get(), 'image_miles': self.image_miles.get(),
                 'miles_per_hex': self.miles_per_hex.get(), 'coverage': self.coverage.get(),
@@ -608,15 +609,14 @@ class ShapeEditorWindow:
             self.redraw()
         info = self.hexinfo
         if not info:
-            messagebox.showwarning("Map Shape", "Select an area first.", parent=self.win)
+            messagebox.showwarning(_('Map Shape'), _('Select an area first.'), parent=self.win)
             return
         if info['too_big']:
-            messagebox.showwarning("Map Shape", f"The map would be {info['width']}×{info['height']} "
-                                                f"{self.cells_word}. Choose a larger scale (fewer {self.cells_word}).",
+            messagebox.showwarning(_('Map Shape'), _('The map would be {width}×{height} {cells_word}. Choose a larger scale (fewer {cells_word}).', width=info['width'], height=info['height'], cells_word=_(self.cells_word)),
                                    parent=self.win)
             return
         if info['count'] < 6:
-            messagebox.showwarning("Map Shape", f"The shape needs at least 6 {self.cells_word}.", parent=self.win)
+            messagebox.showwarning(_('Map Shape'), _('The shape needs at least 6 {cells_word}.', cells_word=_(self.cells_word)), parent=self.win)
             return
         shape = {'rows': info['rows'], 'width': info['width'], 'height': info['height'], 'count': info['count'],
                  'outside': self.outside.get(), 'source': self.model.source, 'grid_type': self.grid_type,

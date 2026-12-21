@@ -6,7 +6,7 @@ a = Analysis(
     ['hex_map_generator.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('locales', 'locales')],   # interface translations
     hiddenimports=['customtkinter'] + ['PIL.ImageTk', 'shape_editor', 'view3d', 'talespire_export', 'foundry_export'],
     hookspath=[],
     hooksconfig={},

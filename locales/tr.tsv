@@ -1,0 +1,1320 @@
+0	Soğuk
+1	Ilıman
+2	Sıcak
+3	Tropikal
+4	Katman {n}: {name}
+5	{name} (katman {n})
+6	Okyanus / deniz
+7	Göller
+8	Nehirler
+9	Altıgen Harita Üreticisi - West Marches
+10	Dil:
+11	Altıgen Harita Üreticisi
+12	West Marches Kampanya Aracı
+13	📍 Yeni Harita
+14	📂 Harita Yükle
+15	⚙ Ayarlar
+16	← Geri
+17	Harita Kurulumu
+18	Harita Boyutu
+19	Genişlik ({cells}):
+20	Yükseklik ({cells}):
+21	Tohum (isteğe bağlı):
+22	Izgara:
+23	Kareler
+24	Altıgenler
+25	  Kareler 8 yönlü ızgarayı kullanır: çapraz bir adım tek hamle sayılır.
+26	Harita Şekli
+27	🖼 Görüntüden Şekil…
+28	✏ Şekli Düzenle
+29	▭ Dikdörtgen
+30	Kampanya Dünyası
+31	Dünya:
+32	Düzlem:
+33	Katman:
+34	Rastgele
+35	{n} ({p} kapısı)
+36	İklim:
+37	(soğukta deniz buzu ve tayga, tropikte orman ve mangrovlar)
+38	Başlangıç Yönü
+39	Kuzey
+40	Güney
+41	Doğu
+42	Batı
+43	Karanlık Sınır Yüzdesi
+44	Arazi Türleri
+45	Tümünü Seç
+46	Tümünü Temizle
+47	Tehlikeli Sınır Yok
+48	Gruplar
+49	Grup adını girin
+50	Seçileni Kaldır
+51	Temizle
+52	⭐ Dünya Varsayılanları
+53	💾 Grupları Kaydet
+54	📂 Grupları Yükle
+55	Özel Yerler
+56	★ Benzersiz yerler
+57	Her biri haritaya yayılmış şekilde tam bir kez yerleştirilir.
+58	örn. Ejder Kral'ın Mezarı
+59	↻ Tekrarlanabilir yerler
+60	Üretilen ilgi çekici yerlerle karışık olarak birçok kez çıkabilir.
+61	örn. Goblin Kampı
+62	⇄ Tekrarlanabilire taşı
+63	⇄ Benzersize taşı
+64	💾 Yerleri Kaydet
+65	📂 Yerleri Yükle
+66	▶ Harita Oluştur
+67	Ekle
+68	Kapı kasabası:
+69	(başlangıç kasabanız)
+70	Tek bir sonsuz katman
+71	(bu düzlemin katmanı yok)
+72	({n} bilinen katman)|({n} bilinen katman)
+73	({n} katman)|({n} katman)
+74	Kapı kasabanız bu kenarda; karşı taraf, büyünün söndüğü Kule'ye bakar.
+75	Haritanın karşı tarafında: {lower}.
+76	{lower} alanının kara parçasının ne kadarını kapladığı, haritanın karşı tarafından ölçülür. %0 = hiç, %100 = haritanın tamamı. Yalnızca aşağıda işaretli tehlikeli araziler kullanılır; hiçbiri işaretli değilse sınır yoktur.
+77	Listeyi boş bırakırsanız yerleşimler bu dünyanın gruplarını kullanır:
+78	Kara
+79	Su (yükseklik verisine göre yerleştirilir)
+80	{value} (bu düzlemde yok)
+81	Çok yumuşak
+82	Yumuşak
+83	Dalgalı
+84	Orta
+85	Engebeli
+86	Çok engebeli
+87	Sarp
+88	Küçük, yoğun yer şekilleri
+89	Küçükçe yer şekilleri
+90	Orta yer şekilleri
+91	Büyük yer şekilleri
+92	Geniş yer şekilleri
+93	Kanyon yok
+94	Sığ nehir vadileri
+95	Nehir vadileri
+96	Kanyonlar
+97	Derin kanyonlar
+98	Çok derin boğazlar
+99	Arazi Yüksekliği
+100	En düşük kara yüksekliği ({units}, boş = otomatik):
+101	En yüksek zirve ({units}, boş = otomatik):
+102	Yüksekliğin değişme hızı
+103	Yer şekli boyutu
+104	Kanyon oyma
+105	Varsayılana dön
+106	Ovalar
+107	Yaylalar
+108	Çorak topraklar
+109	Alpin
+110	Otomatik için yükseklikleri boş bırakın (her arazinin doğal aralığı). Özel bir aralık karayı en düşük ve en yüksek değerleriniz arasında gerer; denizler, göller ve nehirler yine ona uyar. Kanyon oyma, nehir yataklarını en çok suyun aktığı yerde en derine olmak üzere karaya oyar ve boğaz ile dere yatağı alt türlerini ekler.
+111	açık deniz
+112	boş (haritanın parçası değil)
+113	{value} kaynaklı özel şekil: {width} × {height} {cells_word}, şeklin içinde {value2}. Şeklin dışı: {outside}.\nHarita boyutu ve başlangıç kenarı şekle uyar.
+114	bir görüntü
+115	Dikdörtgen: harita yukarıdaki genişlik ve yüksekliği doldurur. Herhangi bir harita resminden ada, çöl ya da bölge çizmek için 'Görüntüden Şekil'i kullanın.
+116	Şekil düzenleyici Pillow gerektirir: pip install pillow
+117	Özel şekil kendi ölçeğinde {cells_word} ile yeniden çizilemedi, bu yüzden harita yine dikdörtgen. Ayarlamak için Şekli Düzenle'yi kullanın.
+118	{title} Kaydet
+119	Henüz kaydedilecek {label} yok.
+120	JSON dosyaları
+121	Metin dosyaları (satır başına bir tane)
+122	Tüm dosyalar
+123	{label}.json
+124	{len} {label} kaydedildi.
+125	Kaydedilemedi:\n{e}
+126	{title} Yükle
+127	JSON veya metin dosyaları
+128	Yüklenemedi:\n{e}
+129	Bu dosyada {label} bulunamadı.
+130	Mevcut {len} {label} değiştirilsin mi?\n\nEvet = değiştir, Hayır = listeye ekle
+131	Yerleri Kaydet
+132	Henüz kaydedilecek yer yok.
+133	Metin dosyaları
+134	{len} benzersiz ve {len2} tekrarlanabilir yer kaydedildi.
+135	Yerleri Yükle
+136	Bu dosyada yer bulunamadı.
+137	Mevcut {value} yer değiştirilsin mi?\n\nEvet = değiştir, Hayır = listelere ekle
+138	Ayarlar
+139	Uygulamanın tamamı bir anda değişir.
+140	Varsayılan hücre boyutu (piksel):
+141	Izgara Çizgilerini Göster
+142	Koordinatları Göster
+143	Rölyef Gölgelendirme
+144	Nehirleri Göster
+145	Yerleşim Adlarını Göster
+146	Koordinat stili:
+147	Yükseklik birimi:
+148	Metre
+149	Fit
+150	Ayarlar kaydedildi!
+151	Ayarları Kaydet
+152	Hata
+153	Lütfen genişlik ve yükseklik için geçerli sayılar girin
+154	Genişlik ve yükseklik 5 ile 80 {cells_word} arasında olmalı
+155	En yüksek zirve en düşük kara yüksekliğinden yüksek olmalı
+156	En az bir kara arazi türü seçin
+157	Yalnızca tehlikeli arazi
+158	Yalnızca tehlikeli arazi seçili, bu yüzden haritanın tamamı tehlikeli sınır olacak. Devam edilsin mi?
+159	Haritayı Yeniden Oluştur
+160	Bu haritada kaybolacak notlar veya açılmış {cells_word} var. Yine de yeniden oluşturulsun mu?
+161	Altıgen Harita Üreticisi - {map_title}
+162	← Menü
+163	🔁 Yeniden Oluştur
+164	💾 Kaydet
+165	🎲 Foundry
+166	🏰 TaleSpire
+167	🐉 Roll20
+168	👁 Aç
+169	🔒 Gizle
+170	🌫️ Sis
+171	⛰ Yükseklikler
+172	  ·  tohum {seed}
+173	Sığdır
+174	🖌 Su boya
+175	⛏ Arazi şekillendir
+176	Açıklama
+177	Notlar
+178	Notları görmek/düzenlemek için bir {cell_word} seçin · tekerlek = yakınlaştır, sürükle = kaydır
+179	Ayrıntıları görmek ve not düzenlemek için bir {cell_word} tıklayın...
+180	💾 Notları Kaydet
+181	{value}: karanın %{frontier_actual:g} kadarı (istenen %{value2:g})
+182	Su ve semboller
+183	{river_name} (yokuş aşağı akar)
+184	Kıyı / göl kenarı
+185	Başlangıç {capital}
+186	Kasaba / köy
+187	Kale / burç
+188	Kamp / karakol
+189	Tapınak / türbe / manastır
+190	Liman
+191	İlgi çekici yer ( + = birkaç )
+192	Simge yer / diyar
+193	Harabeler
+194	Mezar / höyük
+195	Mağara / in
+196	Geçit / yarık
+197	Maden / demirhane
+198	Kule
+199	Savaş alanı
+200	Pınar / şelale
+201	Modron / formian istasyonu
+202	NOTLAR:\n
+203	Kaydedildi
+204	Notlar kaydedildi!
+205	Savaş Sisi
+206	Savaş Sisi açık - keşfedilmemiş {cells_word} artık gizli
+207	Savaş Sisi kapalı - tüm {cells_word} artık görünür
+208	✪ Simge yerler
+209	⌂ Yerleşimler
+210	🔎 Yer bul
+211	Halka içine al
+212	  · keşfedilmedi
+213	Seç…
+214	Bu haritada benzersiz yer yok
+215	Bu haritada simge yer yok
+216	Yerleşim yok
+217	{len} · {explored} keşfedildi
+218	🏞 Göl
+219	🌊 Deniz
+220	〰 Nehir
+221	💧 Pınar
+222	⛰ Kara
+223	✕ Nehir
+224	Bitti
+225	Fırça:
+226	(1 = bir {cw}; Nehir ve Pınar bir {cw} kullanır)
+227	Yağmurdan gelen nehirleri koru
+228	Her darbeden sonra akışı hesapla
+229	↶ Geri al
+230	💧 Akışı hesapla
+231	Haritaya boyayın. Sağ tuşla sürüklemek kaydırır.
+232	Su boya
+233	{map_title} haritasında akan nehir ya da göl yok, bu yüzden burada boyanacak su yok.
+234	Göl havzasını doldurur ve nehir olarak boşalır. Nehir: çizin; yüksek uçtan alçak uca akar, yatağı gereken yerde oyulur. ✕ Nehir, o noktadan yukarı akıştaki nehri kaldırır. Sağ tuşla sürüklemek kaydırır.
+235	Harita düzenleme
+236	Su akışı hesaplanamadı:\n{e}
+237	{n} göl|{n} göl
+238	{n} nehir karesi|{n} nehir karesi
+239	{n} nehir altıgeni|{n} nehir altıgeni
+240	{n} pınar.|{n} pınar.
+241	Denize değen {n} göl karesi ona katıldı.|Denize değen {n} göl karesi ona katıldı.
+242	Denize değen {n} göl altıgeni ona katıldı.|Denize değen {n} göl altıgeni ona katıldı.
+243	{n} yerleşim karesi kuru kaldı.|{n} yerleşim karesi kuru kaldı.
+244	{n} yerleşim altıgeni kuru kaldı.|{n} yerleşim altıgeni kuru kaldı.
+245	{n} kare yeniden şekillendirildi.|{n} kare yeniden şekillendirildi.
+246	{n} altıgen yeniden şekillendirildi.|{n} altıgen yeniden şekillendirildi.
+247	Geri alınacak bir şey yok.
+248	Geri alındı. {len} adım daha geri alınabilir.
+249	⬆ Yükselt
+250	⬇ Alçalt
+251	≈ Yumuşat
+252	▬ Düzle
+253	◢ Eğim
+254	✶ Pürüzlü
+255	= Ayarla
+256	Yükselt: fırçanın altındaki zemini kaldırır (yumuşak kenarlı bir tepe).
+257	Alçalt: zemini kazar (bir vadi ya da havza).
+258	Yumuşat: her {c} hücresini komşularıyla karıştırarak tümsekleri düzeltir.
+259	Düzle: zemini darbenin başladığı {c} hücresinin yüksekliğine getirir (bir plato).
+260	Eğim: yükseklikleri arasında düzgün bir eğim için bir {c} hücresinden diğerine sürükleyin; fırça genişliği belirler.
+261	Pürüzlü: rastgele tümsekler ekler (kayalıklar, çorak topraklar).
+262	Ayarla: zemini aşağıya yazılan tam yüksekliğe getirir.
+263	{n} kare|{n} kare
+264	{n} altıgen|{n} altıgen
+265	Güç:
+266	Ayarlanacak yükseklik ({u}):
+267	Yumuşak kenarlar
+268	Yükseklikleri göster
+269	Derin havzalar suyla dolar (göller)
+270	 Nehirler ve göller yeni yükseklikleri izler. Sağ tuşla sürüklemek kaydırır.
+271	Ayarlanacak yükseklik için bir sayı yazın.
+272	Eğim: bir hücreden diğerine sürükleyin.
+273	haritanın dışına
+274	{value} içine
+275	denize
+276	bir göle
+277	{name}, {direction} yönüne akar, {where}
+278	{title} ({q}, {r})\n{value}\n\nDurum: KEŞFEDİLMEDİ\n\n
+279	Bu {cell_word} henüz keşfedilmedi.\nAraziyi, ilgi çekici yerleri ve notları görmek için açın.
+280	Arazi: {name}\n
+281	Alt tür: {subtype}\n
+282	Derinlik: deniz seviyesinin {format_elev} altında\n
+283	Su yüzeyi: {format_elev}
+284	 (derinlik {format_elev})
+285	Yükseklik: {format_elev} ({format_elev2})\n
+286	İklim: {climate_word} (~{temperature:.0f} °C)\n
+287	Su: {water_name}\n
+288	Nehir: {describe_river}\n
+289	Pınar: nehir burada doğar\n
+290	Yerleşim: {name}\nTür: {type}{value}\n
+291	 (liman)
+292	Kapı: {gate_to}\n
+293	Grup: {faction}\n
+294	 (benzersiz)
+295	 (simge yer)
+296	İlgi çekici yerler ({len}): {join}\n\n
+297	İlgi çekici yer: {value}\n\n
+298	Durum: {value}\n{value2}\n\n
+299	KEŞFEDİLDİ
+300	KEŞFEDİLMEDİ
+301	altigen-harita-{strftime}.json
+302	Dışa aktar
+303	Harita dışa aktarıldı!
+304	Dışa Aktarma Hatası
+305	Harita dışa aktarılamadı:\n{str}
+306	Yükleme Hatası
+307	Harita yüklenemedi:\n{str}
+308	TaleSpire'a Aktar
+309	{map_title} altıgen haritası
+310	Yumuşak eğimler
+311	Normal
+312	Tüm altıgenler
+313	Haritayı gerçek TaleSpire karoları ve dekorlarıyla, Ctrl+V ile yapıştırdığınız bloklar halinde kurar.
+314	Her {cell_name} {t} karo ({value} ft) genişliğinde; harita yaklaşık {w} × {h} karo.{value2}
+315	  TaleSpire bir noktadan yaklaşık 300 karo gösterir.
+316	Ad:
+317	{cell_word} başına karo:
+318	En yüksek zemin (karo):
+319	En yüksek kara deniz seviyesinden {value} karo ({value2} ft) yukarıda.
+320	Arazi:
+321	Basamaklı altıgenler
+322	Ağaçlar ve kayalar:
+323	Yok
+324	Az
+325	Yoğun
+326	Dahil et:
+327	Yalnızca keşfedilen altıgenler
+328	Nehir yataklarını oy
+329	Sis açma seti ({cell_word} başına 1 blok + taban)
+330	Arazi TaleSpire'ın 1×1 ızgarasındaki gerçek karolardan oluşur; bu yüzden tepeler, uçurumlar ve ağaçlar görüş hattını, görüş sınırlarını ve savaş sisini engeller. Grup altıgenleri keşfettikçe onları yapıştırmak için açma setini kullanın; tüm blokların ortak bir köşe çakıl taşı vardır, böylece parçalar hizalanır.
+331	TaleSpire dosyaları için bir klasör seçin
+332	altıgen harita
+333	TaleSpire Dışa Aktarımı
+334	Dışa aktarma başarısız:\n{e}
+335	Dışa aktar…
+336	TaleSpire blokları
+337	TaleSpire blokları hazır
+338	Bir parçayı kopyalayın, TaleSpire'a geçin (inşa modu), Ctrl+V'ye basın ve yerleştirmek için tıklayın. Sonraki her parçayı köşe çakıl taşı ilk parçanınkinin üstüne gelecek şekilde yerleştirin.
+339	Parça {n} kopyalandı: TaleSpire'da Ctrl+V ile yapıştırın.
+340	Parça {n}/{len}: {len2} altıgen, {count:,} varlık, blok sınırının {value:.0%} kadarı
+341	📋 Kopyala
+342	Ayrıca {dirname} içine kaydedildi:\n{files}
+343	Foundry VTT'ye Aktar
+344	Yalnızca keşfedilen {cws}
+345	v12 veya daha yeni
+346	Foundry'nin Veri İçe Aktarma özelliği için bir harita görüntüsü ve sahne dosyası oluşturur.
+347	Sahne adı:
+348	Foundry sürümü:
+349	Izgara boyutu ({cw} başına px):
+350	{cw} başına mesafe:
+351	Mesafe birimi:
+352	Foundry'deki görüntü klasörü:
+353	Harita iğneleri:
+354	Tüm yerleşimler ve ilgi çekici yerler (GM)
+355	Savaş sisini görüntüye işle (oyuncu haritası)
+356	Yerleşim adlarını görüntüde göster
+357	Harita iğnelerinin günlük girdisi yoktur, bu yüzden her oyuncu onları görebilir. Sürprizi bozmamak için 'Yalnızca keşfedilen {cws}' seçeneğini kullanın.
+358	Foundry Dışa Aktarımı
+359	Izgara boyutu ve mesafe sayı olmalı.
+360	Izgara boyutu 50 ile 400 piksel arasında olmalı.
+361	Foundry dosyaları için bir klasör seçin
+362	(Data klasörünüzün kökü)
+363	Yazılan dosyalar:\n  {value}\n  {basename}\n\nFoundry'de kullanmak için:\n1. Görüntüyü Foundry kullanıcı veri klasörünüzde Data/{folder}/ altına koyun (ya da Dosya Tarayıcısı ile oraya yükleyin). Sahne onu "{src}" konumunda bekler.\n2. Yeni bir sahne oluşturun, Sahneler kenar çubuğunda sağ tıklayıp Import Data'yı seçin, ardından sahne JSON dosyasını seçin.\n3. Izgara {value2}, {grid_px} px, {cw} başına {distance:g} {value3} olarak ayarlıdır.\n\nDaha önce kullandığınız bir sahneye değil, yeni bir sahneye aktarın.
+364	(görüntü yok)
+365	Kare
+366	Altıgen Sütunlar (Tek)
+367	 Izgara dikeyde hâlâ yarım altıgen kaymışsa, diğer Foundry sürüm ayarıyla yeniden dışa aktarın.
+368	Tüm {cws}
+369	Hücre koordinatlarını görüntüye işle
+370	Roll20'ye Aktar
+371	{map_title} {cw} haritası
+372	Jumpgate (güncel Roll20)
+373	Tümü (GM listesi)
+374	Roll20'nin Upload Background özelliği için bir Universal VTT dosyası oluşturur: haritası Roll20 ızgarasına zaten oturtulmuş yeni bir sayfa.
+375	Sayfa adı:
+376	Roll20 ızgara motoru:
+377	Legacy
+378	{cw} başına {value} px → görüntü {w} × {h} px ({mp:.0f} megapiksel), sayfa {units_w} × {units_h} birim
+379	  ⚠ büyük
+380	{cw} başına görüntü px:
+381	Görüntü biçimi:
+382	JPEG (daha küçük)
+383	Yer listesi:
+384	Savaş sisini görüntüye işle (oyuncu haritası)
+385	Yerleşim adlarını görüntüde göster
+386	Jumpgate, Roll20'nin güncel motorudur. Legacy'yi yalnızca Jumpgate'e geçmemiş eski bir oyun için seçin: onun altıgen ızgarası biraz düzensizdir ve görüntü ona uyacak şekilde çizilir.
+387	Kare haritalar Jumpgate ve legacy oyunlarda aynı şekilde hizalanır.
+388	Roll20 Dışa Aktarımı
+389	Mesafe bir sayı olmalı.
+390	Roll20 dosyaları için bir klasör seçin
+391	{cw} haritası
+392	1. Roll20'de Sayfa Menüsünü açın, Upload Background'u seçin ve .uvtt dosyasını seçin.
+393	2. Sayfa Ayarları > Izgara: türü Hex (H) yapın ve hücre genişliğini {cell_width:.10f} ile çarpın (1 ise {cell_width:.10f} girin).
+394	2. Sayfa Ayarları > Izgara: türü Hex (H) yapın. Hücre genişliğini olduğu gibi bırakın.
+395	{value}. Sayfa ölçeğini hücre başına {distance:g} {value2} yapın.
+396	Yazılan dosyalar:\n
+397	\n\nYükleme boyutu {uvtt_mb:.1f} MB (Roll20 Free'de 20 MB, Plus'ta 50 MB, Pro'da 100 MB'a izin verir).\n\n
+398	\n\n.txt dosyasında bu adımlar, görüntüyü elle yükleme ayarları ve her yerleşimin ve yerin sayfadaki konumu bulunur.
+399	Alan seç
+400	Kara (su değil)
+401	Su
+402	Renk eşleşmesi
+403	Değiştir
+404	Görüntüden Harita Şekli
+405	📂 Görüntü Aç…
+406	Görüntü yüklenmedi
+407	1. Alanı seçin
+408	Resimdeki alana tıklayın.
+409	Renk toleransı
+410	Yalnızca bağlantılı alan
+411	Resmin kenarını/çerçevesini atla
+412	Çıkar
+413	2. Serbest düzenleme
+414	Fırça
+415	Kement
+416	Fırça/Kement, Ekle veya Değiştir ile ekler, Çıkar ile siler\n(ya da silmek için sağ fare tuşunu basılı tutun).
+417	Fırça boyutu
+418	Delikleri doldur
+419	Yumuşat
+420	Büyüt
+421	Küçült
+422	Ters çevir
+423	Tümünü seç
+424	3. Ölçek
+425	Alan boyunca {title}
+426	Harita mesafesi
+427	Resim genişliği (mil):
+428	{cell} başına mil:
+429	Bir {cell} şu oranda örtülüyse dahildir
+430	{cell} önizlemesini göster
+431	4. Şeklin dışı
+432	Açık deniz (adalar, kıyılar)
+433	Boş - haritanın parçası değil (bölgeler)
+434	✔ Bu Şekli Kullan
+435	İptal
+436	Bir harita resmi açın
+437	Görüntüler
+438	Görüntü Aç
+439	Bu görüntü açılamadı:\n{e}
+440	{source}  ({value}×{value2} px)
+441	Başlamak için bir harita resmi açın.\n\nSeçmek için bir adaya, çöle ya da bölgeye tıklayın,\nfırça veya kementle düzeltin,\nardından ölçeği seçin.
+442	Henüz hiçbir şey seçilmedi.
+443	Seçim bu ölçek için çok küçük.
+444	Çok fazla {cells_word} ({width}×{height}). Daha büyük bir ölçek kullanın.
+445	\nBir kenarda {MAX_HEXES_SIDE} {cw} sınırını aşıyor; daha büyük bir ölçek kullanın.
+446	Harita: {width} × {height} {cw}\nŞekilde {count} {cw} (~{value:,.0f} mil², {miles:g} mil/{cell} ile){warn}
+447	Önce bir alan seçin.
+448	Harita {width}×{height} {cells_word} olurdu. Daha büyük bir ölçek seçin (daha az {cells_word}).
+449	Şekil en az 6 {cells_word} gerektirir.
+450	Yukarıdan
+451	İzometrik
+452	Alçak açı
+453	Güneyden
+454	Arazi
+455	3B Görünüm - {map_title}
+456	3B Görünüm
+457	Döndürme
+458	Eğme
+459	Yükseklik abartısı
+460	Görünümler
+461	▶ Döndür
+462	Görünümü sıfırla
+463	Renk
+464	Yükseklik
+465	Göster
+466	Yerleşimler ve simge yerler
+467	Tüm ilgi çekici yerler
+468	Yerleşim adları
+469	{title} sınırları
+470	Perspektif
+471	Savaş sisine uy
+472	📷 Görüntüyü Kaydet
+473	Sürükle: döndür ve eğ\nSağ sürükle: kaydır\nTekerlek: yakınlaştır\nBir {cell} tıkla: seç\nOk tuşları: döndür / eğ
+474	■ Durdur
+475	Görüntüyü Kaydet
+476	Görüntü kaydetmek için Pillow gerekir: pip install pillow
+477	PNG görüntüsü
+478	3B görünüm kaydedildi.
+479	altıgen
+480	altıgen
+481	kare
+482	kare
+483	Altıgen
+484	dondurucu
+485	soğuk
+486	ılıman
+487	ılık
+488	sıcak
+489	Nehir
+490	Karanlık sınır
+491	Genel Fantastik
+492	Unutulmuş Diyarlar
+493	Planescape
+494	Dış Topraklar
+495	Celestia Dağı
+496	Bytopia
+497	Elysium
+498	Hayvan Diyarları
+499	Arborea
+500	Ysgard
+501	Limbo
+502	Pandemonium
+503	Uçurum
+504	Carceri
+505	Hades'in Gri Çorakları
+506	Gehenna
+507	Baator (Dokuz Cehennem)
+508	Acheron
+509	Mechanus
+510	Arcadia
+511	Hayvan Diyarları
+512	Uçurum
+513	Gri Çoraklar
+514	Baator
+515	12,7 (uygulamadaki gibi)
+516	1308 (sütun, satır 01'den)
+517	Kasvetli sınır
+518	Şehir
+519	Okyanus
+520	Göl
+521	Köy
+522	Mezra
+523	Kasaba
+524	Karakol
+525	Kale
+526	Burç
+527	Ovalar
+528	Çayırlık
+529	Kır çiçeği çayırı
+530	Tarım arazisi
+531	Taşkın ovası
+532	Bozkır
+533	Savan
+534	Funda
+535	Kumlu kıyı
+536	Höyüklü tepeler
+537	Dere yatakları diyarı
+538	Orman
+539	Yaprak döken orman
+540	Yaşlı orman
+541	Çam ormanı
+542	Tayga
+543	Cangıl
+544	Dere kenarı ormanı
+545	Mangrov ormanı
+546	Devrik ağaç çalılığı
+547	Ağaçlı dere yatağı
+548	Tepeler
+549	Dalgalı tepeler
+550	Kayalık tepeler
+551	Ağaçlı tepeler
+552	Etekler
+553	Yayla fundası
+554	Deniz yarları
+555	Sırtlar
+556	Çorak tepeler
+557	Nehir boğazı
+558	Dağlar
+559	Zirveler
+560	Karlı zirveler
+561	Buzul
+562	Dağ geçidi
+563	Kayalıklar
+564	Volkanik zirve
+565	Kıyı yarları
+566	Derin boğaz
+567	Bataklık
+568	Sazlık
+569	Turbalık
+570	Fen bataklığı
+571	Tuzlu bataklık
+572	Mangrov bataklığı
+573	Selvi bataklığı
+574	Turba fundası
+575	Çöl
+576	Kum tepeleri
+577	Kayalık çöl
+578	Çalılık
+579	Vaha
+580	Tuz düzlükleri
+581	Masa dağları diyarı
+582	Kanyon
+583	Soğuk çöl
+584	Tundra
+585	Donmuş ovalar
+586	Tundra tepeleri
+587	Donmuş toprak bataklığı
+588	Buz alanı
+589	Tayga kenarı
+590	Donmuş kıyı
+591	Liken çorakları
+592	Lanetli topraklar
+593	Solgun tarlalar
+594	Veba çorakları
+595	Çürüyen tarlalar
+596	Zehirli taşkın ovası
+597	Bozulmuş orman
+598	Çarpık çalılık
+599	Ağlayan ormanlar
+600	Mantar çürüğü
+601	Gölge diyarları
+602	Karanlık vadi
+603	Gölge tepeleri
+604	Kasvet zirveleri
+605	Ölü topraklar
+606	Kemik tarlaları
+607	Kül çorakları
+608	Mezar çorakları
+609	Lanetli çoraklar
+610	Büyülenmiş çorak topraklar
+611	Cadı ışığı fundası
+612	Kırık çember diyarı
+613	Dipsiz derinlikler
+614	Obruk alanları
+615	Dipsiz uçurumlar
+616	Kara çukurlar
+617	Açık deniz
+618	Kıyı sığlıkları
+619	Derin su
+620	Mercan resifi
+621	Yosun ormanı
+622	Deniz buzu
+623	Dağ gölcüğü
+624	Buzul gölü
+625	Gölet
+626	Sazlıklı göl
+627	Deniz
+628	Surlu kasaba
+629	Ticaret karakolu
+630	Manastır
+631	Büyü Vebası yarası
+632	Mavi ateş çorakları
+633	Yüzen toprak alanları
+634	Büyü yaralı harabeler
+635	Gölgeye değmiş vadi
+636	Gölge Diyarı geçidi
+637	Netheril gölge harabeleri
+638	Kasvetli yamaçlar
+639	Dehşet Halkası çorakları
+640	Thay kemik tarlaları
+641	Nekrotik çoraklar
+642	Yıkık Dehşet Halkası
+643	İblis lekeli ormanlar
+644	Cehennem kapısıyla lekelenmiş orman
+645	Şeytanların bozduğu açıklık
+646	Tanarukk av sahaları
+647	Vahşi ve ölü büyü bölgesi
+648	Vahşi büyü bölgesi
+649	Ölü büyü bölgesi
+650	Mythal enkazı
+651	Yeraltı Karanlığı yarığı
+652	Drow yağma tünelleri
+653	Faerzress yarığı
+654	Planescape — Dış Topraklar
+655	Tehlikeli uçlar (Kule yönü ve sınır toprakları)
+656	Kapı kasabası
+657	Toprak
+658	Mezra
+659	Kasabacık
+660	Kervansaray
+661	Tahkimli han
+662	Dilekçi köyü
+663	Çayırlar
+664	Kervan yolu diyarı
+665	Koruluklar
+666	Sazlıklar
+667	Çoraklar
+668	Yayla fundaları
+669	Rüzgârlı yayla
+670	Ayaz fundası
+671	Taşlı funda
+672	Kule'ye doğru halkalar (sönen büyü)
+673	Sönmüş büyü halkası
+674	Ölü büyü halkası
+675	Kule'nin gölgesi
+676	Alt Düzlemler sınır bölgesi
+677	Şeytanların dolaştığı çorak
+678	Kayan Topraklar
+679	Kan Savaşı çatışma alanı
+680	Düzlemsel sızıntı bölgesi
+681	Gezgin geçit alanları
+682	Yarı düzlemsel tepeler
+683	Çarpık koru
+684	Planescape — Celestia Dağı
+685	Tehlikeli uçlar
+686	Hacı sığınağı
+687	Kutsal sudan Gümüş Deniz
+688	Kutsal su gölcüğü
+689	Kutsal dere
+690	Tapınak köyü
+691	Hacı hanı
+692	Manastır
+693	Arkon kalesi
+694	Fener kulesi
+695	Gümüş kıyılar
+696	Hacı plajı
+697	Yıldızlı çayır
+698	Hacı yolu
+699	Fenerli korular
+700	Fener korusu
+701	Gümüş kabuklu orman
+702	Nehir kıyısı çardağı
+703	Teraslı yamaçlar
+704	Dua terasları
+705	Hafif yokuş
+706	Tapınak basamakları
+707	Kutsal Dağın yamaçları
+708	Işıltılı yamaçlar
+709	Mercuria karları
+710	Hacı geçidi
+711	Kutsal su bataklıkları
+712	Kutsanmış bataklık
+713	Gümüş sazlıklar
+714	Dik tırmanış
+715	Değersizlerin yarları
+716	Göz kamaştıran yükseklikler
+717	Sınav yolları
+718	Kefaret yolu
+719	Arkon sınav alanı
+720	Sazlıklı kutsal su gölcüğü
+721	Planescape — Bytopia
+722	Pazar kasabası
+723	Tarım köyü
+724	Gnom yuva köyü
+725	Cüce kalesi
+726	Değirmen kasabası
+727	Otlak arazileri
+728	Meralar
+729	Sürülmüş tarlalar
+730	Değirmen çayırları
+731	Meyve bahçesi ormanları
+732	Bakımlı meyve bahçesi
+733	Sert ağaç ormanı
+734	Baltalık koru
+735	Yuva tepeleri
+736	Madenlerle delik deşik tepeler
+737	Çimenli sırtlar
+738	Atölye zirveleri
+739	Taş ocağı zirveleri
+740	Karlı doruklar
+741	Değirmen göleti bataklıkları
+742	Değirmen göleti bataklığı
+743	Sazlıklar
+744	Göğe uzanan zirveler
+745	Shurrock'a doğru zirveler
+746	Ters doruk
+747	Evcilleşmemiş yabanlar
+748	Shurrock yaban çalılığı
+749	Canavarların dolaştığı koyak
+750	Planescape — Elysium
+751	Darülaceze
+752	Nehir kıyısı köyü
+753	Guardinal korusu
+754	Hacı hanı
+755	Kutsanmış tarlalar
+756	Altın çayır
+757	Dilekçi bahçeleri
+758	Oceanus su çayırı
+759	Güneşli ormanlar
+760	Güneş benekli orman
+761	Nehir kıyısı söğütleri
+762	Yumuşak tepeler
+763	Asmalarla kaplı yamaçlar
+764	Dingin zirveler
+765	Karlı taçlar
+766	Su çayırları
+767	Lotus havuzları
+768	Sazlık çayır
+769	Lotus çayırları (Elysium uyuşukluğu)
+770	Uyuklayan çayır
+771	Unutuş tarlaları
+772	Düş gören vadiler
+773	Düş gören vadi
+774	Hoşnutluk sisi
+775	Planescape — Hayvan Diyarları
+776	Korucu kulübesi
+777	Druid çemberi
+778	Ağaç tepesi köyü
+779	Avcı kampı
+780	Dilekçi ini
+781	Vahşi ovalar
+782	Uzun otlu ovalar
+783	Sürü alanları
+784	Nehir çayırı
+785	İlkçağ ormanı
+786	Dev ağaç kubbesi
+787	Buharlı cangıl
+788	Sarmaşıkla tıkanmış dere yatağı
+789	Canavar tepeleri
+790	İn tepeleri
+791	Otlak sırtları
+792	Kayalık dağlar
+793	Yuva kayalıkları
+794	Kar zirveleri
+795	Yaban bataklıkları
+796	Timsah bataklığı
+797	Balıkçıl sazlığı
+798	Zirve avcıların av sahaları
+799	Yırtıcı bölgesi
+800	Kemiklerle dolu çalılık
+801	Kadim çalılık
+802	Zamanın şafağından bataklık ormanı
+803	Planescape — Arborea
+804	Tapınak şehri
+805	Şarap rengi deniz
+806	Elf köyü
+807	Eladrin sarayı
+808	Tapınak kasabası
+809	Şölen salonu
+810	Kahraman türbesi
+811	Olimpos açıklıkları
+812	Güneşli açıklık
+813	Zeytinlikler
+814	Şölen çimenliği
+815	Göğe uzanan orman
+816	Eladrin korulukları
+817	Bağ tepeleri
+818	Kayalık yamaçlar
+819	Olimpos yükseklikleri
+820	Bulutlarla çevrili doruk
+821	Peri pınarları
+822	Sazlık delta
+823	Şölen koruları (Bakkhanalya)
+824	Bitmeyen Bakkhanalya
+825	Menad çalılığı
+826	Fırtınanın dövdüğü yükseklikler
+827	Gök gürültüsü kayalıkları
+828	Planescape — Ysgard
+829	Bal likörü salonu
+830	Fiyort denizi
+831	Uzun ev çiftliği
+832	Einherjar kampı
+833	Demirhane kalesi
+834	Bariaur ordugâhı
+835	Savaş ovaları
+836	Çiftlik tarlaları
+837	Karla kaplı çamlar
+838	Toprak dağı yaylaları
+839	Sürüklenen toprak dağı
+840	Heybetli zirveler
+841	Buzul taçları
+842	Fiyort bataklıkları
+843	Turba bataklığı
+844	Fiyort sığlıkları
+845	Ayaz tepeleri
+846	Buz alanları
+847	Ebedi savaş alanı
+848	Einherjar alanı
+849	Mızrak ormanı zemini
+850	Toprak dağı yarığı
+851	Toprak nehirlerinin üstündeki yarık
+852	Ufalanan toprak dağı kenarı
+853	Planescape — Limbo
+854	Tehlikeli uçlar (saf kaos)
+855	Githzerai manastırı
+856	Durmadan Değişen Kaos
+857	Githzerai kalesi
+858	Sabitlenmiş yerleşke
+859	Kaosit komünü
+860	Kaos maddesi çalkantısı
+861	Değişken renk fırtınası
+862	Element girdabı
+863	Ateş ve buz sarmalı
+864	Şimşek borası
+865	Githzerai'nin sabitlediği ada
+866	İrade adası
+867	Manastır terasları
+868	Sürüklenen toprak parçaları
+869	Yuvarlanan kayalar
+870	Yüzen kayalık
+871	Kaynayan su küreleri
+872	Sürüklenen su küreleri
+873	Buhar bulutları
+874	Slaad üreme alanları
+875	Slaad yumurtlama batağı
+876	Vıraklayan kaos
+877	Saf kaos
+878	Biçimsiz kaos
+879	Zihin parçalayan akış
+880	Planescape — Pandemonium
+881	Tehlikeli uçlar (delilik rüzgârları)
+882	Rüzgâr sığınağı
+883	Mağara gölü
+884	Yeraltı nehri
+885	Mağara kalesi
+886	Sürgün kampı
+887	Tarikat mağarası
+888	Münzevi ini
+889	Rüzgârın aşındırdığı tüneller
+890	İnleyen galeriler
+891	Engin mağaralar
+892	Engin mağara
+893	Sarkıt salonu
+894	Mantar mağaraları
+895	Mantar ormanı
+896	Işıldayan mantar mağarası
+897	Uçurum yükseklikleri
+898	Sarmal kuyu
+899	Damlayan galeriler
+900	Damlayan galeri
+901	Balçık havuzları
+902	Uluyan bora kuyuları
+903	Uluyan kuyu
+904	Delilik rüzgârı tüneli
+905	Işıksız derinlikler
+906	Sessiz karanlık
+907	Durgun havuz
+908	Planescape — Uçurum
+909	Tahkimli geçit kampı
+910	Pis gölet
+911	İblis kalesi
+912	Köle çukuru
+913	Yıkık kale şehri
+914	Tarikat yerleşkesi
+915	Savaş çetesi kampı
+916	Paralı asker karakolu
+917	Kavrulmuş çoraklar
+918	Köle yolu çorakları
+919	Geçitlerle delik deşik ova
+920	Çukur alanı
+921	Tırtıklı sırtlar
+922	Jilet tepeler
+923	Kül tepeleri
+924	Cüruf düzlükleri
+925	Jilet sarmaşığı çalılıkları
+926	Jilet sarmaşığı çalılığı
+927	Et ağacı korusu
+928	İkor batakları
+929	İkor batağı
+930	Kaynayan bataklık
+931	Katman yarığı alanları
+932	Katman yarığı alanı
+933	Esneyen iniş
+934	Kemik çorakları
+935	Kan Savaşı mezarlığı
+936	Kaynayan çukur gölü
+937	Planescape — Carceri
+938	Sürgünler kampı
+939	Durgun gölcük
+940	Hapishane kasabası
+941	Gardiyan kulesi
+942	Titan tarikatı türbesi
+943	Bataklık kulübeleri
+944	Emici bataklıklar
+945	Emici bataklık
+946	Sivrisinek bataklığı
+947	Kasvetli fundalar
+948	Kasvetli funda
+949	Mahkûm patikaları
+950	Batak ormanları
+951	Batak ormanı
+952	Sarkık yosun ormanı
+953	Kara kara düşünen tepeler
+954	Taş yığınlarıyla dolu tepeler
+955	Titan zirveleri
+956	Zincirli doruk
+957	Küre kenarı (Kızıl Boşluk sınırı)
+958	Küre kenarı
+959	Kızıl Boşluk seyir yeri
+960	Gehreleth av bataklıkları
+961	Gehreleth bataklıkları
+962	Çürüyen inler
+963	Sazlıklı durgun gölcük
+964	Planescape — Hades'in Gri Çorakları
+965	Paralı asker kampı
+966	Gri gölcük
+967	Yugoloth kalesi
+968	Cadı meclisi yurdu
+969	Umutsuzluk kasabası
+970	Yıkık köy
+971	Küllü ovalar
+972	Gri çayırlık
+973	Ölü ormanlar
+974	Gri çamlar
+975	Gri tepeler
+976	Höyük tepeleri
+977	Çıplak zirveler
+978	Sise bürünmüş doruk
+979	Gri bataklıklar
+980	Sis sazlığı
+981	Umutsuzluk çorakları (rengi solmuş)
+982	Rengi solmuş çorak
+983	Kayıtsızlar alanı
+984	Yugoloth katliam alanları
+985	Katliam alanları
+986	Paralı asker mezarlığı
+987	Kurşuni havuz
+988	Planescape — Gehenna
+989	Kaynayan havuz
+990	Yugoloth kalesi
+991	Demirhane kalesi
+992	Yamaç ini
+993	Cüruf yamaçları
+994	Cüruf yamacı
+995	Kül yağmuru yamacı
+996	Moloz yamaçları
+997	Moloz yamacı
+998	Heyelan oluğu
+999	Obsidyen kayalıklar
+1000	Camsı sivri kayalar
+1001	Tüten bacalar
+1002	Kükürt kabuğu
+1003	Kükürt sızıntıları
+1004	Kükürt sızıntısı
+1005	Haşlayan çamur
+1006	Lav selleri
+1007	Lav seli
+1008	Soğuyan kabuk
+1009	Kaldera kenarları
+1010	Kaldera kenarı
+1011	Patlayan koni
+1012	Planescape — Baator (Dokuz Cehennem)
+1013	Tahkimli sığınak
+1014	Kokuşmuş havuz
+1015	Cehennem kalesi
+1016	Savaş kampı
+1017	Köle ağılları
+1018	Tabya
+1019	Harap kaya alanları
+1020	Harap kaya alanı
+1021	Lejyon yürüyüş yolu
+1022	Parçalanmış çorak topraklar
+1023	Ateş topu kraterleri
+1024	Kuşatma siperi tepeleri
+1025	Cehennem kayalıkları
+1026	Tüten doruklar
+1027	Kokuşmuş bataklar
+1028	Kokuşmuş batak
+1029	Katran çukurları
+1030	Kan Savaşı cephesi
+1031	Kuşatma hatları
+1032	Ateş topu çorakları
+1033	Camlaşmış kraterler
+1034	Sazlıklı kokuşmuş havuz
+1035	Planescape — Acheron
+1036	Kuşatma kampı
+1037	Demir kale
+1038	Ork savaş kalesi
+1039	Goblin ini
+1040	Cephanelik
+1041	Demir ovalar
+1042	Demir ova
+1043	Talim alanları
+1044	Pas tarlaları
+1045	Pas tarlası
+1046	Pul pul dökülen levhalar
+1047	Siper işleri
+1048	Toprak tabyalar
+1049	Sur sırtları
+1050	Sur sırtı
+1051	Küp köşesi sivrisi
+1052	Parçalanmış demir
+1053	Hurda çorakları
+1054	Küp kenarı (Boşluk)
+1055	Küp kenarı
+1056	Boşluğun kenarı
+1057	Çarpışma yarası
+1058	Buruşmuş levha
+1059	Planescape — Mechanus
+1060	Tehlikeli uçlar (makine)
+1061	Saat işi konaklama yeri
+1062	Saat İşi Nirvana
+1063	Modron istasyonu
+1064	Formian kovanı
+1065	Kaçınılmaz tabyası
+1066	Guvner arşivi
+1067	Dişli yüzleri
+1068	Dönen dişli yüzü
+1069	Modron caddesi
+1070	Dişli sırtları
+1071	Dişli sırtı
+1072	Dişli kenar
+1073	Aks kuleleri
+1074	Aks kulesi
+1075	Büyük iğ
+1076	Bakır levhalar
+1077	Bakır kaplama
+1078	Bakır pası levhalar
+1079	Kristal kafes koruları
+1080	Kristal kafes
+1081	Formian kovan kafesi
+1082	Öğüten dişler
+1083	Kenetlenen dişler
+1084	Ezen aralık
+1085	Dişli aralıkları
+1086	Dişliler arası boşluk
+1087	Dönen boşluğa düşüş
+1088	Planescape — Arcadia
+1089	Meyve bahçesi kasabası
+1090	Ayna gölet
+1091	Düzenli köy
+1092	Harmonium garnizonu
+1093	Düzen manastırı
+1094	Kale
+1095	Düzenli tarlalar
+1096	Kareli mera
+1097	Kanal çayırı
+1098	Meyve bahçesi sıraları
+1099	Simetrik orman
+1100	Teraslı tepeler
+1101	Basamaklı bağlar
+1102	Düzenli zirveler
+1103	Düz tepeli doruk
+1104	Disiplinli pirinç tarlaları
+1105	Saz kareleri
+1106	Fırtına Krallarının fırtına alanları
+1107	Fırtına alanı
+1108	Paratoner alanları
+1109	Harmonium sınav alanı
+1110	Sınav alanı
+1111	Yeniden eğitim kampı
+1112	Sazlıklı ayna gölet
+1113	Onurlu ölülerin salonları
+1114	Mezar terasları
+1115	Kahramanın höyüğü
+1116	Altın türbeler sırası
+1117	İnci ışıklı tarlalar
+1118	Teraslı tarlalar
+1119	Buçukluk yuva tepeleri
+1120	Gümüş manastır yükseklikleri
+1121	Manastır çıkıntıları
+1122	Gümüş kar alanları
+1123	Münzevi mağaraları
+1124	Platin platolar
+1125	Rüzgârın dövdüğü plato
+1126	Şampiyonun tören alanı
+1127	Işıldayan mücevher yamaçları
+1128	Mücevher kakmalı yamaç
+1129	Zigurat terasları
+1130	Işıltılı doruk
+1131	Göz kamaştıran parıltı
+1132	Işıktan dokunmuş yükseklikler
+1133	Karmakarışık yaşlı orman
+1134	Fırtınanın devirdiği kereste
+1135	Maden yaralı koyak
+1136	Beyaz granit vadileri
+1137	Granit vadi
+1138	Çoban yaylası
+1139	Sise gömülü bataklıklar
+1140	Sisli sazlık bataklık
+1141	Deniz feneri geçidi
+1142	Thalasia Denizi
+1143	Kahraman adaları
+1144	Ada çayırı
+1145	Kahraman salonu adası
+1146	Ay ışığında orman
+1147	Ay ışığında çamlar
+1148	Baykuşların dolaştığı meşeler
+1149	Alacakaranlık ormanı
+1150	Akşam korusu
+1151	Dev canavar patikası
+1152	Vahşi kıyı
+1153	Güneşli sahil
+1154	Deniz mağaralı yarlar
+1155	Ayak basılmamış tepeler
+1156	Vahşi yayla
+1157	Satir çukurları
+1158	Ateş gölü
+1159	Ateş nehri
+1160	Yanan toprak dağları
+1161	Tüten toprak dağı
+1162	Lav kanalları
+1163	Sazlıklı ateş gölü
+1164	Toprak dağı ocakları
+1165	Tünel ağızları
+1166	Demirhane galerileri
+1167	Feryat eden tüneller
+1168	Uluyan geçit
+1169	Yankı odası
+1170	Damlataş mağaraları
+1171	Sarkıt ormanı
+1172	Mühürlü oyuklar
+1173	Mühürlü hava cebi
+1174	Unutulmuş zindan mahzeni
+1175	Uçurum duvarları
+1176	Geçitlerle delik deşik yarlar
+1177	Sonsuz düşüş
+1178	Donmuş demir çorakları
+1179	Demir gibi sert buz
+1180	Ayaz devi çiftlik toprakları
+1181	Çökmüş kırsal
+1182	Zevk malikâneleri
+1183	Gölge bahçeleri
+1184	Ağ iplikleri
+1185	Ağ köprüleri
+1186	Koza kümeleri
+1187	Zümrüt cangıl
+1188	Yılan tapınağı harabeleri
+1189	Yaşayan karanlık tünelleri
+1190	Kara tüneller
+1191	Nefes alan mağara
+1192	Tuzlu su denizi
+1193	Tuzlu su düzlükleri
+1194	Tuz kabuğu
+1195	Tuzlu su havuzları
+1196	Gölge denizi
+1197	Sonsuz mezarlıklar
+1198	Mezar taşı alanları
+1199	Türbe sıraları
+1200	Değişken yanılsamalar
+1201	Serap diyarları
+1202	Sahte cennet
+1203	Çürüyen çamur
+1204	Pislik ovası
+1205	Troglodit çamurlukları
+1206	Amipli deniz
+1207	Balçık havuzu
+1208	Mantar ormanları
+1209	Dev şapkalı mantarlar
+1210	Spor bulutları
+1211	Sazlıklı balçık havuzu
+1212	Katliam çukurları
+1213	Kuru dere yatakları
+1214	Gnoll av sahaları
+1215	Solgun peçe diyarları
+1216	Sürüklenen peçeler
+1217	Sessiz harabeler
+1218	Yüzen kayalar
+1219	Yüzen kayalıklar
+1220	Rüzgâr kuleleri
+1221	Baştan çıkarıcı bahçeler
+1222	Mis kokulu bahçeler
+1223	Zevk sarayları
+1224	Labirent duvarları
+1225	Labirent koridorları
+1226	Minotor ini
+1227	Haşerelerle kaynayan topraklar
+1228	Böcek sürüsü alanları
+1229	Dev kovan tümsekleri
+1230	Kızıl cangıl
+1231	Jilet otu çalılığı
+1232	Kan kırmızısı örtü
+1233	Deri yüzen kum fırtınaları
+1234	Fırtına kum tepeleri
+1235	Kasırga düzlükleri
+1236	Yar çıkıntıları
+1237	Uçurum kenarı
+1238	Asit denizi
+1239	Asidin aşındırdığı adalar
+1240	Aşınmış adacık
+1241	Asit karı alanı
+1242	Kara buz
+1243	Kara buz ovası
+1244	Donmuş mahkûmlar
+1245	Sis çamları
+1246	Sise boğulmuş çamlar
+1247	Gri açıklık
+1248	Cansız gri toprak
+1249	Kül grisi çoraklar
+1250	Kemik çukurları
+1251	Patlayan yamaçlar
+1252	Lav örtüleri
+1253	Dumanla boğulmuş yamaçlar
+1254	Asit karı yamaçları
+1255	Yakıcı kar alanı
+1256	Sulu kar çığı yolu
+1257	Işıksız yamaçlar
+1258	Işıksız kayalıklar
+1259	Sessiz mağaralar
+1260	Yayılan demir şehir
+1261	Kızgın demir sokaklar
+1262	Demir gözetleme kuleleri
+1263	Demir cürufu tepeleri
+1264	Batan bataklıklar
+1265	Yağlı batak
+1266	Batık şehir harabeleri
+1267	Lav gölü
+1268	Lav nehri
+1269	Ateş alanları
+1270	Yanan zemin
+1271	Lav akıntıları
+1272	Sazlıklı lav gölü
+1273	Stygia'nın donmuş denizi
+1274	Styx buzu
+1275	Buz sahanlığı
+1276	Buzdağı alanı
+1277	Yıldırım yaralı buz kütlesi
+1278	Kaya yamaçları
+1279	Yuvarlanan kaya alanı
+1280	Heyelan yarası
+1281	Terk edilmiş şehirler ve taş ocakları
+1282	Yıkık bulvarlar
+1283	Taş ocağı çukurları
+1284	Cüruf yığınları
+1285	Donmuş göl
+1286	Cania buzulları
+1287	Tipi çorakları
+1288	Sazlıklı donmuş göl
+1289	Nessus yarıkları
+1290	Dipsiz yarık
+1291	Kanyon duvarları
+1292	Taşlaşmış enkaz
+1293	Taş savaş makineleri
+1294	Taşlaşmış kalıntı alanı
+1295	Öğüten geometri
+1296	Bazalt prizmaları
+1297	Öğüten yüzler
+1298	Jilet gibi buz kıymıkları
+1299	Sürüklenen buz bıçakları
+1300	Kıymık fırtınası
+1301	Mühürlü kusursuz topraklar
+1302	Ayak basılmamış alanlar
+1303	Gözcü kapısı halkaları
+1304	gruplar
+1305	yerler
+1306	Yerler
+1307	Yerleşim
+1308	doğu
+1309	kuzeydoğu
+1310	kuzey
+1311	kuzeybatı
+1312	batı
+1313	güneybatı
+1314	güney
+1315	güneydoğu
+1316	Şelale
+1317	Akıntılar
+1318	Delta
+1319	akış aşağı

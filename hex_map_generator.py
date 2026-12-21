@@ -22,13 +22,18 @@ import copy
 import customtkinter as ctk
 
 import foundry_export
+import i18n
+from i18n import N_, _, _n
 import render
 import roll20_export
 import setting_data as sd
 import talespire_export
 import view3d
 
-CLIMATES = [('Cold', 'cold'), ('Temperate', 'temperate'), ('Warm', 'warm'), ('Tropical', 'tropical')]
+# Shown through _() where they are used (river directions and features).
+COMPASS_WORDS = (N_('E'), N_('NE'), N_('N'), N_('NW'), N_('W'), N_('SW'), N_('S'), N_('SE'),
+                 N_('Waterfall'), N_('Rapids'), N_('Delta'))
+CLIMATES = [(N_('Cold'), 'cold'), (N_('Temperate'), 'temperate'), (N_('Warm'), 'warm'), (N_('Tropical'), 'tropical')]
 from map_generation import HEIGHT_DEFAULTS, MapGenerator, grid_geometry
 
 ctk.set_appearance_mode("dark")
@@ -52,10 +57,39 @@ ZOOM_STEP_WHEEL, ZOOM_STEP_BUTTON = 1.15, 1.35
 ZOOM_REDRAW_MS = 180                 # crisp redraw this long after the last zoom step
 
 SETTING_NAMES = dict(sd.SETTINGS)
-SETTING_BY_NAME = {v: k for k, v in sd.SETTINGS}
 PLANE_NAMES = dict(sd.plane_choices())
-PLANE_BY_NAME = {v: k for k, v in sd.plane_choices()}
-WATER_LABELS = {'OCEAN': 'Ocean / sea', 'LAKE': 'Lakes', 'RIVER': 'Rivers'}
+
+
+def setting_by_name(label):
+    """Setting key for a (translated) setting name shown in the menu."""
+    return {_(n): k for k, n in sd.SETTINGS}.get(label, 'generic')
+
+
+def plane_by_name(label):
+    return {_(n): k for k, n in sd.plane_choices()}.get(label, 'outlands')
+
+
+def layer_labels(plane):
+    """[(layer id, translated label)] for a Planescape plane's layers."""
+    import planescape_layers as pl
+    out = []
+    for i, L in enumerate(pl.LAYERS.get(plane, [])):
+        name = L['name'][0].upper() + L['name'][1:]
+        if L.get('number') is not None:
+            out.append((L['id'], _('Layer {n}: {name}', n=L['number'], name=name)))
+        else:
+            out.append((L['id'], _('{name} (layer {n})', name=name, n=i + 1)))
+    return out
+
+
+def layer_text(profile):
+    """The current layer of a Planescape profile, translated where it can be."""
+    import planescape_layers as pl
+    idx, spec = pl.layer_spec(profile.get('plane'), profile.get('layer_id'))
+    if spec is None:
+        return _(profile.get('layer', ''))
+    return dict(layer_labels(profile['plane'])).get(spec['id'], profile.get('layer', ''))
+WATER_LABELS = {'OCEAN': N_('Ocean / sea'), 'LAKE': N_('Lakes'), 'RIVER': N_('Rivers')}
 
 # Kept for compatibility with code that imported these names
 STANDARD_TERRAINS = {k: v for k, v in sd.get_profile('generic')['terrains'].items() if not v['perilous']}
@@ -80,7 +114,7 @@ class HexMapApp:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("Hex Map Generator - West Marches")
+        self.root.title(_('Hex Map Generator - West Marches'))
         self.root.geometry("1280x820")
 
         self.current_screen = 'menu'
@@ -94,7 +128,11 @@ class HexMapApp:
             'show_rivers': True,
             'show_labels': True,
             'units': 'm',
+            'language': None,          # None until chosen: the computer's language if the app has it
         }
+        self.load_settings()
+        i18n.set_language(self.settings.get('language') or i18n.system_language())
+        self.root.title(_('Hex Map Generator - West Marches'))
         self.setup_data = {
             'start_direction': 'W',
             'factions': [],
@@ -150,7 +188,7 @@ class HexMapApp:
         outer.pack(fill='x', pady=(0, 18), padx=10)
         head = ctk.CTkFrame(outer, fg_color=SECTION_HEAD, corner_radius=10)
         head.pack(fill='x', padx=4, pady=(4, 0))
-        icon = self.SECTION_ICONS.get(title, '•')
+        icon = next((v for k, v in self.SECTION_ICONS.items() if _(k) == title), '•')
         ctk.CTkLabel(head, text=f"{icon}  {title}", font=("Arial", 15, "bold"), anchor='w').pack(
             side='left', padx=14, pady=8)
         ctk.CTkFrame(outer, height=3, fg_color=SECTION_ACCENT, corner_radius=2).pack(fill='x', padx=14,
@@ -182,20 +220,70 @@ class HexMapApp:
         return sd.get_profile(setting, plane, layer)
 
     # ---------------------------------------------------------------- menu
+    # ------------------------------------------------------------ settings file
+    @staticmethod
+    def settings_path():
+        """Where settings are kept between runs (per user)."""
+        base = os.environ.get('APPDATA') if sys.platform.startswith('win') else None
+        base = base or os.path.join(os.path.expanduser('~'), '.config')
+        return os.path.join(base, 'westmarches-mapgen', 'settings.json')
+
+    def load_settings(self):
+        try:
+            with open(self.settings_path(), encoding='utf-8') as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                self.settings.update({k: v for k, v in saved.items() if k in self.settings or k in (
+                    'coord_format', 'export_coords', 'export_coords_scope')})
+        except (OSError, ValueError):
+            pass
+
+    def save_settings_file(self):
+        try:
+            os.makedirs(os.path.dirname(self.settings_path()), exist_ok=True)
+            with open(self.settings_path(), 'w', encoding='utf-8') as f:
+                json.dump(self.settings, f, indent=2)
+        except OSError:
+            pass
+
+    def set_language(self, code, redraw=None):
+        """Switch the whole interface to another language and redraw the current screen."""
+        if code == i18n.get_language():
+            return
+        if self.current_screen == 'setup':
+            self.store_setup_choices()
+        i18n.set_language(code)
+        self.settings['language'] = code
+        self.save_settings_file()
+        self.root.title(_('Hex Map Generator - West Marches'))
+        (redraw or self.show_menu)()
+
+    def language_menu(self, parent, redraw=None, width=200):
+        """A menu of the interface languages, each in its own language."""
+        by_name = {name: code for code, name in i18n.LANGUAGES}
+        var = tk.StringVar(value=i18n.LANGUAGE_NAMES[i18n.get_language()])
+        return ctk.CTkOptionMenu(parent, values=[n for _c, n in i18n.LANGUAGES], variable=var, width=width,
+                                 command=lambda v: self.set_language(by_name.get(v, 'en'), redraw))
+
     def show_menu(self):
         self.close_3d_view()
         self.clear_screen()
         self.current_screen = 'menu'
-        self.root.title("Hex Map Generator - West Marches")
+        self.root.title(_('Hex Map Generator - West Marches'))
+
+        lang_row = ctk.CTkFrame(self.container, fg_color='transparent')
+        lang_row.place(relx=1.0, x=-16, y=14, anchor='ne')
+        ctk.CTkLabel(lang_row, text="🌐 " + _('Language:'), font=("Arial", 12)).pack(side='left', padx=(0, 6))
+        self.language_menu(lang_row, self.show_menu, width=190).pack(side='left')
 
         menu_frame = ctk.CTkFrame(self.container)
         menu_frame.place(relx=0.5, rely=0.5, anchor='center')
 
-        ctk.CTkLabel(menu_frame, text="Hex Map Generator", font=("Arial", 32, "bold")).pack(pady=(20, 10))
-        ctk.CTkLabel(menu_frame, text="West Marches Campaign Tool", font=("Arial", 14)).pack(pady=(0, 30))
+        ctk.CTkLabel(menu_frame, text=_('Hex Map Generator'), font=("Arial", 32, "bold")).pack(pady=(20, 10))
+        ctk.CTkLabel(menu_frame, text=_('West Marches Campaign Tool'), font=("Arial", 14)).pack(pady=(0, 30))
 
-        for text, cmd in (("📍 New Map", self.show_setup), ("📂 Load Map", self.load_map),
-                          ("⚙ Settings", self.show_settings)):
+        for text, cmd in ((_('📍 New Map'), self.show_setup), (_('📂 Load Map'), self.load_map),
+                          (_('⚙ Settings'), self.show_settings)):
             ctk.CTkButton(menu_frame, text=text, font=("Arial", 14, "bold"), height=50, width=300,
                           command=cmd).pack(padx=20, pady=10)
 
@@ -207,14 +295,14 @@ class HexMapApp:
         setup_frame = ctk.CTkFrame(self.container)
         setup_frame.pack(fill='both', expand=True, padx=20, pady=20)
 
-        ctk.CTkButton(setup_frame, text="← Back", width=80, command=self.leave_setup).pack(anchor='nw', pady=(0, 10))
-        ctk.CTkLabel(setup_frame, text="Map Setup", font=("Arial", 24, "bold")).pack(pady=(0, 20))
+        ctk.CTkButton(setup_frame, text=_('← Back'), width=80, command=self.leave_setup).pack(anchor='nw', pady=(0, 10))
+        ctk.CTkLabel(setup_frame, text=_('Map Setup'), font=("Arial", 24, "bold")).pack(pady=(0, 20))
 
         scroll = ctk.CTkScrollableFrame(setup_frame, width=760, height=600)
         scroll.pack(fill='both', expand=True)
 
         # --- Map size and seed
-        size_frame = self.section(scroll, "Map Size")
+        size_frame = self.section(scroll, _('Map Size'))
         size_inner = ctk.CTkFrame(size_frame)
         size_inner.pack(fill='x', padx=20, pady=10)
         self.width_var = tk.StringVar(value=str(self.setup_data['map_width']))
@@ -222,11 +310,11 @@ class HexMapApp:
         self.seed_var = tk.StringVar(value=str(self.setup_data.get('seed', '')))
         self.size_entries = []
         self.size_labels = []
-        for label, var, ph in (("Width ({cells}):", self.width_var, ''), ("Height ({cells}):", self.height_var, ''),
-                               ("Seed (optional):", self.seed_var, 'random')):
+        for label, var, ph in ((_('Width ({cells}):'), self.width_var, ''), (_('Height ({cells}):'), self.height_var, ''),
+                               (_('Seed (optional):'), self.seed_var, 'random')):
             f = ctk.CTkFrame(size_inner)
             f.pack(side='left', expand=True, fill='x', padx=10)
-            lab = ctk.CTkLabel(f, text=label.format(cells=self.cells_word(self.setup_data['grid_type'])),
+            lab = ctk.CTkLabel(f, text=label.format(cells=_(self.cells_word(self.setup_data['grid_type']))),
                                font=("Arial", 11))
             lab.pack(anchor='w')
             self.size_labels.append((lab, label))
@@ -235,48 +323,51 @@ class HexMapApp:
             self.size_entries.append(e)
         grow = ctk.CTkFrame(size_frame, fg_color='transparent')
         grow.pack(pady=(0, 10))
-        ctk.CTkLabel(grow, text="Grid:", font=("Arial", 12, "bold")).pack(side='left', padx=(0, 8))
-        self.grid_var = tk.StringVar(value='Squares' if self.setup_data['grid_type'] == 'square' else 'Hexes')
-        ctk.CTkSegmentedButton(grow, values=['Hexes', 'Squares'], variable=self.grid_var,
+        ctk.CTkLabel(grow, text=_('Grid:'), font=("Arial", 12, "bold")).pack(side='left', padx=(0, 8))
+        self.grid_var = tk.StringVar(value=_('Squares') if self.setup_data['grid_type'] == 'square' else _('Hexes'))
+        ctk.CTkSegmentedButton(grow, values=[_('Hexes'), _('Squares')], variable=self.grid_var,
                                command=lambda _v: self.on_grid_change()).pack(side='left')
-        ctk.CTkLabel(grow, text="  Squares use the 8-way grid: a diagonal step counts as one move.",
+        ctk.CTkLabel(grow, text=_('  Squares use the 8-way grid: a diagonal step counts as one move.'),
                      font=("Arial", 10)).pack(side='left', padx=6)
 
         # --- Map shape
-        shape_frame = self.section(scroll, "Map Shape")
+        shape_frame = self.section(scroll, _('Map Shape'))
         self.shape_label = ctk.CTkLabel(shape_frame, text="", font=("Arial", 11), wraplength=680, justify='left')
         self.shape_label.pack(pady=(0, 6))
         sb = ctk.CTkFrame(shape_frame, fg_color='transparent')
         sb.pack(pady=(0, 10))
-        ctk.CTkButton(sb, text="🖼 Shape from Image…", width=180, command=self.open_shape_editor).pack(
+        ctk.CTkButton(sb, text=_('🖼 Shape from Image…'), width=180, command=self.open_shape_editor).pack(
             side='left', padx=4)
-        self.shape_edit_btn = ctk.CTkButton(sb, text="✏ Edit Shape", width=120, command=self.open_shape_editor)
+        self.shape_edit_btn = ctk.CTkButton(sb, text=_('✏ Edit Shape'), width=120, command=self.open_shape_editor)
         self.shape_edit_btn.pack(side='left', padx=4)
-        ctk.CTkButton(sb, text="▭ Rectangle", width=120, fg_color="#6b7280", hover_color="#4b5563",
+        ctk.CTkButton(sb, text=_('▭ Rectangle'), width=120, fg_color="#6b7280", hover_color="#4b5563",
                       command=self.clear_shape).pack(side='left', padx=4)
 
         # --- Campaign setting
-        set_frame = self.section(scroll, "Campaign Setting")
+        set_frame = self.section(scroll, _('Campaign Setting'))
         row = ctk.CTkFrame(set_frame)
         row.pack(fill='x', padx=20, pady=(0, 5))
-        ctk.CTkLabel(row, text="Setting:", width=90, anchor='w').pack(side='left')
-        self.setting_var = tk.StringVar(value=SETTING_NAMES[self.setup_data['setting']])
-        ctk.CTkOptionMenu(row, values=[n for _, n in sd.SETTINGS], variable=self.setting_var,
+        ctk.CTkLabel(row, text=_('Setting:'), width=90, anchor='w').pack(side='left')
+        self.setting_var = tk.StringVar(value=_(SETTING_NAMES[self.setup_data['setting']]))
+        ctk.CTkOptionMenu(row, values=[_(n) for _k, n in sd.SETTINGS], variable=self.setting_var,
                           command=lambda _v: self.on_setting_change(), width=260).pack(side='left', padx=5)
 
         self.plane_row = ctk.CTkFrame(set_frame)
-        ctk.CTkLabel(self.plane_row, text="Plane:", width=90, anchor='w').pack(side='left')
-        self.plane_var = tk.StringVar(value=PLANE_NAMES.get(self.setup_data['plane'], 'The Outlands'))
-        ctk.CTkOptionMenu(self.plane_row, values=[n for _, n in sd.plane_choices()], variable=self.plane_var,
+        ctk.CTkLabel(self.plane_row, text=_('Plane:'), width=90, anchor='w').pack(side='left')
+        self.plane_var = tk.StringVar(value=_(PLANE_NAMES.get(self.setup_data['plane'], 'The Outlands')))
+        ctk.CTkOptionMenu(self.plane_row, values=[_(n) for _k, n in sd.plane_choices()], variable=self.plane_var,
                           command=lambda _v: self.on_setting_change(), width=260).pack(side='left', padx=5)
 
         # Layer of the chosen plane; on the Outlands the same box picks the gate-town instead
         self.layer_row = ctk.CTkFrame(set_frame)
-        self.layer_title = ctk.CTkLabel(self.layer_row, text="Layer:", width=90, anchor='w')
+        self.layer_title = ctk.CTkLabel(self.layer_row, text=_('Layer:'), width=90, anchor='w')
         self.layer_title.pack(side='left')
-        self.gate_values = ['Random'] + [f"{n} (gate to {p})" for n, p in sd.OUTLANDS_GATE_TOWNS]
+        self.gate_by_label = {_('Random'): 'Random'}
+        self.gate_by_label.update({_('{n} (gate to {p})', n=n, p=_(p)): n for n, p in sd.OUTLANDS_GATE_TOWNS})
+        self.gate_values = list(self.gate_by_label)
         current_gate = self.setup_data.get('gate_town', 'Random')
-        self.gate_label = next((g for g in self.gate_values if g.startswith(current_gate + ' (')), 'Random')
+        self.gate_label = next((lab for lab, town in self.gate_by_label.items() if town == current_gate),
+                               _('Random'))
         self.layer_var = tk.StringVar(value='')
         self.layer_menu = ctk.CTkOptionMenu(self.layer_row, values=[''], variable=self.layer_var, width=300,
                                             dynamic_resizing=False, command=lambda _v: self.on_layer_change())
@@ -285,29 +376,29 @@ class HexMapApp:
         self.layer_hint.pack(side='left', padx=5)
 
         self.climate_row = ctk.CTkFrame(set_frame)
-        ctk.CTkLabel(self.climate_row, text="Climate:", width=90, anchor='w').pack(side='left')
-        self.climate_var = tk.StringVar(value=dict((v, k) for k, v in CLIMATES).get(
-            self.setup_data.get('climate', 'temperate'), 'Temperate'))
-        ctk.CTkOptionMenu(self.climate_row, values=[k for k, _ in CLIMATES], variable=self.climate_var,
+        ctk.CTkLabel(self.climate_row, text=_('Climate:'), width=90, anchor='w').pack(side='left')
+        self.climate_var = tk.StringVar(value=dict((v, _(k)) for k, v in CLIMATES).get(
+            self.setup_data.get('climate', 'temperate'), _('Temperate')))
+        ctk.CTkOptionMenu(self.climate_row, values=[_(k) for k, _v in CLIMATES], variable=self.climate_var,
                           width=260).pack(side='left', padx=5)
-        ctk.CTkLabel(self.climate_row, text="(sea ice and taiga when cold, jungle and mangroves when tropical)",
+        ctk.CTkLabel(self.climate_row, text=_('(sea ice and taiga when cold, jungle and mangroves when tropical)'),
                      font=("Arial", 10)).pack(side='left', padx=5)
 
         self.setting_desc = ctk.CTkLabel(set_frame, text="", font=("Arial", 11), wraplength=680, justify='left')
         self.setting_desc.pack(fill='x', padx=20, pady=(5, 10))
 
         # --- Starting direction
-        dir_frame = self.section(scroll, "Starting Direction")
+        dir_frame = self.section(scroll, _('Starting Direction'))
         self.dir_var = tk.StringVar(value=self.setup_data['start_direction'])
         dir_buttons = ctk.CTkFrame(dir_frame)
         dir_buttons.pack(pady=10)
-        for text, value in [('North', 'N'), ('South', 'S'), ('East', 'E'), ('West', 'W')]:
+        for text, value in [(_('North'), 'N'), (_('South'), 'S'), (_('East'), 'E'), (_('West'), 'W')]:
             ctk.CTkRadioButton(dir_buttons, text=text, variable=self.dir_var, value=value).pack(side='left', padx=10)
         self.dir_hint = ctk.CTkLabel(dir_frame, text="", font=("Arial", 10))
         self.dir_hint.pack(pady=(0, 8))
 
         # --- Dark frontier coverage
-        frontier_frame = self.section(scroll, "Dark Frontier Percentage")
+        frontier_frame = self.section(scroll, _('Dark Frontier Percentage'))
         frow = ctk.CTkFrame(frontier_frame, fg_color='transparent')
         frow.pack(pady=(0, 4))
         self.frontier_var = tk.IntVar(value=int(self.setup_data.get('frontier_pct', 40)))
@@ -317,7 +408,7 @@ class HexMapApp:
                       command=lambda v: self.frontier_label.configure(text=f"{int(float(v))}%")).pack(
             side='left', padx=10)
         self.frontier_label.pack(side='left')
-        self.frontier_var.trace_add('write', lambda *_: self.frontier_label.configure(
+        self.frontier_var.trace_add('write', lambda *_e: self.frontier_label.configure(
             text=f"{int(float(self.frontier_var.get()))}%"))
         self.frontier_hint = ctk.CTkLabel(frontier_frame, text="", font=("Arial", 10), wraplength=680)
         self.frontier_hint.pack(pady=(0, 10))
@@ -326,14 +417,14 @@ class HexMapApp:
         self.build_height_section(scroll)
 
         # --- Terrain selection
-        terr_frame = self.section(scroll, "Terrain Types")
+        terr_frame = self.section(scroll, _('Terrain Types'))
         btns = ctk.CTkFrame(terr_frame)
         btns.pack(pady=(0, 5))
-        ctk.CTkButton(btns, text="Select All", width=110, command=lambda: self.set_all_terrains(True)).pack(
+        ctk.CTkButton(btns, text=_('Select All'), width=110, command=lambda: self.set_all_terrains(True)).pack(
             side='left', padx=5)
-        ctk.CTkButton(btns, text="Clear All", width=110, command=lambda: self.set_all_terrains(False)).pack(
+        ctk.CTkButton(btns, text=_('Clear All'), width=110, command=lambda: self.set_all_terrains(False)).pack(
             side='left', padx=5)
-        ctk.CTkButton(btns, text="No Perilous Frontier", width=160,
+        ctk.CTkButton(btns, text=_('No Perilous Frontier'), width=160,
                       command=self.clear_perilous).pack(side='left', padx=5)
         self.terrain_box = ctk.CTkFrame(terr_frame)
         self.terrain_box.pack(fill='x', padx=20, pady=(5, 12))
@@ -341,35 +432,35 @@ class HexMapApp:
         self.water_vars = {}
 
         # --- Factions
-        faction_frame = self.section(scroll, "Factions")
+        faction_frame = self.section(scroll, _('Factions'))
         self.faction_entry, self.faction_listbox = self._list_editor(
-            faction_frame, "Enter faction name", self.add_faction, self.setup_data['factions'])
+            faction_frame, _('Enter faction name'), self.add_faction, self.setup_data['factions'])
         fb = ctk.CTkFrame(faction_frame)
         fb.pack(pady=5)
-        ctk.CTkButton(fb, text="Remove Selected", width=140, fg_color="red", hover_color="dark red",
+        ctk.CTkButton(fb, text=_('Remove Selected'), width=140, fg_color="red", hover_color="dark red",
                       command=self.remove_faction).pack(side='left', padx=4)
-        ctk.CTkButton(fb, text="Clear", width=70, fg_color="#6b7280", hover_color="#4b5563",
+        ctk.CTkButton(fb, text=_('Clear'), width=70, fg_color="#6b7280", hover_color="#4b5563",
                       command=lambda: self.clear_list('factions')).pack(side='left', padx=4)
-        ctk.CTkButton(fb, text="⭐ Setting Defaults", width=150, command=self.use_default_factions).pack(
+        ctk.CTkButton(fb, text=_('⭐ Setting Defaults'), width=150, command=self.use_default_factions).pack(
             side='left', padx=4)
         fb2 = ctk.CTkFrame(faction_frame)
         fb2.pack(pady=(0, 10))
-        ctk.CTkButton(fb2, text="💾 Save Factions", width=150, fg_color="green", hover_color="dark green",
+        ctk.CTkButton(fb2, text=_('💾 Save Factions'), width=150, fg_color="green", hover_color="dark green",
                       command=lambda: self.save_list('factions')).pack(side='left', padx=4)
-        ctk.CTkButton(fb2, text="📂 Load Factions", width=150,
+        ctk.CTkButton(fb2, text=_('📂 Load Factions'), width=150,
                       command=lambda: self.load_list('factions')).pack(side='left', padx=4)
         self.faction_hint = ctk.CTkLabel(faction_frame, text="", font=("Arial", 10), wraplength=680)
         self.faction_hint.pack(pady=(0, 8))
 
         # --- Custom places: unique (once each) and repeatable
-        location_frame = self.section(scroll, "Custom Places")
+        location_frame = self.section(scroll, _('Custom Places'))
         self.place_entries, self.place_listboxes = {}, {}
         for kind, title, hint, ph in (
-                ('unique_places', "★ Unique places",
-                 "Each one is placed exactly once, spread out across the map.", "e.g. Tomb of the Dragon King"),
-                ('custom_locations', "↻ Repeatable places",
-                 "Can turn up many times, mixed in with the generated points of interest.",
-                 "e.g. Goblin Camp")):
+                ('unique_places', _('★ Unique places'),
+                 _('Each one is placed exactly once, spread out across the map.'), _('e.g. Tomb of the Dragon King')),
+                ('custom_locations', _('↻ Repeatable places'),
+                 _('Can turn up many times, mixed in with the generated points of interest.'),
+                 _('e.g. Goblin Camp'))):
             ctk.CTkLabel(location_frame, text=title, font=("Arial", 12, "bold"), anchor='w').pack(
                 fill='x', padx=20, pady=(4, 0))
             ctk.CTkLabel(location_frame, text=hint, font=("Arial", 10), anchor='w').pack(fill='x', padx=20)
@@ -378,21 +469,21 @@ class HexMapApp:
             self.place_entries[kind], self.place_listboxes[kind] = entry, listbox
             lb = ctk.CTkFrame(location_frame)
             lb.pack(pady=(0, 8))
-            ctk.CTkButton(lb, text="Remove Selected", width=140, fg_color="red", hover_color="dark red",
+            ctk.CTkButton(lb, text=_('Remove Selected'), width=140, fg_color="red", hover_color="dark red",
                           command=lambda k=kind: self.remove_place(k)).pack(side='left', padx=4)
-            ctk.CTkButton(lb, text="Clear", width=70, fg_color="#6b7280", hover_color="#4b5563",
+            ctk.CTkButton(lb, text=_('Clear'), width=70, fg_color="#6b7280", hover_color="#4b5563",
                           command=lambda k=kind: self.clear_list(k)).pack(side='left', padx=4)
             other = 'custom_locations' if kind == 'unique_places' else 'unique_places'
-            ctk.CTkButton(lb, text="⇄ Move to " + ("repeatable" if kind == 'unique_places' else "unique"),
+            ctk.CTkButton(lb, text=_('⇄ Move to repeatable') if kind == 'unique_places' else _('⇄ Move to unique'),
                           width=160, fg_color="#475569", hover_color="#334155",
                           command=lambda k=kind, o=other: self.move_place(k, o)).pack(side='left', padx=4)
         lb2 = ctk.CTkFrame(location_frame)
         lb2.pack(pady=(4, 10))
-        ctk.CTkButton(lb2, text="💾 Save Places", width=150, fg_color="green", hover_color="dark green",
+        ctk.CTkButton(lb2, text=_('💾 Save Places'), width=150, fg_color="green", hover_color="dark green",
                       command=self.save_places).pack(side='left', padx=4)
-        ctk.CTkButton(lb2, text="📂 Load Places", width=150, command=self.load_places).pack(side='left', padx=4)
+        ctk.CTkButton(lb2, text=_('📂 Load Places'), width=150, command=self.load_places).pack(side='left', padx=4)
 
-        ctk.CTkButton(scroll, text="▶ Generate Map", font=("Arial", 16, "bold"), height=50, fg_color="green",
+        ctk.CTkButton(scroll, text=_('▶ Generate Map'), font=("Arial", 16, "bold"), height=50, fg_color="green",
                       hover_color="dark green", command=self.generate_map).pack(pady=20)
         self.tint_sections(scroll)
 
@@ -405,7 +496,7 @@ class HexMapApp:
         entry = ctk.CTkEntry(entry_frame, placeholder_text=placeholder, width=300)
         entry.pack(side='left', padx=(0, 10))
         entry.bind('<Return>', lambda e: add_cmd())
-        ctk.CTkButton(entry_frame, text="Add", width=80, command=add_cmd).pack(side='left')
+        ctk.CTkButton(entry_frame, text=_('Add'), width=80, command=add_cmd).pack(side='left')
         box_frame = ctk.CTkFrame(parent)
         box_frame.pack(fill='x', padx=20, pady=(0, 10))
         listbox = tk.Listbox(box_frame, height=5, font=("Arial", 10), bg='#2b2b2b', fg='#e5e7eb',
@@ -424,13 +515,14 @@ class HexMapApp:
         if not hasattr(self, 'setting_var'):
             return
         try:
-            self.setup_data['setting'] = SETTING_BY_NAME[self.setting_var.get()]
-            self.setup_data['plane'] = PLANE_BY_NAME.get(self.plane_var.get(), 'outlands')
+            self.setup_data['setting'] = setting_by_name(self.setting_var.get())
+            self.setup_data['plane'] = plane_by_name(self.plane_var.get())
             self.store_layer_choice()
             self.setup_data['start_direction'] = self.dir_var.get()
             self.setup_data['seed'] = self.seed_var.get().strip()
             self.setup_data['frontier_pct'] = int(self.frontier_var.get())
-            self.setup_data['climate'] = dict(CLIMATES).get(self.climate_var.get(), 'temperate')
+            self.setup_data['climate'] = dict((_(k), v) for k, v in CLIMATES).get(self.climate_var.get(),
+                                                                                 'temperate')
             self.setup_data['heights'] = self.read_heights()
             for key, var in (('map_width', self.width_var), ('map_height', self.height_var)):
                 try:
@@ -455,11 +547,11 @@ class HexMapApp:
         plane = self.setup_data.get('plane')
         value = self.layer_var.get()
         if plane == 'outlands':
-            if value in self.gate_values:
-                self.setup_data['gate_town'] = value.split(' (')[0]
+            if value in self.gate_by_label:
+                self.setup_data['gate_town'] = self.gate_by_label[value]
                 self.gate_label = value
         else:
-            lid = dict((lab, i) for i, lab in sd.layer_choices(plane)).get(value)
+            lid = dict((lab, i) for i, lab in layer_labels(plane)).get(value)
             if lid:
                 self.setup_data.setdefault('layers', {})[plane] = lid
 
@@ -470,31 +562,32 @@ class HexMapApp:
     def fill_layer_box(self, plane):
         """Layers of the plane, or the gate-towns on the Outlands, in the one box."""
         if plane == 'outlands':
-            self.layer_title.configure(text="Gate-town:")
+            self.layer_title.configure(text=_('Gate-town:'))
             self.layer_menu.configure(values=self.gate_values, state='normal')
             self.layer_var.set(self.gate_label)
-            self.layer_hint.configure(text="(your starting town)")
+            self.layer_hint.configure(text=_('(your starting town)'))
             return None
-        self.layer_title.configure(text="Layer:")
-        choices = sd.layer_choices(plane)
+        self.layer_title.configure(text=_('Layer:'))
+        choices = layer_labels(plane)
         if not choices:
-            self.layer_menu.configure(values=['A single infinite layer'], state='disabled')
-            self.layer_var.set('A single infinite layer')
-            self.layer_hint.configure(text="(this plane has no layers)")
+            self.layer_menu.configure(values=[_('A single infinite layer')], state='disabled')
+            self.layer_var.set(_('A single infinite layer'))
+            self.layer_hint.configure(text=_('(this plane has no layers)'))
             return None
-        labels = [lab for _, lab in choices]
+        labels = [lab for _k, lab in choices]
         lid = self.setup_data.setdefault('layers', {}).get(plane)
         label = dict(choices).get(lid) or labels[0]
         self.layer_menu.configure(values=labels, state='normal')
         self.layer_var.set(label)
-        self.layer_hint.configure(text=f"({len(labels)} {'known ' if plane == 'abyss' else ''}layers)")
+        self.layer_hint.configure(text=_n("({n} known layer)|({n} known layers)", len(labels)) if plane == 'abyss'
+                                  else _n("({n} layer)|({n} layers)", len(labels)))
         return dict((lab, i) for i, lab in choices)[label]
 
     def on_setting_change(self, initial=False):
         if not initial:
             self.store_terrain_choices()
-        setting = SETTING_BY_NAME[self.setting_var.get()]
-        plane = PLANE_BY_NAME.get(self.plane_var.get(), 'outlands')
+        setting = setting_by_name(self.setting_var.get())
+        plane = plane_by_name(self.plane_var.get())
         self.setup_data['setting'] = setting
         self.setup_data['plane'] = plane
         layer = self.fill_layer_box(plane) if setting == 'planescape' else None
@@ -510,21 +603,18 @@ class HexMapApp:
         self.climate_row.pack(fill='x', padx=20, pady=5)
         desc = profile['desc']
         if setting == 'planescape':
-            desc = f"{profile['plane_name']} — {profile['layer']}.\n{desc}"
+            desc = f"{_(profile['plane_name'])} — {layer_text(profile)}.\n{desc}"
         self.setting_desc.configure(text=desc)
         self.setting_desc.pack(fill='x', padx=20, pady=(5, 10))
 
         if setting == 'planescape' and plane == 'outlands':
-            self.dir_hint.configure(text="Your gate-town sits on this edge; the far side lies Spireward, "
-                                         "where magic fades.")
+            self.dir_hint.configure(text=_('Your gate-town sits on this edge; the far side lies Spireward, where magic fades.'))
         else:
-            self.dir_hint.configure(text=f"The far side of the map holds the {profile['perilous_label'].lower()}.")
+            self.dir_hint.configure(text=_('The far side of the map holds the {lower}.', lower=_(profile['perilous_label']).lower()))
         self.frontier_hint.configure(
-            text=f"How much of the land the {profile['perilous_label'].lower()} covers, measured from the far side "
-                 f"of the map. 0% = none, 100% = the whole map. Only the perilous terrains ticked below are used; "
-                 f"if none are ticked, there is no frontier.")
+            text=_('How much of the land the {lower} covers, measured from the far side of the map. 0% = none, 100% = the whole map. Only the perilous terrains ticked below are used; if none are ticked, there is no frontier.', lower=_(profile['perilous_label']).lower()))
         self.faction_hint.configure(
-            text="If you leave the list empty, settlements use this setting's factions: "
+            text=_("If you leave the list empty, settlements use this setting's factions: ")
                  + ', '.join(profile['factions']))
         self.build_terrain_checkboxes(profile)
 
@@ -548,23 +638,23 @@ class HexMapApp:
                 t = profile['terrains'][tid]
                 var = tk.BooleanVar(value=(tid in saved) if saved is not None else True)
                 self.terrain_vars[tid] = var
-                cb = ctk.CTkCheckBox(g, text=t['name'], variable=var, fg_color=t['color'],
+                cb = ctk.CTkCheckBox(g, text=_(t['name']), variable=var, fg_color=t['color'],
                                      hover_color=t['color'], border_color=t['color'],
                                      checkmark_color='#111827' if render.luminance(t['color']) > 0.5 else '#ffffff')
                 cb.grid(row=i // 3, column=i % 3, sticky='w', padx=6, pady=3)
 
         absent = {t for t, w in (profile.get('terrain_bias') or {}).items() if w == 0}
         land = [t for t in profile['land_order'] if t not in absent]   # terrains this layer has
-        group("Land", [t for t in land if not profile['terrains'][t]['perilous']])
-        group(profile['perilous_label'], [t for t in land if profile['terrains'][t]['perilous']])
+        group(_('Land'), [t for t in land if not profile['terrains'][t]['perilous']])
+        group(_(profile['perilous_label']), [t for t in land if profile['terrains'][t]['perilous']])
 
-        ctk.CTkLabel(self.terrain_box, text="Water (placed to match the height data)", font=("Arial", 12, "bold"),
+        ctk.CTkLabel(self.terrain_box, text=_('Water (placed to match the height data)'), font=("Arial", 12, "bold"),
                      anchor='w').pack(fill='x', padx=8, pady=(8, 2))
         g = ctk.CTkFrame(self.terrain_box, fg_color='transparent')
         g.pack(fill='x', padx=8, pady=(0, 6))
         water = profile['water']
-        names = {'OCEAN': profile['ocean']['name'], 'LAKE': profile['lake']['name'],
-                 'RIVER': water.get('river_label', 'River')}
+        names = {'OCEAN': _(profile['ocean']['name']), 'LAKE': _(profile['lake']['name']),
+                 'RIVER': _(water.get('river_label', 'River'))}
         for i, wid in enumerate(('OCEAN', 'LAKE', 'RIVER')):
             allowed = water[{'OCEAN': 'ocean', 'LAKE': 'lake', 'RIVER': 'river'}[wid]]
             default = water.get('ocean_default', True) if wid == 'OCEAN' else True
@@ -573,28 +663,28 @@ class HexMapApp:
             self.water_vars[wid] = var
             color = profile['ocean']['color'] if wid == 'OCEAN' else (
                 profile['lake']['color'] if wid == 'LAKE' else water.get('river_color', '#60a5fa'))
-            label = f"{WATER_LABELS[wid]} — {names[wid]}"
-            cb = ctk.CTkCheckBox(g, text=label if allowed else f"{WATER_LABELS[wid]} (not on this plane)",
+            label = f"{_(WATER_LABELS[wid])} — {names[wid]}"
+            cb = ctk.CTkCheckBox(g, text=label if allowed else _('{value} (not on this plane)', value=_(WATER_LABELS[wid])),
                                  variable=var, fg_color=color, hover_color=color, border_color=color,
                                  state='normal' if allowed else 'disabled')
             cb.grid(row=i, column=0, sticky='w', padx=6, pady=3)
 
     # ----------------------------------------------------- terrain height
     HEIGHT_WORDS = {
-        'ruggedness': ['Very gentle', 'Gentle', 'Rolling', 'Moderate', 'Rugged', 'Very rugged', 'Jagged'],
-        'feature': ['Small, busy landforms', 'Smallish landforms', 'Medium landforms', 'Large landforms',
-                    'Broad landforms'],
-        'canyons': ['No canyons', 'Shallow river valleys', 'River valleys', 'Canyons', 'Deep canyons',
-                    'Very deep gorges'],
+        'ruggedness': [N_('Very gentle'), N_('Gentle'), N_('Rolling'), N_('Moderate'), N_('Rugged'), N_('Very rugged'), N_('Jagged')],
+        'feature': [N_('Small, busy landforms'), N_('Smallish landforms'), N_('Medium landforms'), N_('Large landforms'),
+                    N_('Broad landforms')],
+        'canyons': [N_('No canyons'), N_('Shallow river valleys'), N_('River valleys'), N_('Canyons'), N_('Deep canyons'),
+                    N_('Very deep gorges')],
     }
 
     def _height_word(self, key, v):
         words = self.HEIGHT_WORDS[key]
-        return words[min(len(words) - 1, int(float(v) / 100.0 * len(words)))]
+        return _(words[min(len(words) - 1, int(float(v) / 100.0 * len(words)))])
 
     def build_height_section(self, scroll):
         ctk_ = ctk
-        frame = self.section(scroll, "Terrain Height")
+        frame = self.section(scroll, _('Terrain Height'))
         h = self.setup_data.get('heights') or dict(HEIGHT_DEFAULTS)
         units = self.settings['units']
         conv = 3.28084 if units == 'ft' else 1.0
@@ -607,15 +697,15 @@ class HexMapApp:
         row.pack(pady=(0, 6))
         self.height_min_var = tk.StringVar(value=fmt(h.get('min')))
         self.height_max_var = tk.StringVar(value=fmt(h.get('max')))
-        for label, var in ((f"Lowest land height ({units}, empty = auto):", self.height_min_var),
-                           (f"Highest peak ({units}, empty = auto):", self.height_max_var)):
+        for label, var in ((_('Lowest land height ({units}, empty = auto):', units=units), self.height_min_var),
+                           (_('Highest peak ({units}, empty = auto):', units=units), self.height_max_var)):
             ctk_.CTkLabel(row, text=label, font=("Arial", 11)).pack(side='left', padx=(12, 4))
             ctk_.CTkEntry(row, textvariable=var, width=90, placeholder_text='auto').pack(side='left')
 
         self.height_vars = {}
         self.height_labels = {}
-        for key, title in (('ruggedness', 'How quickly height changes'), ('feature', 'Landform size'),
-                           ('canyons', 'Canyon carving')):
+        for key, title in (('ruggedness', _('How quickly height changes')), ('feature', _('Landform size')),
+                           ('canyons', _('Canyon carving'))):
             r = ctk_.CTkFrame(frame, fg_color='transparent')
             r.pack(fill='x', padx=40, pady=2)
             ctk_.CTkLabel(r, text=title, width=200, anchor='w', font=("Arial", 11)).pack(side='left')
@@ -630,18 +720,15 @@ class HexMapApp:
             self.height_labels[key] = lab
         b = ctk_.CTkFrame(frame, fg_color='transparent')
         b.pack(pady=4)
-        ctk_.CTkButton(b, text="Reset to defaults", width=150, fg_color="#6b7280", hover_color="#4b5563",
+        ctk_.CTkButton(b, text=_('Reset to defaults'), width=150, fg_color="#6b7280", hover_color="#4b5563",
                        command=self.reset_heights).pack(side='left', padx=4)
-        for name, preset in (("Lowlands", dict(min=None, max=900, ruggedness=25, feature=70, canyons=10)),
-                             ("Highlands", dict(min=600, max=None, ruggedness=60, feature=50, canyons=40)),
-                             ("Badlands", dict(min=None, max=None, ruggedness=85, feature=25, canyons=90)),
-                             ("Alpine", dict(min=400, max=5500, ruggedness=75, feature=60, canyons=50))):
+        for name, preset in ((_('Lowlands'), dict(min=None, max=900, ruggedness=25, feature=70, canyons=10)),
+                             (_('Highlands'), dict(min=600, max=None, ruggedness=60, feature=50, canyons=40)),
+                             (_('Badlands'), dict(min=None, max=None, ruggedness=85, feature=25, canyons=90)),
+                             (_('Alpine'), dict(min=400, max=5500, ruggedness=75, feature=60, canyons=50))):
             ctk_.CTkButton(b, text=name, width=100, command=lambda p=preset: self.set_heights(p)).pack(
                 side='left', padx=4)
-        ctk_.CTkLabel(frame, text="Leave the heights empty for automatic (each terrain's natural range). A custom "
-                                  "range stretches the land between your lowest and highest heights; seas, lakes "
-                                  "and rivers still follow it. Canyon carving cuts river beds down into the land, "
-                                  "deepest where most water flows, and adds gorge and ravine subtypes.",
+        ctk_.CTkLabel(frame, text=_("Leave the heights empty for automatic (each terrain's natural range). A custom range stretches the land between your lowest and highest heights; seas, lakes and rivers still follow it. Canyon carving cuts river beds down into the land, deepest where most water flows, and adds gorge and ravine subtypes."),
                       font=("Arial", 10), wraplength=680, justify='left').pack(padx=20, pady=(4, 10))
 
     def set_heights(self, h):
@@ -672,21 +759,16 @@ class HexMapApp:
     def update_shape_ui(self):
         shape = self.setup_data.get('shape')
         if shape:
-            outside = 'open sea' if shape.get('outside') == 'sea' else 'empty (not part of the map)'
+            outside = _('open sea') if shape.get('outside') == 'sea' else _('empty (not part of the map)')
             self.shape_label.configure(
-                text=f"Custom shape from {shape.get('source') or 'an image'}: {shape['width']} × {shape['height']} "
-                     f"{self.cells_word(shape.get('grid_type', 'hex'))}, {shape.get('count', '?')} in the shape. "
-                     f"Outside the shape: {outside}.\n"
-                     f"Map size and the starting edge follow the shape.")
+                text=_('Custom shape from {value}: {width} × {height} {cells_word}, {value2} in the shape. Outside the shape: {outside}.\nMap size and the starting edge follow the shape.', value=shape.get('source') or _('an image'), width=shape['width'], height=shape['height'], cells_word=_(self.cells_word(shape.get('grid_type', 'hex'))), value2=shape.get('count', '?'), outside=outside))
             self.width_var.set(str(shape['width']))
             self.height_var.set(str(shape['height']))
             for e in self.size_entries[:2]:
                 e.configure(state='disabled')
             self.shape_edit_btn.configure(state='normal')
         else:
-            self.shape_label.configure(text="Rectangle: the map fills the width and height above. Use "
-                                            "'Shape from Image' to trace an island, desert or region from any "
-                                            "map picture.")
+            self.shape_label.configure(text=_("Rectangle: the map fills the width and height above. Use 'Shape from Image' to trace an island, desert or region from any map picture."))
             for e in self.size_entries[:2]:
                 e.configure(state='normal')
             self.shape_edit_btn.configure(state='normal' if self.shape_state else 'disabled')
@@ -697,7 +779,7 @@ class HexMapApp:
             importlib.import_module('PIL.ImageTk')   # the editor draws with Pillow
             import shape_editor
         except ImportError:
-            messagebox.showerror("Map Shape", "The shape editor needs Pillow: pip install pillow")
+            messagebox.showerror(_('Map Shape'), _('The shape editor needs Pillow: pip install pillow'))
             return
         win = getattr(self, 'shape_window', None)
         try:
@@ -726,12 +808,12 @@ class HexMapApp:
         return 'squares' if grid_type == 'square' else 'hexes'
 
     def on_grid_change(self):
-        kind = 'square' if self.grid_var.get() == 'Squares' else 'hex'
+        kind = 'square' if self.grid_var.get() == _('Squares') else 'hex'
         if kind == self.setup_data.get('grid_type', 'hex'):
             return
         self.setup_data['grid_type'] = kind
         for lab, text in getattr(self, 'size_labels', []):
-            lab.configure(text=text.format(cells=self.cells_word(kind)))
+            lab.configure(text=text.format(cells=_(self.cells_word(kind))))
         self.reshape_for_grid()
         try:
             self.update_shape_ui()
@@ -748,9 +830,7 @@ class HexMapApp:
         model = state.get('model')
         info = model.divide(state, kind) if model is not None else None
         if not info or info.get('too_big') or info.get('count', 0) < 6:
-            messagebox.showwarning("Map Shape", "The custom shape could not be redrawn with "
-                                   f"{self.cells_word(kind)} at its scale, so the map is a rectangle again. "
-                                   "Use Edit Shape to set it up.")
+            messagebox.showwarning(_('Map Shape'), _('The custom shape could not be redrawn with {cells_word} at its scale, so the map is a rectangle again. Use Edit Shape to set it up.', cells_word=_(self.cells_word(kind))))
             self.setup_data['shape'] = None
             return False
         new = dict(shape)
@@ -837,14 +917,15 @@ class HexMapApp:
 
     def save_list(self, kind):
         items = self.setup_data[kind]
-        label = 'factions' if kind == 'factions' else 'places'
+        label = _('factions') if kind == 'factions' else _('places')
+        title = _('Factions') if kind == 'factions' else _('Places')
         if not items:
-            messagebox.showinfo(f"Save {label.title()}", f"There are no {label} to save yet.")
+            messagebox.showinfo(_('Save {title}', title=title), _('There are no {label} to save yet.', label=label))
             return
         filename = filedialog.asksaveasfilename(
             defaultextension='.json',
-            filetypes=[('JSON files', '*.json'), ('Text files (one per line)', '*.txt'), ('All files', '*.*')],
-            initialfile=f"{label}.json", title=f"Save {label.title()}")
+            filetypes=[(_('JSON files'), '*.json'), (_('Text files (one per line)'), '*.txt'), (_('All files'), '*.*')],
+            initialfile='factions.json' if kind == 'factions' else 'places.json', title=_('Save {title}', title=title))
         if not filename:
             return
         try:
@@ -857,14 +938,15 @@ class HexMapApp:
                                'setting': self.current_setup_profile()['key'],
                                'saved_at': datetime.now().isoformat(), 'items': items},
                               f, indent=2, ensure_ascii=False)
-            messagebox.showinfo(f"Save {label.title()}", f"Saved {len(items)} {label}.")
+            messagebox.showinfo(_('Save {title}', title=title), _('Saved {len} {label}.', len=len(items), label=label))
         except OSError as e:
-            messagebox.showerror(f"Save {label.title()}", f"Could not save:\n{e}")
+            messagebox.showerror(_('Save {title}', title=title), _('Could not save:\n{e}', e=e))
 
     def load_list(self, kind):
-        label = 'factions' if kind == 'factions' else 'places'
+        label = _('factions') if kind == 'factions' else _('places')
+        title = _('Factions') if kind == 'factions' else _('Places')
         filename = filedialog.askopenfilename(
-            filetypes=[('JSON or text files', '*.json *.txt'), ('All files', '*.*')], title=f"Load {label.title()}")
+            filetypes=[(_('JSON or text files'), '*.json *.txt'), (_('All files'), '*.*')], title=_('Load {title}', title=title))
         if not filename:
             return
         try:
@@ -879,16 +961,16 @@ class HexMapApp:
             except (json.JSONDecodeError, TypeError):
                 items = [line.strip() for line in raw.splitlines() if line.strip()]
         except OSError as e:
-            messagebox.showerror(f"Load {label.title()}", f"Could not load:\n{e}")
+            messagebox.showerror(_('Load {title}', title=title), _('Could not load:\n{e}', e=e))
             return
         if not items:
-            messagebox.showwarning(f"Load {label.title()}", f"No {label} found in that file.")
+            messagebox.showwarning(_('Load {title}', title=title), _('No {label} found in that file.', label=label))
             return
         current = self.setup_data[kind]
         if current:
             replace = messagebox.askyesnocancel(
-                f"Load {label.title()}",
-                f"Replace the current {len(current)} {label}?\n\nYes = replace, No = add to the list")
+                _('Load {title}', title=title),
+                _('Replace the current {len} {label}?\n\nYes = replace, No = add to the list', len=len(current), label=label))
             if replace is None:
                 return
             if not replace:
@@ -899,12 +981,12 @@ class HexMapApp:
     def save_places(self):
         uniq, rep = self.setup_data['unique_places'], self.setup_data['custom_locations']
         if not uniq and not rep:
-            messagebox.showinfo("Save Places", "There are no places to save yet.")
+            messagebox.showinfo(_('Save Places'), _('There are no places to save yet.'))
             return
         filename = filedialog.asksaveasfilename(
             defaultextension='.json',
-            filetypes=[('JSON files', '*.json'), ('Text files', '*.txt'), ('All files', '*.*')],
-            initialfile="places.json", title="Save Places")
+            filetypes=[(_('JSON files'), '*.json'), (_('Text files'), '*.txt'), (_('All files'), '*.*')],
+            initialfile="places.json", title=_('Save Places'))
         if not filename:
             return
         try:
@@ -918,9 +1000,9 @@ class HexMapApp:
                                'setting': self.current_setup_profile()['key'],
                                'saved_at': datetime.now().isoformat(), 'unique': uniq, 'repeatable': rep},
                               f, indent=2, ensure_ascii=False)
-            messagebox.showinfo("Save Places", f"Saved {len(uniq)} unique and {len(rep)} repeatable places.")
+            messagebox.showinfo(_('Save Places'), _('Saved {len} unique and {len2} repeatable places.', len=len(uniq), len2=len(rep)))
         except OSError as e:
-            messagebox.showerror("Save Places", f"Could not save:\n{e}")
+            messagebox.showerror(_('Save Places'), _('Could not save:\n{e}', e=e))
 
     @staticmethod
     def parse_places(raw):
@@ -953,23 +1035,22 @@ class HexMapApp:
 
     def load_places(self):
         filename = filedialog.askopenfilename(
-            filetypes=[('JSON or text files', '*.json *.txt'), ('All files', '*.*')], title="Load Places")
+            filetypes=[(_('JSON or text files'), '*.json *.txt'), (_('All files'), '*.*')], title=_('Load Places'))
         if not filename:
             return
         try:
             with open(filename, encoding='utf-8') as f:
                 uniq, rep = self.parse_places(f.read())
         except OSError as e:
-            messagebox.showerror("Load Places", f"Could not load:\n{e}")
+            messagebox.showerror(_('Load Places'), _('Could not load:\n{e}', e=e))
             return
         if not uniq and not rep:
-            messagebox.showwarning("Load Places", "No places found in that file.")
+            messagebox.showwarning(_('Load Places'), _('No places found in that file.'))
             return
         cur_u, cur_r = self.setup_data['unique_places'], self.setup_data['custom_locations']
         if cur_u or cur_r:
             replace = messagebox.askyesnocancel(
-                "Load Places", f"Replace the current {len(cur_u) + len(cur_r)} places?\n\n"
-                               f"Yes = replace, No = add to the lists")
+                _('Load Places'), _('Replace the current {value} places?\n\nYes = replace, No = add to the lists', value=len(cur_u) + len(cur_r)))
             if replace is None:
                 return
             if not replace:
@@ -987,15 +1068,22 @@ class HexMapApp:
 
         settings_frame = ctk.CTkFrame(self.container)
         settings_frame.pack(fill='both', expand=True, padx=20, pady=20)
-        ctk.CTkButton(settings_frame, text="← Back", width=80, command=self.show_menu).pack(anchor='nw', pady=(0, 10))
-        ctk.CTkLabel(settings_frame, text="Settings", font=("Arial", 24, "bold")).pack(pady=(0, 20))
+        ctk.CTkButton(settings_frame, text=_('← Back'), width=80, command=self.show_menu).pack(anchor='nw', pady=(0, 10))
+        ctk.CTkLabel(settings_frame, text=_('Settings'), font=("Arial", 24, "bold")).pack(pady=(0, 20))
 
         content = ctk.CTkFrame(settings_frame)
         content.pack(pady=20)
 
+        lang_frame = ctk.CTkFrame(content)
+        lang_frame.pack(fill='x', pady=10, padx=20)
+        ctk.CTkLabel(lang_frame, text="🌐 " + _('Language:'), font=("Arial", 12, "bold")).pack(side='left', padx=10)
+        self.language_menu(lang_frame, self.show_settings, width=220).pack(side='left', padx=8)
+        ctk.CTkLabel(lang_frame, text=_('The whole app switches at once.'), font=("Arial", 10)).pack(
+            side='left', padx=8)
+
         hex_size_frame = ctk.CTkFrame(content)
         hex_size_frame.pack(fill='x', pady=10, padx=20)
-        ctk.CTkLabel(hex_size_frame, text="Default cell size (pixels):", font=("Arial", 12)).pack(side='left',
+        ctk.CTkLabel(hex_size_frame, text=_('Default cell size (pixels):'), font=("Arial", 12)).pack(side='left',
                                                                                               padx=10)
         hex_size_var = tk.IntVar(value=self.settings['hex_size'])
         hex_value_label = ctk.CTkLabel(hex_size_frame, text=str(self.settings['hex_size']), width=40)
@@ -1004,9 +1092,9 @@ class HexMapApp:
         slider.pack(side='left', padx=10)
         hex_value_label.pack(side='left')
 
-        toggles = [('show_grid', "Show Grid Lines"), ('show_coordinates', "Show Coordinates"),
-                   ('elevation_shading', "Elevation Shading (hillshade)"), ('show_rivers', "Show Rivers"),
-                   ('show_labels', "Show Settlement Names")]
+        toggles = [('show_grid', _('Show Grid Lines')), ('show_coordinates', _('Show Coordinates')),
+                   ('elevation_shading', _('Elevation Shading (hillshade)')), ('show_rivers', _('Show Rivers')),
+                   ('show_labels', _('Show Settlement Names'))]
         vars_ = {}
         for key, text in toggles:
             vars_[key] = tk.BooleanVar(value=self.settings[key])
@@ -1015,29 +1103,30 @@ class HexMapApp:
 
         coord_frame = ctk.CTkFrame(content)
         coord_frame.pack(fill='x', pady=(10, 0), padx=20)
-        ctk.CTkLabel(coord_frame, text="Coordinate style:", font=("Arial", 12)).pack(side='left', padx=10)
-        coord_var = tk.StringVar(value=render.COORD_FORMATS[self.settings.get('coord_format', 'qr')])
-        ctk.CTkOptionMenu(coord_frame, values=list(render.COORD_FORMATS.values()), variable=coord_var,
+        ctk.CTkLabel(coord_frame, text=_('Coordinate style:'), font=("Arial", 12)).pack(side='left', padx=10)
+        coord_var = tk.StringVar(value=_(render.COORD_FORMATS[self.settings.get('coord_format', 'qr')]))
+        ctk.CTkOptionMenu(coord_frame, values=[_(v) for v in render.COORD_FORMATS.values()], variable=coord_var,
                           width=240).pack(side='left', padx=8)
 
         units_frame = ctk.CTkFrame(content)
         units_frame.pack(fill='x', pady=10, padx=20)
-        ctk.CTkLabel(units_frame, text="Elevation units:", font=("Arial", 12)).pack(side='left', padx=10)
+        ctk.CTkLabel(units_frame, text=_('Elevation units:'), font=("Arial", 12)).pack(side='left', padx=10)
         units_var = tk.StringVar(value=self.settings['units'])
-        for text, val in (('Metres', 'm'), ('Feet', 'ft')):
+        for text, val in ((_('Metres'), 'm'), (_('Feet'), 'ft')):
             ctk.CTkRadioButton(units_frame, text=text, variable=units_var, value=val).pack(side='left', padx=8)
 
         def save_settings():
             self.settings['hex_size'] = int(hex_size_var.get())
             self.zoom_size = None
-            for key, _ in toggles:
+            for key, _v in toggles:
                 self.settings[key] = vars_[key].get()
             self.settings['units'] = units_var.get()
-            self.settings['coord_format'] = {v: k for k, v in render.COORD_FORMATS.items()}.get(coord_var.get(),
+            self.settings['coord_format'] = {_(v): k for k, v in render.COORD_FORMATS.items()}.get(coord_var.get(),
                                                                                               'qr')
-            messagebox.showinfo("Settings", "Settings saved!")
+            self.save_settings_file()
+            messagebox.showinfo(_('Settings'), _('Settings saved!'))
 
-        ctk.CTkButton(content, text="Save Settings", font=("Arial", 14, "bold"), height=40, fg_color="green",
+        ctk.CTkButton(content, text=_('Save Settings'), font=("Arial", 14, "bold"), height=40, fg_color="green",
                       hover_color="dark green", command=save_settings).pack(pady=20)
 
     # ---------------------------------------------------------- generation
@@ -1048,13 +1137,12 @@ class HexMapApp:
             w = int(self.width_var.get())
             h = int(self.height_var.get())
         except (ValueError, tk.TclError):
-            messagebox.showerror("Error", "Please enter valid numbers for width and height")
+            messagebox.showerror(_('Error'), _('Please enter valid numbers for width and height'))
             return
         if shape:
             w, h = shape['width'], shape['height']
         elif not (5 <= w <= 80 and 5 <= h <= 80):
-            messagebox.showerror("Error", f"Width and height must be between 5 and 80 "
-                                          f"{self.cells_word(self.setup_data.get('grid_type'))}")
+            messagebox.showerror(_('Error'), _('Width and height must be between 5 and 80 {cells_word}', cells_word=_(self.cells_word(self.setup_data.get('grid_type')))))
             return
         if shape and not self.reshape_for_grid():
             self.update_shape_ui()
@@ -1064,7 +1152,7 @@ class HexMapApp:
             w, h = shape['width'], shape['height']
         hts = self.setup_data.get('heights') or {}
         if hts.get('min') and hts.get('max') and hts['max'] <= hts['min']:
-            messagebox.showerror("Error", "The highest peak must be higher than the lowest land height")
+            messagebox.showerror(_('Error'), _('The highest peak must be higher than the lowest land height'))
             return
         seed_text = self.seed_var.get().strip()
         if seed_text:
@@ -1079,12 +1167,11 @@ class HexMapApp:
         terrains = [t for t, v in self.terrain_vars.items() if v.get()]
         water = [wid for wid, v in self.water_vars.items() if v.get()]
         if not terrains:
-            messagebox.showerror("Error", "Select at least one land terrain type")
+            messagebox.showerror(_('Error'), _('Select at least one land terrain type'))
             return
         if not any(not profile['terrains'][t]['perilous'] for t in terrains):
-            if not messagebox.askyesno("Only perilous terrain",
-                                       "Only perilous terrain is selected, so the whole map will be dangerous "
-                                       "frontier. Continue?"):
+            if not messagebox.askyesno(_('Only perilous terrain'),
+                                       _('Only perilous terrain is selected, so the whole map will be dangerous frontier. Continue?')):
                 return
         gate = self.setup_data.get('gate_town') if profile.get('gate_towns') else None
         if gate == 'Random':
@@ -1133,8 +1220,7 @@ class HexMapApp:
         if not md:
             return
         if self.map_was_edited() and not messagebox.askyesno(
-                "Regenerate Map", f"This map has notes or revealed {self.cells_word(md.get('grid_type'))} that will be lost. "
-                                  "Regenerate anyway?"):
+                _('Regenerate Map'), _('This map has notes or revealed {cells_word} that will be lost. Regenerate anyway?', cells_word=_(self.cells_word(md.get('grid_type'))))):
             return
         profile = sd.get_profile(md.get('setting', 'generic'), md.get('plane'), md.get('layer'))
         user_factions = md.get('user_factions', md.get('factions') or [])
@@ -1152,8 +1238,9 @@ class HexMapApp:
     def map_title(self):
         p = self.profile
         if p['setting'] == 'planescape':
-            return f"{p['plane_name']} — {p['layer'][0].upper() + p['layer'][1:]}"
-        return p['name']
+            lt = layer_text(p)
+            return f"{_(p['plane_name'])} — {lt[:1].upper() + lt[1:]}"
+        return _(p['name'])
 
     def show_map(self, keep_3d=False):
         if not self.map_data:
@@ -1170,21 +1257,21 @@ class HexMapApp:
                 pass
             self._zoom_job = None
         self.zoom_label = None
-        self.root.title(f"Hex Map Generator - {self.map_title()}")
+        self.root.title(_('Hex Map Generator - {map_title}', map_title=self.map_title()))
 
         top_bar = ctk.CTkFrame(self.container, height=60)
         top_bar.pack(fill='x', padx=10, pady=5)
         buttons = [
-            ("← Menu", 78, None, self.show_menu),
-            ("🔁 Regenerate", 120, "#be185d", self.regenerate_map),
-            ("💾 Save", 80, None, self.export_map),
-            ("🎲 Foundry", 100, "#b45309", self.open_foundry_dialog),
-            ("🏰 TaleSpire", 108, "#0f766e", self.open_talespire_dialog),
-            ("🐉 Roll20", 92, "#9d174d", self.open_roll20_dialog),
-            ("👁 Reveal", 90, "green", self.reveal_selected_hex),
-            ("🔒 Hide", 80, "red", self.hide_selected_hex),
-            ("🌫️ Fog", 76, "#8b5cf6", self.toggle_fog_of_war),
-            ("⛰ Heights", 96, "#0e7490", self.toggle_height_view),
+            (_('← Menu'), 78, None, self.show_menu),
+            (_('🔁 Regenerate'), 120, "#be185d", self.regenerate_map),
+            (_('💾 Save'), 80, None, self.export_map),
+            (_('🎲 Foundry'), 100, "#b45309", self.open_foundry_dialog),
+            (_('🏰 TaleSpire'), 108, "#0f766e", self.open_talespire_dialog),
+            (_('🐉 Roll20'), 92, "#9d174d", self.open_roll20_dialog),
+            (_('👁 Reveal'), 90, "green", self.reveal_selected_hex),
+            (_('🔒 Hide'), 80, "red", self.hide_selected_hex),
+            (_('🌫️ Fog'), 76, "#8b5cf6", self.toggle_fog_of_war),
+            (_('⛰ Heights'), 96, "#0e7490", self.toggle_height_view),
             ("🧊 3D", 70, "#4f46e5", self.open_3d_view),
         ]
         for text, width, color, cmd in buttons:
@@ -1193,8 +1280,9 @@ class HexMapApp:
                                                                  '#000000', 0.25)} if color else {}
             ctk.CTkButton(top_bar, text=text, width=width, command=cmd, **kw).pack(side='left', padx=3)
         seed = self.map_data.get('seed')
-        ctk.CTkLabel(top_bar, text=self.map_title() + (f"  ·  seed {seed}" if seed else ''),
-                     font=("Arial", 12, "bold")).pack(side='right', padx=10)
+        # The title gets its own line: button labels are longer in some languages and would cover it.
+        ctk.CTkLabel(self.container, text=self.map_title() + (_('  ·  seed {seed}', seed=seed) if seed else ''),
+                     font=("Arial", 12, "bold"), anchor='w').pack(fill='x', padx=16, pady=(0, 0))
 
         content_frame = ctk.CTkFrame(self.container)
         content_frame.pack(fill='both', expand=True, padx=10, pady=5)
@@ -1220,20 +1308,20 @@ class HexMapApp:
         ctk.CTkButton(zoom_bar, text="+", command=lambda: self.zoom_by(ZOOM_STEP_BUTTON), **zb).pack(
             side='left', padx=2, pady=5)
         zb.update(width=44, font=("Arial", 11, "bold"))
-        ctk.CTkButton(zoom_bar, text="Fit", command=self.zoom_fit, **zb).pack(side='left', padx=2, pady=5)
+        ctk.CTkButton(zoom_bar, text=_('Fit'), command=self.zoom_fit, **zb).pack(side='left', padx=2, pady=5)
         ctk.CTkButton(zoom_bar, text="1:1", command=self.zoom_reset, **zb).pack(side='left', padx=(2, 5), pady=5)
 
         # water painting: a button over the map's top-left corner opens the brush palette
         self.paint_mode = False
         self.paint_edits = {}
-        self.paint_btn = ctk.CTkButton(canvas_container, text="🖌 Paint water", width=120, height=32,
+        self.paint_btn = ctk.CTkButton(canvas_container, text=_('🖌 Paint water'), width=120, height=32,
                                        font=("Arial", 12, "bold"), fg_color='#0369a1', hover_color='#075985',
                                        command=self.toggle_paint_mode)
         self.paint_btn.place(x=8, y=8)
         self.sculpt_mode = False
         self.paint_rivers = []
         self.sculpt_pending = {}
-        self.sculpt_btn = ctk.CTkButton(canvas_container, text="⛏ Sculpt land", width=120, height=32,
+        self.sculpt_btn = ctk.CTkButton(canvas_container, text=_('⛏ Sculpt land'), width=120, height=32,
                                         font=("Arial", 12, "bold"), fg_color='#92400e', hover_color='#78350f',
                                         command=self.toggle_sculpt_mode)
         self.sculpt_btn.place(x=136, y=8)
@@ -1246,19 +1334,19 @@ class HexMapApp:
 
         self.build_finder(sidebar)
 
-        ctk.CTkLabel(sidebar, text="Legend", font=("Arial", 16, "bold")).pack(pady=(6, 4))
+        ctk.CTkLabel(sidebar, text=_('Legend'), font=("Arial", 16, "bold")).pack(pady=(6, 4))
         self.legend_frame = ctk.CTkScrollableFrame(sidebar, width=340, height=170)
         self.legend_frame.pack(fill='x', pady=(0, 10), padx=10)
         self.build_legend()
 
-        ctk.CTkLabel(sidebar, text="Notes", font=("Arial", 16, "bold")).pack(pady=(4, 4))
-        ctk.CTkLabel(sidebar, text=f"Select a {self.cell_word()} to view/edit notes · wheel = zoom, drag = pan",
-                     font=("Arial", 10)).pack(pady=(0, 5))
+        ctk.CTkLabel(sidebar, text=_('Notes'), font=("Arial", 16, "bold")).pack(pady=(4, 4))
+        ctk.CTkLabel(sidebar, text=_('Select a {cell_word} to view/edit notes · wheel = zoom, drag = pan', cell_word=_(self.cell_word())),
+                     font=("Arial", 10), wraplength=320).pack(pady=(0, 5))
         self.notes_text = ctk.CTkTextbox(sidebar, width=340, height=180, font=("Arial", 11))
         self.notes_text.pack(fill='both', expand=True, padx=10, pady=(0, 10))
-        self.notes_text.insert('0.0', f'Click a {self.cell_word()} to view details and edit notes...')
+        self.notes_text.insert('0.0', _('Click a {cell_word} to view details and edit notes...', cell_word=_(self.cell_word())))
         self.notes_text.configure(state='disabled')
-        self.save_notes_btn = ctk.CTkButton(sidebar, text="💾 Save Notes", font=("Arial", 12, "bold"), height=35,
+        self.save_notes_btn = ctk.CTkButton(sidebar, text=_('💾 Save Notes'), font=("Arial", 12, "bold"), height=35,
                                             fg_color="green", hover_color="dark green", command=self.save_notes,
                                             state='disabled')
         self.save_notes_btn.pack(pady=(0, 10), padx=10)
@@ -1457,9 +1545,7 @@ class HexMapApp:
         order += [t for t in present if t not in order]
 
         if self.map_data.get('frontier_actual') is not None:
-            ctk.CTkLabel(frame, text=f"{self.profile.get('perilous_label', 'Dark frontier')}: "
-                                     f"{self.map_data['frontier_actual']:g}% of the land "
-                                     f"(asked for {self.map_data.get('frontier_pct', 0):g}%)",
+            ctk.CTkLabel(frame, text=_('{value}: {frontier_actual:g}% of the land (asked for {value2:g}%)', value=_(self.profile.get('perilous_label', 'Dark frontier')), frontier_actual=self.map_data['frontier_actual'], value2=self.map_data.get('frontier_pct', 0)),
                          font=("Arial", 10), anchor='w', wraplength=310, justify='left').pack(fill='x', padx=5,
                                                                                              pady=(0, 4))
         for tid in order:
@@ -1469,7 +1555,7 @@ class HexMapApp:
             ctk.CTkLabel(item, text=(t.get('sym') or [' '])[0], fg_color=t['color'], width=30,
                          text_color=render.contrast_glyph(t['color']), font=(SYMBOL_FONT, 13)).pack(side='left',
                                                                                                     padx=5)
-            name = t['name'] + ('  ⚠' if t.get('perilous') else '')
+            name = _(t['name']) + ('  ⚠' if t.get('perilous') else '')
             ctk.CTkLabel(item, text=name, font=("Arial", 11, "bold"), anchor='w').pack(side='left', fill='x',
                                                                                       expand=True)
             for st in t.get('subtypes', []):
@@ -1480,24 +1566,24 @@ class HexMapApp:
                     sub.pack(fill='x', padx=(28, 0))
                     ctk.CTkLabel(sub, text=sym, width=36, fg_color=col, text_color=render.contrast_glyph(col),
                                  font=(SYMBOL_FONT, 11), corner_radius=4).pack(side='left', padx=3, pady=1)
-                    ctk.CTkLabel(sub, text=st['name'], font=("Arial", 10), anchor='w').pack(side='left')
+                    ctk.CTkLabel(sub, text=_(st['name']), font=("Arial", 10), anchor='w').pack(side='left')
 
-        ctk.CTkLabel(frame, text="Water & symbols", font=("Arial", 11, "bold"), anchor='w').pack(fill='x', pady=(8, 2),
+        ctk.CTkLabel(frame, text=_('Water & symbols'), font=("Arial", 11, "bold"), anchor='w').pack(fill='x', pady=(8, 2),
                                                                                                 padx=5)
-        river_name = self.profile['water'].get('river_label', 'River')
+        river_name = _(self.profile['water'].get('river_label', 'River'))
         sym_rows = [
-            ('━', f"{river_name} (flows downhill)", self.profile['water'].get('river_color', '#60a5fa')),
-            ('━', "Coastline / lakeshore", '#e2d9b8'),
-            ('♛', "Starting " + self.profile['capital'].lower(), '#fde68a'),
-            ('⌂', "Town / village", None), ('♜', "Fortress / keep", None), ('⚑', "Camp / outpost", None),
-            ('✦', "Temple / shrine / monastery", None), ('⚓', "Port", None),
-            ('★', "Point of interest ( + = several )", None), ('✪', "Landmark / realm", '#fde68a'),
-            ('☗', "Ruins", None), ('⚱', "Tomb / barrow", None), ('◓', "Cave / lair", None),
-            ('◎', "Portal / rift", None), ('⚒', "Mine / forge", None), ('♖', "Tower", None),
-            ('⚔', "Battlefield", None), ('♨', "Spring / falls", None),
+            ('━', _('{river_name} (flows downhill)', river_name=river_name), self.profile['water'].get('river_color', '#60a5fa')),
+            ('━', _('Coastline / lakeshore'), '#e2d9b8'),
+            ('♛', _('Starting {capital}', capital=_(self.profile['capital']).lower()), '#fde68a'),
+            ('⌂', _('Town / village'), None), ('♜', _('Fortress / keep'), None), ('⚑', _('Camp / outpost'), None),
+            ('✦', _('Temple / shrine / monastery'), None), ('⚓', _('Port'), None),
+            ('★', _('Point of interest ( + = several )'), None), ('✪', _('Landmark / realm'), '#fde68a'),
+            ('☗', _('Ruins'), None), ('⚱', _('Tomb / barrow'), None), ('◓', _('Cave / lair'), None),
+            ('◎', _('Portal / rift'), None), ('⚒', _('Mine / forge'), None), ('♖', _('Tower'), None),
+            ('⚔', _('Battlefield'), None), ('♨', _('Spring / falls'), None),
         ]
         if self.profile.get('plane') == 'mechanus':
-            sym_rows.insert(3, ('⚙', "Modron / formian station", None))
+            sym_rows.insert(3, ('⚙', _('Modron / formian station'), None))
         for sym, text, col in sym_rows:
             rowf = ctk.CTkFrame(frame, fg_color='transparent')
             rowf.pack(fill='x', padx=5)
@@ -1510,10 +1596,10 @@ class HexMapApp:
             return
         q, r = self.selected_hex
         full_content = self.notes_text.get('0.0', 'end-1c')
-        notes_separator = "NOTES:\n" + "-" * 30 + "\n"
+        notes_separator = _('NOTES:\n') + "-" * 30 + "\n"
         notes_content = full_content.split(notes_separator, 1)[1] if notes_separator in full_content else ""
         self.map_data['grid'][r][q]['notes'] = notes_content
-        messagebox.showinfo("Saved", "Notes saved successfully!")
+        messagebox.showinfo(_('Saved'), _('Notes saved successfully!'))
 
     def reveal_selected_hex(self):
         if self.selected_hex:
@@ -1538,9 +1624,9 @@ class HexMapApp:
             q, r = self.selected_hex
             self.update_info_panel(q, r, self.map_data['grid'][r][q])
         if self.map_data['fog_of_war_enabled']:
-            messagebox.showinfo("Fog of War", f"Fog of War enabled - unexplored {self.cells_word(self.map_data.get('grid_type'))} are now hidden")
+            messagebox.showinfo(_('Fog of War'), _('Fog of War enabled - unexplored {cells_word} are now hidden', cells_word=_(self.cells_word(self.map_data.get('grid_type')))))
         else:
-            messagebox.showinfo("Fog of War", f"Fog of War disabled - all {self.cells_word(self.map_data.get('grid_type'))} are now visible")
+            messagebox.showinfo(_('Fog of War'), _('Fog of War disabled - all {cells_word} are now visible', cells_word=_(self.cells_word(self.map_data.get('grid_type')))))
 
     def open_3d_view(self):
         if not self.map_data:
@@ -1642,22 +1728,25 @@ class HexMapApp:
             self.canvas.create_polygon(pts, fill='', outline=render.SELECT_COLOR, width=3, tags='selection')
 
     # ----------------------------------------------------------- find a place
-    FIND_KINDS = ('★ Unique places', '✪ Landmarks', '⌂ Settlements')
+    FIND_KINDS = (N_('★ Unique places'), N_('✪ Landmarks'), N_('⌂ Settlements'))
+
+    def find_kinds(self):
+        return tuple(_(k) for k in self.FIND_KINDS)
 
     def build_finder(self, sidebar):
         box = ctk.CTkFrame(sidebar, border_width=1, border_color='#4b5563', corner_radius=8)
         box.pack(fill='x', padx=10, pady=(10, 2))
         head = ctk.CTkFrame(box, fg_color='transparent')
         head.pack(fill='x', padx=8, pady=(6, 2))
-        ctk.CTkLabel(head, text="🔎 Find a place", font=("Arial", 14, "bold")).pack(side='left')
+        ctk.CTkLabel(head, text=_('🔎 Find a place'), font=("Arial", 14, "bold")).pack(side='left')
         self.find_highlight_var = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(head, text="Ring them", width=20, checkbox_width=18, checkbox_height=18,
+        ctk.CTkCheckBox(head, text=_('Ring them'), width=20, checkbox_width=18, checkbox_height=18,
                         font=("Arial", 11), variable=self.find_highlight_var,
                         command=self.draw_highlights).pack(side='right')
         row1 = ctk.CTkFrame(box, fg_color='transparent')
         row1.pack(fill='x', padx=8, pady=2)
-        self.find_kind_var = tk.StringVar(value=self.FIND_KINDS[0])
-        ctk.CTkOptionMenu(row1, values=list(self.FIND_KINDS), variable=self.find_kind_var, width=170,
+        self.find_kind_var = tk.StringVar(value=self.find_kinds()[0])
+        ctk.CTkOptionMenu(row1, values=list(self.find_kinds()), variable=self.find_kind_var, width=170,
                           command=lambda _v: self.refresh_finder()).pack(side='left')
         self.find_count = ctk.CTkLabel(row1, text='', font=("Arial", 11))
         self.find_count.pack(side='left', padx=8)
@@ -1673,17 +1762,17 @@ class HexMapApp:
 
     def find_place_list(self):
         """[(label, (q, r))] for the chosen kind of place, sorted by name."""
-        kind = self.find_kind_var.get() if getattr(self, 'find_kind_var', None) else self.FIND_KINDS[0]
+        kind = self.find_kind_var.get() if getattr(self, 'find_kind_var', None) else self.find_kinds()[0]
         out = []
         for r, row in enumerate(self.map_data['grid']):
             for q, c in enumerate(row):
-                hidden = '' if c.get('explored') else '  · unexplored'
-                if kind == self.FIND_KINDS[2]:
+                hidden = '' if c.get('explored') else _('  · unexplored')
+                if kind == self.find_kinds()[2]:
                     st = c.get('settlement')
                     if st:
-                        out.append((f"{st.get('name', 'Settlement')} ({st.get('type', '').lower()}){hidden}", (q, r)))
+                        out.append((f"{st.get('name', _('Settlement'))} ({_(st.get('type', '')).lower()}){hidden}", (q, r)))
                     continue
-                want = 'unique' if kind == self.FIND_KINDS[0] else 'landmark'
+                want = 'unique' if kind == self.find_kinds()[0] else 'landmark'
                 for i in (c.get('poi') or {}).get('items', []):
                     if i.get('kind') == want:
                         out.append((i['name'] + hidden, (q, r)))
@@ -1699,15 +1788,15 @@ class HexMapApp:
             if labels:
                 self.find_menu.configure(values=labels, state='normal')
                 if self.find_name_var.get() not in labels:
-                    self.find_name_var.set('Choose…')
+                    self.find_name_var.set(_('Choose…'))
             else:
-                none = {self.FIND_KINDS[0]: "No unique places on this map",
-                        self.FIND_KINDS[1]: "No landmarks on this map"}.get(self.find_kind_var.get(),
-                                                                          "No settlements")
+                none = {self.find_kinds()[0]: _('No unique places on this map'),
+                        self.find_kinds()[1]: _('No landmarks on this map')}.get(self.find_kind_var.get(),
+                                                                          _('No settlements'))
                 self.find_menu.configure(values=[none], state='disabled')
                 self.find_name_var.set(none)
             explored = sum(1 for e in self._find_entries if not e[0].endswith('unexplored'))
-            self.find_count.configure(text=f"{len(labels)} · {explored} explored" if labels else '')
+            self.find_count.configure(text=_('{len} · {explored} explored', len=len(labels), explored=explored) if labels else '')
         except tk.TclError:
             return
         self.draw_highlights()
@@ -1774,7 +1863,7 @@ class HexMapApp:
                 return
             G = grid_geometry(self.map_data)
             size = self.cell_px()
-            for _, (q, r) in getattr(self, '_find_entries', []):
+            for _k, (q, r) in getattr(self, '_find_entries', []):
                 x, y = G.center(q, r, size)
                 x, y = x + self.margin, y + self.margin
                 rad = size * 0.95
@@ -1785,41 +1874,44 @@ class HexMapApp:
             pass
 
     # ------------------------------------------------------------ paint water
-    PAINT_TOOLS = (('🏞 Lake', 'lake'), ('🌊 Sea', 'sea'), ('〰 River', 'river'), ('💧 Spring', 'spring'),
-                   ('⛰ Land', 'land'), ('✕ River', 'erase'))
+    PAINT_TOOLS = ((N_('🏞 Lake'), 'lake'), (N_('🌊 Sea'), 'sea'), (N_('〰 River'), 'river'), (N_('💧 Spring'), 'spring'),
+                   (N_('⛰ Land'), 'land'), (N_('✕ River'), 'erase'))
     PAINT_COLORS = {'lake': '#7dd3fc', 'sea': '#1e3a8a', 'land': '#a16207', 'spring': '#38bdf8',
                     'unspring': '#ef4444', 'erase': '#ef4444', 'river': '#60a5fa'}
+
+    def paint_tools(self):
+        return tuple((_(a), b) for a, b in self.PAINT_TOOLS)
 
     def build_paint_panel(self, parent):
         cw = self.cell_word()
         panel = ctk.CTkFrame(parent, fg_color='#111827', corner_radius=10, border_width=1, border_color='#0369a1')
         head = ctk.CTkFrame(panel, fg_color='transparent')
         head.pack(fill='x', padx=10, pady=(8, 2))
-        ctk.CTkLabel(head, text="🖌 Paint water", font=("Arial", 14, "bold")).pack(side='left')
-        ctk.CTkButton(head, text="Done", width=60, height=26, command=self.toggle_paint_mode).pack(side='right')
-        self.paint_tool_var = tk.StringVar(value=self.PAINT_TOOLS[0][0])
-        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.PAINT_TOOLS], variable=self.paint_tool_var,
+        ctk.CTkLabel(head, text=_('🖌 Paint water'), font=("Arial", 14, "bold")).pack(side='left')
+        ctk.CTkButton(head, text=_('Done'), width=60, height=26, command=self.toggle_paint_mode).pack(side='right')
+        self.paint_tool_var = tk.StringVar(value=self.paint_tools()[0][0])
+        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.paint_tools()], variable=self.paint_tool_var,
                                font=("Arial", 11)).pack(padx=10, pady=4)
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=10, pady=2)
-        ctk.CTkLabel(row, text="Brush:", font=("Arial", 11)).pack(side='left')
+        ctk.CTkLabel(row, text=_('Brush:'), font=("Arial", 11)).pack(side='left')
         self.paint_brush_var = tk.StringVar(value='1')
         ctk.CTkSegmentedButton(row, values=['1', '2', '3'], variable=self.paint_brush_var, width=90).pack(
             side='left', padx=6)
-        ctk.CTkLabel(row, text=f"(1 = one {cw}; River and Spring use one {cw})", font=("Arial", 10)).pack(side='left')
+        ctk.CTkLabel(row, text=_('(1 = one {cw}; River and Spring use one {cw})', cw=_(cw)), font=("Arial", 10)).pack(side='left')
         self.paint_keep_var = tk.BooleanVar(value=True)
         self.paint_auto_var = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(panel, text="Keep rivers from rainfall", variable=self.paint_keep_var,
+        ctk.CTkCheckBox(panel, text=_('Keep rivers from rainfall'), variable=self.paint_keep_var,
                         font=("Arial", 11), command=lambda: self.apply_paint(force=True)).pack(
             anchor='w', padx=12, pady=2)
-        ctk.CTkCheckBox(panel, text="Work out the flow after each stroke", variable=self.paint_auto_var,
+        ctk.CTkCheckBox(panel, text=_('Work out the flow after each stroke'), variable=self.paint_auto_var,
                         font=("Arial", 11)).pack(anchor='w', padx=12, pady=2)
         row2 = ctk.CTkFrame(panel, fg_color='transparent')
         row2.pack(fill='x', padx=10, pady=(4, 2))
-        ctk.CTkButton(row2, text="↶ Undo", width=80, command=self.undo_paint).pack(side='left')
-        ctk.CTkButton(row2, text="💧 Work out flow", width=130, fg_color='#0369a1', hover_color='#075985',
+        ctk.CTkButton(row2, text=_('↶ Undo'), width=80, command=self.undo_paint).pack(side='left')
+        ctk.CTkButton(row2, text=_('💧 Work out flow'), width=130, fg_color='#0369a1', hover_color='#075985',
                       command=lambda: self.apply_paint(force=True)).pack(side='left', padx=6)
-        self.paint_status = ctk.CTkLabel(panel, text="Paint on the map. Right-drag pans.", font=("Arial", 10),
+        self.paint_status = ctk.CTkLabel(panel, text=_('Paint on the map. Right-drag pans.'), font=("Arial", 10),
                                          wraplength=330, justify='left')
         self.paint_status.pack(anchor='w', padx=12, pady=(2, 8))
         return panel
@@ -1828,8 +1920,7 @@ class HexMapApp:
         if not self.map_data:
             return
         if not self.paint_mode and not self.profile.get('hydrology', True):
-            messagebox.showinfo("Paint water", f"{self.map_title()} has no rivers or lakes that flow, so there "
-                                               "is no water to paint here.")
+            messagebox.showinfo(_('Paint water'), _('{map_title} has no rivers or lakes that flow, so there is no water to paint here.', map_title=self.map_title()))
             return
         if self.paint_mode and (self.paint_edits or self.paint_rivers):
             self.apply_paint()
@@ -1841,10 +1932,7 @@ class HexMapApp:
             self.sculpt_btn.place_forget()
             self.paint_panel.place(x=8, y=8)
             self.canvas.configure(cursor='pencil')
-            self.paint_status.configure(text=("Lake fills its basin and drains away as a river. River: draw it; "
-                                              "it runs from the higher end to the lower end, its bed cut where "
-                                              "needed. ✕ River removes a river from there upstream. "
-                                              "Right-drag pans."))
+            self.paint_status.configure(text=(_('Lake fills its basin and drains away as a river. River: draw it; it runs from the higher end to the lower end, its bed cut where needed. ✕ River removes a river from there upstream. Right-drag pans.')))
         else:
             self.paint_panel.place_forget()
             self.paint_btn.place(x=8, y=8)
@@ -1869,7 +1957,7 @@ class HexMapApp:
         hit = self.hex_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
         if not hit:
             return
-        tool = dict(self.PAINT_TOOLS).get(self.paint_tool_var.get(), 'lake')
+        tool = dict(self.paint_tools()).get(self.paint_tool_var.get(), 'lake')
         if tool == 'river':
             stroke = getattr(self, '_river_stroke', None)
             if stroke is None:
@@ -1955,23 +2043,30 @@ class HexMapApp:
                                                           and self.sculpt_basin_var.get()))
         except Exception as e:
             self.paint_undo.pop()
-            messagebox.showerror("Map editing", f"Could not work out the water flow:\n{e}")
+            messagebox.showerror(_('Map editing'), _('Could not work out the water flow:\n{e}', e=e))
             return
         md['grid'] = gen.grid
         md['water_bodies'] = gen.water_bodies
         md['river_threshold'] = getattr(gen, 'river_threshold', md.get('river_threshold'))
         md['water_edited'] = True
         self.after_water_change()
-        cw = self.cell_word()
-        notes = [f"{rep['lakes']} lake{'s' if rep['lakes'] != 1 else ''}, "
-                 f"{rep['river_cells']} river {cw}{'es' if cw == 'hex' else 's'}, {rep['springs']} spring"
-                 f"{'s' if rep['springs'] != 1 else ''}."]
+        sq = self.cell_word() == 'square'
+        notes = [_n("{n} lake|{n} lakes", rep['lakes']) + ', '
+                 + (_n("{n} river square|{n} river squares", rep['river_cells']) if sq
+                    else _n("{n} river hex|{n} river hexes", rep['river_cells'])) + ', '
+                 + _n("{n} spring.|{n} springs.", rep['springs'])]
         if rep['joined_sea']:
-            notes.append(f"{rep['joined_sea']} lake {cw}{'es' if cw == 'hex' else 's'} touching the sea joined it.")
+            notes.append(_n("{n} lake square touching the sea joined it.|{n} lake squares touching the sea joined it.",
+                            rep['joined_sea']) if sq else
+                         _n("{n} lake hex touching the sea joined it.|{n} lake hexes touching the sea joined it.",
+                            rep['joined_sea']))
         if rep['skipped']:
-            notes.append(f"{rep['skipped']} settlement {cw}{'es' if cw == 'hex' else 's'} were left dry.")
+            notes.append(_n("{n} settlement square was left dry.|{n} settlement squares were left dry.",
+                            rep['skipped']) if sq else
+                         _n("{n} settlement hex was left dry.|{n} settlement hexes were left dry.", rep['skipped']))
         if rep.get('sculpted'):
-            notes.insert(0, f"Reshaped {rep['sculpted']} {cw}{'es' if cw == 'hex' else 's'}.")
+            notes.insert(0, _n("Reshaped {n} square.|Reshaped {n} squares.", rep['sculpted']) if sq
+                         else _n("Reshaped {n} hex.|Reshaped {n} hexes.", rep['sculpted']))
         try:
             (status or self.paint_status).configure(text=' '.join(notes))
         except (tk.TclError, AttributeError):
@@ -1984,26 +2079,28 @@ class HexMapApp:
             self.draw_paint_preview()
             return
         if not self.paint_undo:
-            status.configure(text="Nothing to undo.")
+            status.configure(text=_('Nothing to undo.'))
             return
         grid, wb, thr = self.paint_undo.pop()
         self.map_data['grid'], self.map_data['water_bodies'], self.map_data['river_threshold'] = grid, wb, thr
         self.after_water_change()
-        status.configure(text=f"Undone. {len(self.paint_undo)} more step(s) can be undone.")
+        status.configure(text=_('Undone. {len} more step(s) can be undone.', len=len(self.paint_undo)))
 
     # ------------------------------------------------------------ sculpt land
-    SCULPT_TOOLS = (('⬆ Raise', 'raise'), ('⬇ Lower', 'lower'), ('≈ Smooth', 'smooth'),
-                    ('▬ Flatten', 'flatten'), ('◢ Slope', 'ramp'), ('✶ Rough', 'roughen'), ('= Set', 'set'))
+    SCULPT_TOOLS = ((N_('⬆ Raise'), 'raise'), (N_('⬇ Lower'), 'lower'), (N_('≈ Smooth'), 'smooth'),
+                    (N_('▬ Flatten'), 'flatten'), (N_('◢ Slope'), 'ramp'), (N_('✶ Rough'), 'roughen'), (N_('= Set'), 'set'))
     SCULPT_HELP = {
-        'raise': "Raise: lifts the ground under the brush (a hill with soft edges on).",
-        'lower': "Lower: digs the ground down (a valley or basin).",
-        'smooth': "Smooth: evens out bumps by blending each {c} with its neighbours.",
-        'flatten': "Flatten: brings the ground to the height of the {c} where the stroke starts (a plateau).",
-        'ramp': "Slope: drag from one {c} to another for an even slope between their heights; the brush "
-                "sets how wide it is.",
-        'roughen': "Rough: adds random bumps (crags, badlands).",
-        'set': "Set: sets the ground to the exact height typed below.",
+        'raise': N_('Raise: lifts the ground under the brush (a hill with soft edges on).'),
+        'lower': N_('Lower: digs the ground down (a valley or basin).'),
+        'smooth': N_('Smooth: evens out bumps by blending each {c} with its neighbours.'),
+        'flatten': N_('Flatten: brings the ground to the height of the {c} where the stroke starts (a plateau).'),
+        'ramp': N_('Slope: drag from one {c} to another for an even slope between their heights; the brush sets how wide it is.'),
+        'roughen': N_('Rough: adds random bumps (crags, badlands).'),
+        'set': N_('Set: sets the ground to the exact height typed below.'),
     }
+
+    def sculpt_tools(self):
+        return tuple((_(a), b) for a, b in self.SCULPT_TOOLS)
 
     def units_factor(self):
         return 3.28084 if self.settings.get('units') == 'ft' else 1.0
@@ -2014,10 +2111,10 @@ class HexMapApp:
         panel = ctk.CTkFrame(parent, fg_color='#111827', corner_radius=10, border_width=1, border_color='#b45309')
         head = ctk.CTkFrame(panel, fg_color='transparent')
         head.pack(fill='x', padx=10, pady=(8, 2))
-        ctk.CTkLabel(head, text="⛏ Sculpt land", font=("Arial", 14, "bold")).pack(side='left')
-        ctk.CTkButton(head, text="Done", width=60, height=26, command=self.toggle_sculpt_mode).pack(side='right')
-        self.sculpt_tool_var = tk.StringVar(value=self.SCULPT_TOOLS[0][0])
-        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.SCULPT_TOOLS], variable=self.sculpt_tool_var,
+        ctk.CTkLabel(head, text=_('⛏ Sculpt land'), font=("Arial", 14, "bold")).pack(side='left')
+        ctk.CTkButton(head, text=_('Done'), width=60, height=26, command=self.toggle_sculpt_mode).pack(side='right')
+        self.sculpt_tool_var = tk.StringVar(value=self.sculpt_tools()[0][0])
+        ctk.CTkSegmentedButton(panel, values=[t[0] for t in self.sculpt_tools()], variable=self.sculpt_tool_var,
                                font=("Arial", 11), command=lambda _v: self.sculpt_help()).pack(padx=10, pady=4)
 
         def slider_row(label, var, lo, hi, steps, fmt):
@@ -2031,41 +2128,42 @@ class HexMapApp:
             val.configure(text=fmt(var.get()))
         self.sculpt_radius_var = tk.DoubleVar(value=1)
         self.sculpt_strength_var = tk.DoubleVar(value=100 * self.units_factor())
-        slider_row("Brush:", self.sculpt_radius_var, 0, 6, 6,
-                   lambda v: f"{int(round(v)) * 2 + 1} {cw}{'es' if cw == 'hex' else 's'}" if v >= 0.5 else f"1 {cw}")
-        slider_row("Strength:", self.sculpt_strength_var, 5 * self.units_factor(), 600 * self.units_factor(), 119,
+        slider_row(_('Brush:'), self.sculpt_radius_var, 0, 6, 6,
+                   lambda v: (_n("{n} square|{n} squares", int(round(v)) * 2 + 1) if cw == 'square'
+                              else _n("{n} hex|{n} hexes", int(round(v)) * 2 + 1)))
+        slider_row(_('Strength:'), self.sculpt_strength_var, 5 * self.units_factor(), 600 * self.units_factor(), 119,
                    lambda v: f"{v:,.0f} {u}")
         row = ctk.CTkFrame(panel, fg_color='transparent')
         row.pack(fill='x', padx=10, pady=2)
-        ctk.CTkLabel(row, text=f"Set height ({u}):", font=("Arial", 11)).pack(side='left')
+        ctk.CTkLabel(row, text=_('Set height ({u}):', u=u), font=("Arial", 11)).pack(side='left')
         self.sculpt_set_var = tk.StringVar(value=f"{500 * self.units_factor():.0f}")
         ctk.CTkEntry(row, textvariable=self.sculpt_set_var, width=80).pack(side='left', padx=6)
         self.sculpt_soft_var = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(row, text="Soft edges", variable=self.sculpt_soft_var, font=("Arial", 11)).pack(
+        ctk.CTkCheckBox(row, text=_('Soft edges'), variable=self.sculpt_soft_var, font=("Arial", 11)).pack(
             side='left', padx=6)
         row2 = ctk.CTkFrame(panel, fg_color='transparent')
         row2.pack(fill='x', padx=10, pady=2)
         self.sculpt_heights_var = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(row2, text="Show heights", variable=self.sculpt_heights_var, font=("Arial", 11),
+        ctk.CTkCheckBox(row2, text=_('Show heights'), variable=self.sculpt_heights_var, font=("Arial", 11),
                         command=self.sculpt_show_heights).pack(side='left')
-        ctk.CTkCheckBox(row2, text="Keep rivers from rainfall", variable=self.paint_keep_var,
+        ctk.CTkCheckBox(row2, text=_('Keep rivers from rainfall'), variable=self.paint_keep_var,
                         font=("Arial", 11)).pack(side='left', padx=10)
         self.sculpt_basin_var = tk.BooleanVar(value=True)
-        ctk.CTkCheckBox(panel, text="Deep basins fill with water (lakes)", variable=self.sculpt_basin_var,
+        ctk.CTkCheckBox(panel, text=_('Deep basins fill with water (lakes)'), variable=self.sculpt_basin_var,
                         font=("Arial", 11)).pack(anchor='w', padx=12, pady=2)
         row3 = ctk.CTkFrame(panel, fg_color='transparent')
         row3.pack(fill='x', padx=10, pady=(4, 2))
-        ctk.CTkButton(row3, text="↶ Undo", width=80,
+        ctk.CTkButton(row3, text=_('↶ Undo'), width=80,
                       command=lambda: self.undo_paint(self.sculpt_status)).pack(side='left')
         self.sculpt_status = ctk.CTkLabel(panel, text='', font=("Arial", 10), wraplength=420, justify='left')
         self.sculpt_status.pack(anchor='w', padx=12, pady=(2, 8))
         return panel
 
     def sculpt_help(self):
-        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        tool = dict(self.sculpt_tools()).get(self.sculpt_tool_var.get(), 'raise')
         try:
-            self.sculpt_status.configure(text=self.SCULPT_HELP[tool].format(c=self.cell_word())
-                                         + " Rivers and lakes follow the new heights. Right-drag pans.")
+            self.sculpt_status.configure(text=_(self.SCULPT_HELP[tool]).format(c=_(self.cell_word()))
+                                         + _(' Rivers and lakes follow the new heights. Right-drag pans.'))
         except (tk.TclError, AttributeError):
             pass
 
@@ -2134,13 +2232,13 @@ class HexMapApp:
         self._sculpt_rng = random.Random()
         if hit is None:
             return
-        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        tool = dict(self.sculpt_tools()).get(self.sculpt_tool_var.get(), 'raise')
         self._sculpt_target = self.ground_of(*hit)
         if tool == 'set':
             try:
                 self._sculpt_target = float(self.sculpt_set_var.get()) / self.units_factor()
             except ValueError:
-                self.sculpt_status.configure(text="Type a number for the height to set.")
+                self.sculpt_status.configure(text=_('Type a number for the height to set.'))
                 self._sculpt_start = None
                 return
         if tool == 'ramp':
@@ -2155,7 +2253,7 @@ class HexMapApp:
         hit = self.hex_at(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
         if hit is None:
             return
-        if dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get()) == 'ramp':
+        if dict(self.sculpt_tools()).get(self.sculpt_tool_var.get()) == 'ramp':
             if self._ramp_line and self._ramp_line[1] != hit:
                 self._ramp_line = (self._sculpt_start, hit)
                 self.draw_paint_preview()
@@ -2164,7 +2262,7 @@ class HexMapApp:
 
     def sculpt_dab(self, center):
         """Apply the brush around a cell. Within one stroke each cell is changed once, at its strongest."""
-        tool = dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get(), 'raise')
+        tool = dict(self.sculpt_tools()).get(self.sculpt_tool_var.get(), 'raise')
         amount = self.sculpt_strength_var.get() / self.units_factor()
         changed = False
         for cell, w in self.sculpt_weights(center).items():
@@ -2199,12 +2297,12 @@ class HexMapApp:
         self._sculpt_start = None
         if start is None:
             return
-        if dict(self.SCULPT_TOOLS).get(self.sculpt_tool_var.get()) == 'ramp' and self._ramp_line:
+        if dict(self.sculpt_tools()).get(self.sculpt_tool_var.get()) == 'ramp' and self._ramp_line:
             a, b = self._ramp_line
             self._ramp_line = None
             if a == b:
                 self.draw_paint_preview()
-                self.sculpt_status.configure(text="Slope: drag from one cell to another.")
+                self.sculpt_status.configure(text=_('Slope: drag from one cell to another.'))
                 return
             self.sculpt_pending = self.ramp_heights(a, b)
         if self.sculpt_pending:
@@ -2275,21 +2373,21 @@ class HexMapApp:
             self.refresh_3d_view()
 
     def describe_river(self, rv, q, r):
-        name = rv.get('name') or self.profile['water'].get('river_label', 'River')
+        name = rv.get('name') or _(self.profile['water'].get('river_label', 'River'))
         to = rv.get('to')
         kind = rv.get('kind')
         if kind == 'edge':
-            where = "off the map"
+            where = _('off the map')
         elif kind == 'sea':
-            where = f"into {self.map_data['grid'][to[1]][to[0]].get('water_name', 'the sea')}"
+            where = _('into {value}', value=self.map_data['grid'][to[1]][to[0]].get('water_name', _('the sea')))
         elif kind == 'lake':
-            where = f"into {self.map_data['grid'][to[1]][to[0]].get('water_name', 'a lake')}"
+            where = _('into {value}', value=self.map_data['grid'][to[1]][to[0]].get('water_name', _('a lake')))
         else:
-            where = "downstream"
-        direction = grid_geometry(self.map_data).compass((q, r), tuple(to)) if to else ''
-        text = f"{name}, flowing {direction} {where}".replace('  ', ' ')
+            where = _('downstream')
+        direction = _(grid_geometry(self.map_data).compass((q, r), tuple(to))) if to else ''
+        text = _('{name}, flowing {direction} {where}', name=name, direction=direction, where=where).replace('  ', ' ')
         if rv.get('feature'):
-            text += f" ({rv['feature']})"
+            text += f" ({_(rv['feature'])})"
         return text
 
     def update_info_panel(self, q, r, hex_data):
@@ -2298,65 +2396,64 @@ class HexMapApp:
         self.notes_text.delete('0.0', 'end')
         fog_enabled = self.map_data.get('fog_of_war_enabled', True)
         if fog_enabled and not hex_data['explored']:
-            info_text = f"{self.cell_word().title()} ({q}, {r})\n{'=' * 30}\n\nStatus: UNEXPLORED\n\n"
-            info_text += (f"This {self.cell_word()} has not been explored yet.\n"
-                          "Reveal it to view terrain, POIs, and notes.")
+            info_text = _('{title} ({q}, {r})\n{value}\n\nStatus: UNEXPLORED\n\n', title=_(self.cell_word().title()), q=q, r=r, value='=' * 30)
+            info_text += (_('This {cell_word} has not been explored yet.\nReveal it to view terrain, POIs, and notes.', cell_word=_(self.cell_word())))
             self.notes_text.insert('0.0', info_text)
             self.notes_text.configure(state='disabled')
             self.save_notes_btn.configure(state='disabled')
             return
 
         units = self.settings['units']
-        info = f"{self.cell_word().title()} ({q}, {r})\n{'=' * 30}\n\n"
-        info += f"Terrain: {t['name']}\n"
+        info = f"{_(self.cell_word().title())} ({q}, {r})\n{'=' * 30}\n\n"
+        info += _('Terrain: {name}\n', name=_(t['name']))
         if hex_data.get('subtype'):
-            info += f"Subtype: {hex_data['subtype']}\n"
+            info += _('Subtype: {subtype}\n', subtype=_(hex_data['subtype']))
         if t.get('perilous') and t.get('desc'):
             info += f"⚠ {t['desc']}\n"
         e = hex_data.get('elevation')
         if e is not None:
             if hex_data['terrain'] == 'OCEAN':
-                info += f"Depth: {render.format_elev(-e, units)} below sea level\n"
+                info += _('Depth: {format_elev} below sea level\n', format_elev=render.format_elev(-e, units))
             elif hex_data['terrain'] == 'LAKE':
-                info += f"Water surface: {render.format_elev(e, units)}"
+                info += _('Water surface: {format_elev}', format_elev=render.format_elev(e, units))
                 if hex_data.get('depth'):
-                    info += f" (depth {render.format_elev(hex_data['depth'], units)})"
+                    info += _(' (depth {format_elev})', format_elev=render.format_elev(hex_data['depth'], units))
                 info += "\n"
             else:
                 other = 'ft' if units == 'm' else 'm'
-                info += f"Elevation: {render.format_elev(e, units)} ({render.format_elev(e, other)})\n"
+                info += _('Elevation: {format_elev} ({format_elev2})\n', format_elev=render.format_elev(e, units), format_elev2=render.format_elev(e, other))
         if hex_data.get('temperature') is not None:
-            info += f"Climate: {climate_word(hex_data['temperature'])} (~{hex_data['temperature']:.0f} °C)\n"
+            info += _('Climate: {climate_word} (~{temperature:.0f} °C)\n', climate_word=_(climate_word(hex_data['temperature'])), temperature=hex_data['temperature'])
         if hex_data.get('water_name'):
-            info += f"Water: {hex_data['water_name']}\n"
+            info += _('Water: {water_name}\n', water_name=hex_data['water_name'])
         if hex_data.get('river'):
-            info += f"River: {self.describe_river(hex_data['river'], q, r)}\n"
+            info += _('River: {describe_river}\n', describe_river=self.describe_river(hex_data['river'], q, r))
             if hex_data.get('spring'):
-                info += "Spring: the river rises here\n"
+                info += _('Spring: the river rises here\n')
         info += "\n"
 
         s = hex_data.get('settlement')
         if s:
-            info += f"Settlement: {s['name']}\nType: {s['type']}{' (port)' if s.get('port') else ''}\n"
+            info += _('Settlement: {name}\nType: {type}{value}\n', name=s['name'], type=_(s['type']), value=_(' (port)') if s.get('port') else '')
             if s.get('gate_to'):
-                info += f"Gate to: {s['gate_to']}\n"
+                info += _('Gate to: {gate_to}\n', gate_to=s['gate_to'])
             if s.get('faction'):
-                info += f"Faction: {s['faction']}\n"
+                info += _('Faction: {faction}\n', faction=s['faction'])
             info += "\n"
         p = hex_data.get('poi')
         if p:
             items = p.get('items') or []
-            names = [i['name'] + (' (unique)' if i.get('kind') == 'unique' else
-                                  ' (landmark)' if i.get('kind') == 'landmark' else '') for i in items]
+            names = [i['name'] + (_(' (unique)') if i.get('kind') == 'unique' else
+                                  _(' (landmark)') if i.get('kind') == 'landmark' else '') for i in items]
             if not names:
                 names = [p['name']]
             if len(names) > 1:
-                info += f"POIs ({len(names)}): {', '.join(names)}\n\n"
+                info += _('POIs ({len}): {join}\n\n', len=len(names), join=', '.join(names))
             else:
-                info += f"POI: {names[0]}\n\n"
+                info += _('POI: {value}\n\n', value=names[0])
 
-        info += f"Status: {'EXPLORED' if hex_data['explored'] else 'UNEXPLORED'}\n{'=' * 30}\n\n"
-        info += "NOTES:\n" + "-" * 30 + "\n"
+        info += _('Status: {value}\n{value2}\n\n', value=_('EXPLORED') if hex_data['explored'] else _('UNEXPLORED'), value2='=' * 30)
+        info += _('NOTES:\n') + "-" * 30 + "\n"
         self.notes_text.insert('0.0', info)
         if hex_data.get('notes'):
             self.notes_text.insert('end', hex_data['notes'])
@@ -2367,18 +2464,18 @@ class HexMapApp:
         if not self.map_data:
             return
         filename = filedialog.asksaveasfilename(
-            defaultextension='.json', filetypes=[('JSON files', '*.json'), ('All files', '*.*')],
-            initialfile=f"hex-map-{datetime.now().strftime('%Y-%m-%d')}.json")
+            defaultextension='.json', filetypes=[(_('JSON files'), '*.json'), (_('All files'), '*.*')],
+            initialfile=_('hex-map-{strftime}.json', strftime=datetime.now().strftime('%Y-%m-%d')))
         if filename:
             try:
                 with open(filename, 'w', encoding='utf-8') as f:
                     json.dump(self.map_data, f, indent=2, ensure_ascii=False)
-                messagebox.showinfo("Export", "Map exported successfully!")
+                messagebox.showinfo(_('Export'), _('Map exported successfully!'))
             except Exception as e:
-                messagebox.showerror("Export Error", f"Failed to export map:\n{str(e)}")
+                messagebox.showerror(_('Export Error'), _('Failed to export map:\n{str}', str=str(e)))
 
     def load_map(self):
-        filename = filedialog.askopenfilename(filetypes=[('JSON files', '*.json'), ('All files', '*.*')])
+        filename = filedialog.askopenfilename(filetypes=[(_('JSON files'), '*.json'), (_('All files'), '*.*')])
         if not filename:
             return
         try:
@@ -2400,109 +2497,104 @@ class HexMapApp:
             self.height_view = False
             self.show_map()
         except Exception as e:
-            messagebox.showerror("Load Error", f"Failed to load map:\n{str(e)}")
+            messagebox.showerror(_('Load Error'), _('Failed to load map:\n{str}', str=str(e)))
 
     # ---------------------------------------------------- TaleSpire export
     def open_talespire_dialog(self):
         if not self.map_data:
             return
         win = ctk.CTkToplevel(self.root)
-        win.title("Export to TaleSpire")
+        win.title(_('Export to TaleSpire'))
         win.geometry("560x640")
         win.transient(self.root)
         win.after(150, lambda: (win.grab_set(), win.focus_force()))
 
-        name_var = tk.StringVar(value=f"{self.map_title()} hex map")
+        name_var = tk.StringVar(value=_('{map_title} hex map', map_title=self.map_title()))
         tph_var = tk.IntVar(value=6)
         height_var = tk.IntVar(value=12)
-        shape_var = tk.StringVar(value='Smooth slopes')
-        props_var = tk.StringVar(value='Normal')
+        shape_var = tk.StringVar(value=_('Smooth slopes'))
+        props_var = tk.StringVar(value=_('Normal'))
         rivers_var = tk.BooleanVar(value=True)
-        scope_var = tk.StringVar(value='All hexes')
+        scope_var = tk.StringVar(value=_('All hexes'))
         kit_var = tk.BooleanVar(value=True)
 
-        ctk.CTkLabel(win, text="Export to TaleSpire", font=("Arial", 18, "bold")).pack(pady=(15, 4))
-        ctk.CTkLabel(win, text="Builds the map from real TaleSpire tiles and props as slabs you paste with "
-                               "Ctrl+V.", font=("Arial", 11), wraplength=500).pack(pady=(0, 8))
+        ctk.CTkLabel(win, text=_('Export to TaleSpire'), font=("Arial", 18, "bold")).pack(pady=(15, 4))
+        ctk.CTkLabel(win, text=_('Builds the map from real TaleSpire tiles and props as slabs you paste with Ctrl+V.'), font=("Arial", 11), wraplength=500).pack(pady=(0, 8))
         form = ctk.CTkFrame(win)
         form.pack(fill='x', padx=20)
 
         def row(label, make):
             f = ctk.CTkFrame(form, fg_color='transparent')
             f.pack(fill='x', pady=4, padx=10)
-            ctk.CTkLabel(f, text=label, width=170, anchor='w').pack(side='left')
+            ctk.CTkLabel(f, text=label, width=200, anchor='w', justify='left', wraplength=196).pack(side='left')
             make(f).pack(side='left', fill='x', expand=True)
 
         size_label = ctk.CTkLabel(form, text="", font=("Arial", 10))
 
-        def update_size(*_):
+        def update_size(*_a):
             t = int(tph_var.get())
             G = grid_geometry(self.map_data)
             x0, y0, x1, y1 = G.bounds(self.map_data['width'], self.map_data['height'], t / math.sqrt(3))
             w, h = int(math.ceil(x1 - x0 - 1e-9)), int(math.ceil(y1 - y0 - 1e-9))
-            size_label.configure(text=f"Each {G.cell_name} is {t} tiles ({t * 5} ft) across; the map is about {w} × {h} "
-                                      f"tiles.{'  TaleSpire shows about 300 tiles from one spot.' if max(w, h) > 300 else ''}")
+            size_label.configure(text=_('Each {cell_name} is {t} tiles ({value} ft) across; the map is about {w} × {h} tiles.{value2}', cell_name=_(G.cell_name), t=t, value=t * 5, w=w, h=h, value2=_('  TaleSpire shows about 300 tiles from one spot.') if max(w, h) > 300 else ''))
 
-        row("Name:", lambda f: ctk.CTkEntry(f, textvariable=name_var))
-        row(f"Tiles per {self.cell_word()}:", lambda f: ctk.CTkSlider(f, from_=3, to=12, number_of_steps=9, variable=tph_var,
+        row(_('Name:'), lambda f: ctk.CTkEntry(f, textvariable=name_var))
+        row(_('Tiles per {cell_word}:', cell_word=_(self.cell_word())), lambda f: ctk.CTkSlider(f, from_=3, to=12, number_of_steps=9, variable=tph_var,
                                                       command=update_size))
         size_label.pack(anchor='w', padx=20)
-        row("Tallest ground (tiles):", lambda f: ctk.CTkSlider(f, from_=2, to=40, number_of_steps=38,
+        row(_('Tallest ground (tiles):'), lambda f: ctk.CTkSlider(f, from_=2, to=40, number_of_steps=38,
                                                                variable=height_var))
         hl = ctk.CTkLabel(form, text="", font=("Arial", 10))
         hl.pack(anchor='w', padx=20)
-        height_var.trace_add('write', lambda *_: hl.configure(
-            text=f"The highest land stands {height_var.get()} tiles ({height_var.get() * 5} ft) above sea level."))
-        row("Terrain:", lambda f: ctk.CTkSegmentedButton(f, values=['Smooth slopes', 'Terraced hexes'],
+        height_var.trace_add('write', lambda *_e: hl.configure(
+            text=_('The highest land stands {value} tiles ({value2} ft) above sea level.', value=height_var.get(), value2=height_var.get() * 5)))
+        row(_('Terrain:'), lambda f: ctk.CTkSegmentedButton(f, values=[_('Smooth slopes'), _('Terraced hexes')],
                                                          variable=shape_var))
-        row("Trees and rocks:", lambda f: ctk.CTkSegmentedButton(f, values=['None', 'Light', 'Normal', 'Dense'],
+        row(_('Trees and rocks:'), lambda f: ctk.CTkSegmentedButton(f, values=[_('None'), _('Light'), _('Normal'), _('Dense')],
                                                                  variable=props_var))
-        row("Include:", lambda f: ctk.CTkSegmentedButton(f, values=['All hexes', 'Explored hexes only'],
+        row(_('Include:'), lambda f: ctk.CTkSegmentedButton(f, values=[_('All hexes'), _('Explored hexes only')],
                                                          variable=scope_var))
-        ctk.CTkCheckBox(win, text="Cut river channels", variable=rivers_var).pack(anchor='w', padx=40, pady=(10, 3))
-        ctk.CTkCheckBox(win, text=f"Reveal kit for fog of war (one slab per {self.cell_word()} + explored base)",
+        ctk.CTkCheckBox(win, text=_('Cut river channels'), variable=rivers_var).pack(anchor='w', padx=40, pady=(10, 3))
+        ctk.CTkCheckBox(win, text=_('Reveal kit for fog of war (one slab per {cell_word} + explored base)', cell_word=_(self.cell_word())),
                         variable=kit_var).pack(anchor='w', padx=40, pady=3)
-        ctk.CTkLabel(win, text="The terrain is real tiles on TaleSpire's 1×1 grid, so line of sight, Vision "
-                               "Limits and fog of war are blocked by hills, cliffs and trees. Use the reveal kit to "
-                               "paste hexes in as the party discovers them; every slab shares one corner pebble, so "
-                               "pieces line up.", font=("Arial", 10), wraplength=480, justify='left').pack(
+        ctk.CTkLabel(win, text=_("The terrain is real tiles on TaleSpire's 1×1 grid, so line of sight, Vision Limits and fog of war are blocked by hills, cliffs and trees. Use the reveal kit to paste hexes in as the party discovers them; every slab shares one corner pebble, so pieces line up."), font=("Arial", 10), wraplength=480, justify='left').pack(
             padx=20, pady=(8, 4))
         update_size()
         height_var.set(12)
 
         def do_export():
-            out_dir = filedialog.askdirectory(title="Choose a folder for the TaleSpire files", parent=win)
+            out_dir = filedialog.askdirectory(title=_('Choose a folder for the TaleSpire files'), parent=win)
             if not out_dir:
                 return
             win.configure(cursor='watch')
             win.update_idletasks()
             try:
                 res = talespire_export.export(
-                    self.map_data, self.profile, out_dir, name_var.get() or 'hex map',
+                    self.map_data, self.profile, out_dir, name_var.get() or _('hex map'),
                     tiles_per_hex=int(tph_var.get()), max_height=int(height_var.get()),
-                    smooth=shape_var.get() == 'Smooth slopes', props=props_var.get().lower(),
-                    rivers=rivers_var.get(), scope='explored' if scope_var.get().startswith('Explored') else 'all',
+                    smooth=shape_var.get() == _('Smooth slopes'),
+                    props={_('None'): 'none', _('Light'): 'light', _('Normal'): 'normal',
+                           _('Dense'): 'dense'}.get(props_var.get(), 'normal'),
+                    rivers=rivers_var.get(), scope='explored' if scope_var.get() == _('Explored hexes only') else 'all',
                     reveal_kit=kit_var.get())
             except Exception as e:
                 win.configure(cursor='')
-                messagebox.showerror("TaleSpire Export", f"Export failed:\n{e}", parent=win)
+                messagebox.showerror(_('TaleSpire Export'), _('Export failed:\n{e}', e=e), parent=win)
                 return
             win.destroy()
             self.show_talespire_result(res)
 
-        ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="green",
+        ctk.CTkButton(win, text=_('Export…'), font=("Arial", 14, "bold"), height=40, fg_color="green",
                       hover_color="dark green", command=do_export).pack(pady=14)
 
     def show_talespire_result(self, res):
         win = ctk.CTkToplevel(self.root)
-        win.title("TaleSpire slabs")
+        win.title(_('TaleSpire slabs'))
         win.geometry("560x520")
         win.transient(self.root)
         main = res['main']
-        ctk.CTkLabel(win, text="TaleSpire slabs ready", font=("Arial", 18, "bold")).pack(pady=(14, 4))
-        ctk.CTkLabel(win, text="Copy a piece, switch to TaleSpire (build mode) and press Ctrl+V, then click to "
-                               "place it. Place every further piece so its corner pebble sits on the first "
-                               "piece's pebble.", font=("Arial", 11), wraplength=500, justify='left').pack(padx=16)
+        ctk.CTkLabel(win, text=_('TaleSpire slabs ready'), font=("Arial", 18, "bold")).pack(pady=(14, 4))
+        ctk.CTkLabel(win, text=_("Copy a piece, switch to TaleSpire (build mode) and press Ctrl+V, then click to place it. Place every further piece so its corner pebble sits on the first piece's pebble."), font=("Arial", 11), wraplength=500, justify='left').pack(padx=16)
         box = ctk.CTkScrollableFrame(win, height=260)
         box.pack(fill='both', expand=True, padx=16, pady=10)
         status = ctk.CTkLabel(win, text="", font=("Arial", 11, "bold"))
@@ -2510,19 +2602,17 @@ class HexMapApp:
         def copy(text, n):
             self.root.clipboard_clear()
             self.root.clipboard_append(text)
-            status.configure(text=f"Piece {n} copied: paste it in TaleSpire with Ctrl+V.")
+            status.configure(text=_('Piece {n} copied: paste it in TaleSpire with Ctrl+V.', n=n))
 
         for n, (keys, text, size) in enumerate(main, 1):
             r = ctk.CTkFrame(box)
             r.pack(fill='x', pady=3)
-            ctk.CTkLabel(r, text=f"Piece {n} of {len(main)}: {len(keys)} hexes, "
-                                 f"{res['model'].count(keys):,} assets, {size / talespire_export.SLAB_LIMIT:.0%} "
-                                 f"of the slab limit", anchor='w').pack(side='left', padx=8)
-            ctk.CTkButton(r, text="📋 Copy", width=80,
+            ctk.CTkLabel(r, text=_('Piece {n} of {len}: {len2} hexes, {count:,} assets, {value:.0%} of the slab limit', n=n, len=len(main), len2=len(keys), count=res['model'].count(keys), value=size / talespire_export.SLAB_LIMIT), anchor='w').pack(side='left', padx=8)
+            ctk.CTkButton(r, text=_('📋 Copy'), width=80,
                           command=lambda t=text, i=n: copy(t, i)).pack(side='right', padx=6, pady=4)
         status.pack(pady=(0, 4))
         files = '\n'.join(os.path.basename(p) for p in res['paths'])
-        ctk.CTkLabel(win, text=f"Also saved in {os.path.dirname(res['paths'][0])}:\n{files}", font=("Arial", 10),
+        ctk.CTkLabel(win, text=_('Also saved in {dirname}:\n{files}', dirname=os.path.dirname(res['paths'][0]), files=files), font=("Arial", 10),
                      wraplength=520, justify='left').pack(padx=16, pady=(0, 12))
 
     # ------------------------------------------------------ Foundry export
@@ -2530,12 +2620,12 @@ class HexMapApp:
         if not self.map_data:
             return
         win = ctk.CTkToplevel(self.root)
-        win.title("Export to Foundry VTT")
+        win.title(_('Export to Foundry VTT'))
         win.geometry("560x680")
         win.transient(self.root)
         win.after(150, lambda: (win.grab_set(), win.focus_force()))
 
-        default_name = f"{self.map_title()} hex map"
+        default_name = _('{map_title} hex map', map_title=self.map_title())
         name_var = tk.StringVar(value=default_name)
         grid_var = tk.StringVar(value='100')
         dist_var = tk.StringVar(value='6')
@@ -2544,11 +2634,11 @@ class HexMapApp:
         fog_var = tk.BooleanVar(value=False)
         labels_var = tk.BooleanVar(value=True)
         cw, cws = self.cell_word(), self.cells_word(self.map_data.get('grid_type'))
-        pins_var = tk.StringVar(value=f'Explored {cws} only')
-        version_var = tk.StringVar(value='v12 or newer')
+        pins_var = tk.StringVar(value=_('Explored {cws} only', cws=_(cws)))
+        version_var = tk.StringVar(value=_('v12 or newer'))
 
-        ctk.CTkLabel(win, text="Export to Foundry VTT", font=("Arial", 18, "bold")).pack(pady=(15, 5))
-        ctk.CTkLabel(win, text="Creates a map image and a scene file for Foundry's Import Data.",
+        ctk.CTkLabel(win, text=_('Export to Foundry VTT'), font=("Arial", 18, "bold")).pack(pady=(15, 5))
+        ctk.CTkLabel(win, text=_("Creates a map image and a scene file for Foundry's Import Data."),
                      font=("Arial", 11)).pack(pady=(0, 10))
         form = ctk.CTkFrame(win)
         form.pack(fill='x', padx=20)
@@ -2556,25 +2646,24 @@ class HexMapApp:
         def row(label, widget_fn):
             f = ctk.CTkFrame(form, fg_color='transparent')
             f.pack(fill='x', pady=4, padx=10)
-            ctk.CTkLabel(f, text=label, width=170, anchor='w').pack(side='left')
+            ctk.CTkLabel(f, text=label, width=200, anchor='w', justify='left', wraplength=196).pack(side='left')
             widget_fn(f).pack(side='left', fill='x', expand=True)
 
-        row("Scene name:", lambda f: ctk.CTkEntry(f, textvariable=name_var))
-        row("Foundry version:", lambda f: ctk.CTkOptionMenu(f, values=['v12 or newer', 'v11'],
+        row(_('Scene name:'), lambda f: ctk.CTkEntry(f, textvariable=name_var))
+        row(_('Foundry version:'), lambda f: ctk.CTkOptionMenu(f, values=[_('v12 or newer'), 'v11'],
                                                             variable=version_var))
-        row(f"Grid size (px per {cw}):", lambda f: ctk.CTkEntry(f, textvariable=grid_var, width=80))
-        row(f"Distance per {cw}:", lambda f: ctk.CTkEntry(f, textvariable=dist_var, width=80))
-        row("Distance units:", lambda f: ctk.CTkEntry(f, textvariable=units_var, width=80))
-        row("Image folder in Foundry:", lambda f: ctk.CTkEntry(f, textvariable=folder_var))
-        row("Map pins:", lambda f: ctk.CTkOptionMenu(
-            f, values=[f'Explored {cws} only', 'All settlements & POIs (GM)', 'None'], variable=pins_var))
-        ctk.CTkCheckBox(win, text="Bake fog of war into the image (player map)", variable=fog_var).pack(
+        row(_('Grid size (px per {cw}):', cw=_(cw)), lambda f: ctk.CTkEntry(f, textvariable=grid_var, width=80))
+        row(_('Distance per {cw}:', cw=_(cw)), lambda f: ctk.CTkEntry(f, textvariable=dist_var, width=80))
+        row(_('Distance units:'), lambda f: ctk.CTkEntry(f, textvariable=units_var, width=80))
+        row(_('Image folder in Foundry:'), lambda f: ctk.CTkEntry(f, textvariable=folder_var))
+        row(_('Map pins:'), lambda f: ctk.CTkOptionMenu(
+            f, values=[_('Explored {cws} only', cws=_(cws)), _('All settlements & POIs (GM)'), _('None')], variable=pins_var))
+        ctk.CTkCheckBox(win, text=_('Bake fog of war into the image (player map)'), variable=fog_var).pack(
             anchor='w', padx=40, pady=(12, 4))
-        ctk.CTkCheckBox(win, text="Show settlement names on the image", variable=labels_var).pack(
+        ctk.CTkCheckBox(win, text=_('Show settlement names on the image'), variable=labels_var).pack(
             anchor='w', padx=40, pady=4)
         coords_get = self.coords_option(win)
-        ctk.CTkLabel(win, text="Map pins have no journal entry, so every player can see them. Use "
-                               f"'Explored {cws} only' to avoid spoilers.", font=("Arial", 10),
+        ctk.CTkLabel(win, text=_("Map pins have no journal entry, so every player can see them. Use 'Explored {cws} only' to avoid spoilers.", cws=_(cws)), font=("Arial", 10),
                      wraplength=460, justify='left').pack(padx=20, pady=(8, 4))
 
         def do_export():
@@ -2582,44 +2671,36 @@ class HexMapApp:
                 grid_px = int(grid_var.get())
                 distance = float(dist_var.get())
             except ValueError:
-                messagebox.showerror("Foundry Export", "Grid size and distance must be numbers.", parent=win)
+                messagebox.showerror(_('Foundry Export'), _('Grid size and distance must be numbers.'), parent=win)
                 return
             if not 50 <= grid_px <= 400:
-                messagebox.showerror("Foundry Export", "Grid size must be between 50 and 400 pixels.", parent=win)
+                messagebox.showerror(_('Foundry Export'), _('Grid size must be between 50 and 400 pixels.'), parent=win)
                 return
-            out_dir = filedialog.askdirectory(title="Choose a folder for the Foundry files", parent=win)
+            out_dir = filedialog.askdirectory(title=_('Choose a folder for the Foundry files'), parent=win)
             if not out_dir:
                 return
-            pins = {f'Explored {cws} only': 'explored', 'All settlements & POIs (GM)': 'all'}.get(pins_var.get(),
+            pins = {_('Explored {cws} only', cws=_(cws)): 'explored',
+                    _('All settlements & POIs (GM)'): 'all'}.get(pins_var.get(),
                                                                                                 'none')
             try:
                 png, js, src, warning = foundry_export.export_scene(
-                    self.map_data, self.profile, out_dir, name_var.get() or 'hex map', grid_px=grid_px,
+                    self.map_data, self.profile, out_dir, name_var.get() or _('hex map'), grid_px=grid_px,
                     distance=distance, units=units_var.get() or 'mi', image_folder=folder_var.get(),
                     fog=fog_var.get(), labels=labels_var.get(), pins=pins, scene_name=name_var.get(),
                     **coords_get(),
                     layout='v11' if version_var.get() == 'v11' else 'v12')
             except Exception as e:
-                messagebox.showerror("Foundry Export", f"Export failed:\n{e}", parent=win)
+                messagebox.showerror(_('Foundry Export'), _('Export failed:\n{e}', e=e), parent=win)
                 return
             win.destroy()
-            folder = folder_var.get().strip().strip('/') or '(your Data folder root)'
-            msg = (f"Files written:\n  {os.path.basename(png) if png else '(no image)'}\n  {os.path.basename(js)}\n\n"
-                   f"To use them in Foundry:\n"
-                   f"1. Put the image in your Foundry user data folder under Data/{folder}/ "
-                   f"(or upload it there with the File Browser). The scene expects it at \"{src}\".\n"
-                   f"2. Create a new scene, right-click it in the Scenes sidebar and choose Import Data, "
-                   f"then pick the scene JSON file.\n"
-                   f"3. The grid is set to {'Square' if cw == 'square' else 'Hexagonal Columns (Odd)'}, "
-                   f"{grid_px} px, {distance:g} {units_var.get()} per {cw}.\n\n"
-                   f"Import into a new scene rather than one you've already used."
-                   + ("" if cw == 'square' else " If the grid is still half a hex off vertically, export "
-                                                "again with the other Foundry version setting."))
+            folder = folder_var.get().strip().strip('/') or _('(your Data folder root)')
+            msg = (_('Files written:\n  {value}\n  {basename}\n\nTo use them in Foundry:\n1. Put the image in your Foundry user data folder under Data/{folder}/ (or upload it there with the File Browser). The scene expects it at "{src}".\n2. Create a new scene, right-click it in the Scenes sidebar and choose Import Data, then pick the scene JSON file.\n3. The grid is set to {value2}, {grid_px} px, {distance:g} {value3} per {cw}.\n\nImport into a new scene rather than one you\'ve already used.', value=os.path.basename(png) if png else _('(no image)'), basename=os.path.basename(js), folder=folder, src=src, value2=_('Square') if cw == 'square' else _('Hexagonal Columns (Odd)'), grid_px=grid_px, distance=distance, value3=units_var.get(), cw=_(cw))
+                   + ("" if cw == 'square' else _(' If the grid is still half a hex off vertically, export again with the other Foundry version setting.')))
             if warning:
                 msg = warning + "\n\n" + msg
-            messagebox.showinfo("Foundry Export", msg)
+            messagebox.showinfo(_('Foundry Export'), msg)
 
-        ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="green",
+        ctk.CTkButton(win, text=_('Export…'), font=("Arial", 14, "bold"), height=40, fg_color="green",
                       hover_color="dark green", command=do_export).pack(pady=15)
 
     def coords_option(self, win):
@@ -2629,28 +2710,30 @@ class HexMapApp:
         The choices are remembered for the next export."""
         cws = self.cells_word(self.map_data.get('grid_type'))
         on_var = tk.BooleanVar(value=self.settings.get('export_coords', False))
-        scope_labels = {'all': f'All {cws}', 'explored': f'Explored {cws} only'}
+        scope_labels = {'all': _('All {cws}', cws=_(cws)), 'explored': _('Explored {cws} only', cws=_(cws))}
         scope_var = tk.StringVar(value=scope_labels[self.settings.get('export_coords_scope', 'all')])
-        fmt_by_label = {v: k for k, v in render.COORD_FORMATS.items()}
-        fmt_var = tk.StringVar(value=render.COORD_FORMATS[self.settings.get('coord_format', 'qr')])
+        fmt_by_label = {_(v): k for k, v in render.COORD_FORMATS.items()}
+        fmt_var = tk.StringVar(value=_(render.COORD_FORMATS[self.settings.get('coord_format', 'qr')]))
         box = ctk.CTkFrame(win, fg_color='transparent')
         box.pack(anchor='w', padx=40, pady=4, fill='x')
         row1 = ctk.CTkFrame(box, fg_color='transparent')
         row1.pack(anchor='w', fill='x')
+        seg_row = ctk.CTkFrame(box, fg_color='transparent')
+        seg_row.pack(anchor='w', pady=(4, 0))
         row2 = ctk.CTkFrame(box, fg_color='transparent')
         row2.pack(anchor='w', pady=(4, 0))
-        seg = ctk.CTkSegmentedButton(row1, values=list(scope_labels.values()), variable=scope_var)
-        ctk.CTkLabel(row2, text="Coordinate style:", font=("Arial", 11)).pack(side='left', padx=(28, 6))
-        menu = ctk.CTkOptionMenu(row2, values=list(render.COORD_FORMATS.values()), variable=fmt_var, width=230)
+        seg = ctk.CTkSegmentedButton(seg_row, values=list(scope_labels.values()), variable=scope_var)
+        ctk.CTkLabel(row2, text=_('Coordinate style:'), font=("Arial", 11)).pack(side='left', padx=(28, 6))
+        menu = ctk.CTkOptionMenu(row2, values=list(fmt_by_label), variable=fmt_var, width=230)
         menu.pack(side='left')
 
         def sync():
             state = 'normal' if on_var.get() else 'disabled'
             seg.configure(state=state)
             menu.configure(state=state)
-        ctk.CTkCheckBox(row1, text="Bake cell coordinates on the image", variable=on_var,
+        ctk.CTkCheckBox(row1, text=_('Bake cell coordinates on the image'), variable=on_var,
                         command=sync).pack(side='left')
-        seg.pack(side='left', padx=10)
+        seg.pack(side='left', padx=(28, 0))
         sync()
 
         def get():
@@ -2667,25 +2750,24 @@ class HexMapApp:
         if not self.map_data:
             return
         win = ctk.CTkToplevel(self.root)
-        win.title("Export to Roll20")
+        win.title(_('Export to Roll20'))
         win.geometry("560x720")
         win.transient(self.root)
         win.after(150, lambda: (win.grab_set(), win.focus_force()))
         cw, cws = self.cell_word(), self.cells_word(self.map_data.get('grid_type'))
         hexy = cw == 'hex'
-        name_var = tk.StringVar(value=f"{self.map_title()} {cw} map")
+        name_var = tk.StringVar(value=_('{map_title} {cw} map', map_title=self.map_title(), cw=_(cw)))
         px_var = tk.IntVar(value=100)
-        engine_var = tk.StringVar(value='Jumpgate (current Roll20)')
+        engine_var = tk.StringVar(value=_('Jumpgate (current Roll20)'))
         format_var = tk.StringVar(value='PNG')
         dist_var = tk.StringVar(value='6')
         units_var = tk.StringVar(value='mi')
-        places_var = tk.StringVar(value='All (GM list)')
+        places_var = tk.StringVar(value=_('All (GM list)'))
         fog_var = tk.BooleanVar(value=False)
         labels_var = tk.BooleanVar(value=True)
 
-        ctk.CTkLabel(win, text="Export to Roll20", font=("Arial", 18, "bold")).pack(pady=(15, 4))
-        ctk.CTkLabel(win, text="Makes a Universal VTT file for Roll20's Upload Background: a new page with the "
-                               "map already sized to Roll20's grid.", font=("Arial", 11), wraplength=480).pack(
+        ctk.CTkLabel(win, text=_('Export to Roll20'), font=("Arial", 18, "bold")).pack(pady=(15, 4))
+        ctk.CTkLabel(win, text=_("Makes a Universal VTT file for Roll20's Upload Background: a new page with the map already sized to Roll20's grid."), font=("Arial", 11), wraplength=480).pack(
             pady=(0, 10))
         form = ctk.CTkFrame(win)
         form.pack(fill='x', padx=20)
@@ -2693,27 +2775,26 @@ class HexMapApp:
         def row(label, widget_fn):
             f = ctk.CTkFrame(form, fg_color='transparent')
             f.pack(fill='x', pady=4, padx=10)
-            ctk.CTkLabel(f, text=label, width=170, anchor='w').pack(side='left')
+            ctk.CTkLabel(f, text=label, width=200, anchor='w', justify='left', wraplength=196).pack(side='left')
             w = widget_fn(f)
             w.pack(side='left', fill='x', expand=True)
             return w
 
-        row("Page name:", lambda f: ctk.CTkEntry(f, textvariable=name_var))
+        row(_('Page name:'), lambda f: ctk.CTkEntry(f, textvariable=name_var))
         if hexy:
-            row("Roll20 grid engine:", lambda f: ctk.CTkOptionMenu(
-                f, values=['Jumpgate (current Roll20)', 'Legacy'], variable=engine_var))
+            row(_('Roll20 grid engine:'), lambda f: ctk.CTkOptionMenu(
+                f, values=[_('Jumpgate (current Roll20)'), _('Legacy')], variable=engine_var))
         px_label = ctk.CTkLabel(form, text='', font=("Arial", 10), anchor='w', justify='left', wraplength=460)
 
-        def update_size(*_):
+        def update_size(*_a):
             try:
                 geo = roll20_export.page_geometry(self.map_data, px_var.get(),
-                                                  'legacy' if engine_var.get() == 'Legacy' else 'jumpgate')
+                                                  'legacy' if engine_var.get() == _('Legacy') else 'jumpgate')
             except (tk.TclError, ValueError):
                 return
             mp = geo['w'] * geo['h'] / 1e6
-            px_label.configure(text=f"{px_var.get()} px per {cw} → picture {geo['w']} × {geo['h']} px "
-                                    f"({mp:.0f} megapixels), page {geo['units_w']} × {geo['units_h']} units"
-                               + ("  ⚠ large" if max(geo['w'], geo['h']) > roll20_export.BIG_SIDE else ''))
+            px_label.configure(text=_('{value} px per {cw} → picture {w} × {h} px ({mp:.0f} megapixels), page {units_w} × {units_h} units', value=px_var.get(), cw=_(cw), w=geo['w'], h=geo['h'], mp=mp, units_w=geo['units_w'], units_h=geo['units_h'])
+                               + (_('  ⚠ large') if max(geo['w'], geo['h']) > roll20_export.BIG_SIDE else ''))
 
         def px_row(f):
             fr = ctk.CTkFrame(f, fg_color='transparent')
@@ -2722,65 +2803,60 @@ class HexMapApp:
                 side='left', fill='x', expand=True)
             ctk.CTkLabel(fr, textvariable=px_var, width=36).pack(side='left')
             return fr
-        row(f"Picture px per {cw}:", px_row)
+        row(_('Picture px per {cw}:', cw=_(cw)), px_row)
         px_label.pack(fill='x', padx=12, pady=(0, 4))
         engine_var.trace_add('write', update_size)
         update_size()
-        row("Image format:", lambda f: ctk.CTkOptionMenu(f, values=['PNG', 'JPEG (smaller)'], variable=format_var))
-        row(f"Distance per {cw}:", lambda f: ctk.CTkEntry(f, textvariable=dist_var, width=80))
-        row("Distance units:", lambda f: ctk.CTkEntry(f, textvariable=units_var, width=80))
-        row("Places list:", lambda f: ctk.CTkOptionMenu(
-            f, values=['All (GM list)', f'Explored {cws} only', 'None'], variable=places_var))
-        ctk.CTkCheckBox(win, text="Bake fog of war into the picture (player map)", variable=fog_var).pack(
+        row(_('Image format:'), lambda f: ctk.CTkOptionMenu(f, values=['PNG', _('JPEG (smaller)')], variable=format_var))
+        row(_('Distance per {cw}:', cw=_(cw)), lambda f: ctk.CTkEntry(f, textvariable=dist_var, width=80))
+        row(_('Distance units:'), lambda f: ctk.CTkEntry(f, textvariable=units_var, width=80))
+        row(_('Places list:'), lambda f: ctk.CTkOptionMenu(
+            f, values=[_('All (GM list)'), _('Explored {cws} only', cws=_(cws)), _('None')], variable=places_var))
+        ctk.CTkCheckBox(win, text=_('Bake fog of war into the picture (player map)'), variable=fog_var).pack(
             anchor='w', padx=40, pady=(12, 4))
-        ctk.CTkCheckBox(win, text="Show settlement names on the picture", variable=labels_var).pack(
+        ctk.CTkCheckBox(win, text=_('Show settlement names on the picture'), variable=labels_var).pack(
             anchor='w', padx=40, pady=4)
         coords_get = self.coords_option(win)
-        ctk.CTkLabel(win, text=("Jumpgate is Roll20's current engine. Pick Legacy only for an older game that "
-                                "hasn't moved to Jumpgate: its hex grid is slightly irregular, and the picture "
-                                "is drawn to match it." if hexy else
-                                "Square maps line up the same way on Jumpgate and legacy games."),
+        ctk.CTkLabel(win, text=(_("Jumpgate is Roll20's current engine. Pick Legacy only for an older game that hasn't moved to Jumpgate: its hex grid is slightly irregular, and the picture is drawn to match it.") if hexy else
+                                _('Square maps line up the same way on Jumpgate and legacy games.')),
                      font=("Arial", 10), wraplength=470, justify='left').pack(padx=20, pady=(8, 4))
 
         def do_export():
             try:
                 distance = float(dist_var.get())
             except ValueError:
-                messagebox.showerror("Roll20 Export", "Distance must be a number.", parent=win)
+                messagebox.showerror(_('Roll20 Export'), _('Distance must be a number.'), parent=win)
                 return
-            out_dir = filedialog.askdirectory(title="Choose a folder for the Roll20 files", parent=win)
+            out_dir = filedialog.askdirectory(title=_('Choose a folder for the Roll20 files'), parent=win)
             if not out_dir:
                 return
-            places = {'All (GM list)': 'all', 'None': 'none'}.get(places_var.get(), 'explored')
+            places = {_('All (GM list)'): 'all', _('None'): 'none'}.get(places_var.get(), 'explored')
             try:
                 res = roll20_export.export(
-                    self.map_data, self.profile, out_dir, name_var.get() or f'{cw} map', px_per_cell=px_var.get(),
-                    engine='legacy' if hexy and engine_var.get() == 'Legacy' else 'jumpgate',
-                    image_format='jpg' if format_var.get().startswith('JPEG') else 'png',
+                    self.map_data, self.profile, out_dir, name_var.get() or _('{cw} map', cw=_(cw)), px_per_cell=px_var.get(),
+                    engine='legacy' if hexy and engine_var.get() == _('Legacy') else 'jumpgate',
+                    image_format='jpg' if format_var.get() == _('JPEG (smaller)') else 'png',
                     fog=fog_var.get(), labels=labels_var.get(), distance=distance, **coords_get(),
                     units=units_var.get() or 'mi', places=places)
             except Exception as e:
-                messagebox.showerror("Roll20 Export", f"Export failed:\n{e}", parent=win)
+                messagebox.showerror(_('Roll20 Export'), _('Export failed:\n{e}', e=e), parent=win)
                 return
             win.destroy()
             geo = res['geometry']
-            steps = ["1. In Roll20 open the Page Menu, choose Upload Background and pick the .uvtt file."]
+            steps = [_('1. In Roll20 open the Page Menu, choose Upload Background and pick the .uvtt file.')]
             if hexy and geo['cell_width'] != 1:
-                steps.append(f"2. Page Settings > Grid: type Hex (H), and multiply the cell width by "
-                             f"{geo['cell_width']:.10f} (if it is 1, enter {geo['cell_width']:.10f}).")
+                steps.append(_('2. Page Settings > Grid: type Hex (H), and multiply the cell width by {cell_width:.10f} (if it is 1, enter {cell_width:.10f}).', cell_width=geo['cell_width']))
             elif hexy:
-                steps.append("2. Page Settings > Grid: set the type to Hex (H). Leave the cell width as it is.")
-            steps.append(f"{len(steps) + 1}. Set the page scale to {distance:g} {units_var.get() or 'mi'} per cell.")
-            msg = ("Files written:\n  " + "\n  ".join(os.path.basename(p) for p in res['paths'])
-                   + f"\n\nUpload size {res['uvtt_mb']:.1f} MB (Roll20 allows 20 MB on Free, 50 MB on Plus, "
-                     f"100 MB on Pro).\n\n" + "\n".join(steps)
-                   + "\n\nThe .txt file has these steps, the settings for uploading the picture by hand, and "
-                     "where each settlement and place is on the page.")
+                steps.append(_('2. Page Settings > Grid: set the type to Hex (H). Leave the cell width as it is.'))
+            steps.append(_('{value}. Set the page scale to {distance:g} {value2} per cell.', value=len(steps) + 1, distance=distance, value2=units_var.get() or 'mi'))
+            msg = (_('Files written:\n  ') + "\n  ".join(os.path.basename(p) for p in res['paths'])
+                   + _('\n\nUpload size {uvtt_mb:.1f} MB (Roll20 allows 20 MB on Free, 50 MB on Plus, 100 MB on Pro).\n\n', uvtt_mb=res['uvtt_mb']) + "\n".join(steps)
+                   + _('\n\nThe .txt file has these steps, the settings for uploading the picture by hand, and where each settlement and place is on the page.'))
             if res['warnings']:
                 msg = "\n".join(res['warnings']) + "\n\n" + msg
-            messagebox.showinfo("Roll20 Export", msg)
+            messagebox.showinfo(_('Roll20 Export'), msg)
 
-        ctk.CTkButton(win, text="Export…", font=("Arial", 14, "bold"), height=40, fg_color="#9d174d",
+        ctk.CTkButton(win, text=_('Export…'), font=("Arial", 14, "bold"), height=40, fg_color="#9d174d",
                       hover_color="#831843", command=do_export).pack(pady=15)
 
 

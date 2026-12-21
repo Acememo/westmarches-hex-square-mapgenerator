@@ -23,8 +23,9 @@ Compared with the original repository:
 | Land editing | — | **⛏ Sculpt land**: raise, lower, smooth, flatten, slope, roughen or set the ground height; rivers and lakes follow the new heights |
 | 3D | — | **Tilted 3D view** you can rotate 360°, tilt, exaggerate, zoom and save as PNG |
 | Export | JSON save | **Foundry VTT scene** (image + scene file, grid aligned for v11-v13), **Roll20 page** (Universal VTT file sized to Roll20's grid) and **TaleSpire slabs** built from real tiles, with a per-cell reveal kit for fog of war |
+| Language | English only | **14 interface languages**: English, Español, Français, Deutsch, Português (Brasil), Italiano, Nederlands, Polski, Русский, Українська, Türkçe, 中文（简体）, 日本語, 한국어 |
 | Install | `pip install` by hand | **setup.bat** makes a private `.venv` with the requirements; **run.bat** starts the app from it |
-| Code | One file | Split into modules (`map_generation.py`, `setting_data.py`, `render.py`, `view3d.py`, `shape_editor.py`, `foundry_export.py`, `roll20_export.py`, `talespire_export.py`); Pillow added as a dependency |
+| Code | One file | Split into modules (`map_generation.py`, `setting_data.py`, `render.py`, `view3d.py`, `shape_editor.py`, `foundry_export.py`, `roll20_export.py`, `talespire_export.py`, `i18n.py`); Pillow added as a dependency |
 
 Maps saved with the original app still load.
 
@@ -153,6 +154,7 @@ python hex_map_generator.py
 - **📍 New Map**: Start creating a new hex or square map
 - **📂 Load Map**: Import a previously saved map (JSON file)
 - **⚙ Settings**: Configure the default cell size and display options
+- **🌐 Language** (top right): switch the whole app to another language
 
 ### 2. Map Setup
 Each part of the setup page is its own bordered panel with a header bar and icon, so the sections are easy to tell apart.
@@ -204,6 +206,7 @@ Each part of the setup page is its own bordered panel with a header bar and icon
 - **🎲 Foundry VTT**: Export the map as a Foundry scene (see below)
 
 ### 4. Settings
+- **Language**: the interface language; the whole app switches at once and remembers the choice
 - **Default cell size**: The size of hexes or squares at 1:1 zoom (15-50 pixels)
 - **Show Grid Lines**: Toggle hex borders
 - **Show Coordinates**: Display coordinate numbers on hexes
@@ -211,6 +214,18 @@ Each part of the setup page is its own bordered panel with a header bar and icon
 - **Elevation Shading**: Hillshade the map from the height data
 - **Show Rivers** and **Show Settlement Names**
 - **Elevation units**: metres or feet
+
+## Languages
+
+The interface is translated into 14 languages: English, Spanish, French, German, Portuguese (Brazil), Italian, Dutch, Polish, Russian, Ukrainian, Turkish, Chinese (Simplified), Japanese and Korean. Pick one from **🌐 Language** on the main menu or at the top of **⚙ Settings**. On first start the app uses your system language if it is one of these, and English otherwise. The choice is saved in `settings.json` (in `%APPDATA%\westmarches-mapgen` on Windows, `~/.config/westmarches-mapgen` elsewhere), together with the display settings.
+
+What is translated: every screen, button, dialog and message, the legend, the cell info panel, and the terrain, subtype, settlement, water and plane names.
+
+What stays in English: the generated proper names (settlements, rivers, lakes, seas, places of interest, factions), the setting and layer descriptions, Planescape layer names such as Avernus or Stygia, and the instruction `.txt` files written next to the TaleSpire, Foundry and Roll20 exports. Saved maps store the internal keys, so a map saved in one language opens in any other.
+
+Arabic, Hebrew, Hindi and other right-to-left or complex scripts are not offered, because Tk (the toolkit under CustomTkinter) does not lay them out correctly.
+
+**Adding or fixing a translation.** `locales/messages.json` is the numbered list of English texts. Each `locales/<code>.tsv` file has one line per text: the number, a tab, then the translation (write a line break as `\n`, keep every `{placeholder}` and separate plural forms with `|`). After you add new texts to the code, run `python tools/extract_messages.py` to append them to the list, then `python tests/check_translations.py` to see what each language is missing. A text with no translation shows in English.
 
 ## Planescape Layers
 
@@ -440,6 +455,8 @@ Each cell contains:
 - `roll20_export.py` – Roll20 export (Universal VTT file and picture)
 - `planescape_layers.py` – the layers of the Planescape Outer Planes
 - `talespire_export.py` – TaleSpire slab export
+- `i18n.py` – interface languages; `locales/` holds the translations
+- `tools/extract_messages.py` / `tests/check_translations.py` – update the list of texts / check every translation
 - `setup.bat` / `run.bat` – Windows: create the `.venv` and install requirements / start the app from it
 
 ## Tips for West Marches Campaigns

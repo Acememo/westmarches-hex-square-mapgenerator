@@ -1,0 +1,1320 @@
+0	Frio
+1	Temperado
+2	Quente
+3	Tropical
+4	Camada {n}: {name}
+5	{name} (camada {n})
+6	Oceano / mar
+7	Lagos
+8	Rios
+9	Gerador de mapas hexagonais - West Marches
+10	Idioma:
+11	Gerador de mapas hexagonais
+12	Ferramenta para campanhas West Marches
+13	📍 Novo mapa
+14	📂 Carregar mapa
+15	⚙ Configurações
+16	← Voltar
+17	Configuração do mapa
+18	Tamanho do mapa
+19	Largura ({cells}):
+20	Altura ({cells}):
+21	Semente (opcional):
+22	Grade:
+23	Quadrados
+24	Hexágonos
+25	  Os quadrados usam a grade de 8 direções: um passo na diagonal conta como um movimento.
+26	Formato do mapa
+27	🖼 Formato a partir de imagem…
+28	✏ Editar formato
+29	▭ Retângulo
+30	Cenário da campanha
+31	Cenário:
+32	Plano:
+33	Camada:
+34	Aleatório
+35	{n} (portal para {p})
+36	Clima:
+37	(gelo marinho e taiga no frio, selva e manguezais no clima tropical)
+38	Direção inicial
+39	Norte
+40	Sul
+41	Leste
+42	Oeste
+43	Porcentagem de fronteira sombria
+44	Tipos de terreno
+45	Selecionar tudo
+46	Limpar tudo
+47	Sem fronteira perigosa
+48	Facções
+49	Nome da facção
+50	Remover selecionadas
+51	Limpar
+52	⭐ Padrões do cenário
+53	💾 Salvar facções
+54	📂 Carregar facções
+55	Lugares personalizados
+56	★ Lugares únicos
+57	Cada um é colocado exatamente uma vez, espalhados pelo mapa.
+58	ex.: Tumba do Rei Dragão
+59	↻ Lugares repetíveis
+60	Podem aparecer várias vezes, misturados aos pontos de interesse gerados.
+61	ex.: Acampamento goblin
+62	⇄ Mover para repetíveis
+63	⇄ Mover para únicos
+64	💾 Salvar lugares
+65	📂 Carregar lugares
+66	▶ Gerar mapa
+67	Adicionar
+68	Cidade-portal:
+69	(sua cidade inicial)
+70	Uma única camada infinita
+71	(este plano não tem camadas)
+72	({n} camada conhecida)|({n} camadas conhecidas)
+73	({n} camada)|({n} camadas)
+74	Sua cidade-portal fica nesta borda; o lado oposto aponta para o Pináculo, onde a magia enfraquece.
+75	O lado oposto do mapa abriga a {lower}.
+76	Quanto da terra a {lower} cobre, medido a partir do lado oposto do mapa. 0% = nada, 100% = o mapa inteiro. Só os terrenos perigosos marcados abaixo são usados; se nenhum estiver marcado, não há fronteira.
+77	Se você deixar a lista vazia, os povoados usam as facções deste cenário:
+78	Terra
+79	Água (posicionada conforme os dados de altura)
+80	{value} (não está neste plano)
+81	Muito suave
+82	Suave
+83	Ondulado
+84	Moderado
+85	Acidentado
+86	Muito acidentado
+87	Escarpado
+88	Relevos pequenos e agitados
+89	Relevos um tanto pequenos
+90	Relevos médios
+91	Relevos grandes
+92	Relevos amplos
+93	Sem cânions
+94	Vales fluviais rasos
+95	Vales fluviais
+96	Cânions
+97	Cânions profundos
+98	Desfiladeiros muito profundos
+99	Altura do terreno
+100	Altura mínima da terra ({units}, vazio = automático):
+101	Pico mais alto ({units}, vazio = automático):
+102	Rapidez da mudança de altura
+103	Tamanho do relevo
+104	Escavação de cânions
+105	Restaurar padrões
+106	Terras baixas
+107	Terras altas
+108	Ermos
+109	Alpino
+110	Deixe as alturas vazias para o modo automático (a faixa natural de cada terreno). Uma faixa personalizada estica a terra entre suas alturas mínima e máxima; mares, lagos e rios continuam seguindo-a. A escavação de cânions aprofunda os leitos dos rios na terra, mais onde corre mais água, e adiciona subtipos de desfiladeiro e ravina.
+111	mar aberto
+112	vazio (fora do mapa)
+113	Formato personalizado de {value}: {width} × {height} {cells_word}, {value2} dentro do formato. Fora do formato: {outside}.\nO tamanho do mapa e a borda inicial seguem o formato.
+114	uma imagem
+115	Retângulo: o mapa ocupa a largura e a altura acima. Use "Formato a partir de imagem" para decalcar uma ilha, um deserto ou uma região de qualquer imagem de mapa.
+116	O editor de formato precisa do Pillow: pip install pillow
+117	O formato personalizado não pôde ser redesenhado com {cells_word} na sua escala, então o mapa voltou a ser um retângulo. Use Editar formato para configurá-lo.
+118	Salvar {title}
+119	Ainda não há {label} para salvar.
+120	Arquivos JSON
+121	Arquivos de texto (um por linha)
+122	Todos os arquivos
+123	{label}.json
+124	{len} {label} salvas.
+125	Não foi possível salvar:\n{e}
+126	Carregar {title}
+127	Arquivos JSON ou de texto
+128	Não foi possível carregar:\n{e}
+129	Nenhuma entrada ({label}) encontrada nesse arquivo.
+130	Substituir as {len} {label} atuais?\n\nSim = substituir, Não = adicionar à lista
+131	Salvar lugares
+132	Ainda não há lugares para salvar.
+133	Arquivos de texto
+134	{len} lugares únicos e {len2} repetíveis salvos.
+135	Carregar lugares
+136	Nenhum lugar encontrado nesse arquivo.
+137	Substituir os {value} lugares atuais?\n\nSim = substituir, Não = adicionar às listas
+138	Configurações
+139	O aplicativo inteiro muda de uma vez.
+140	Tamanho padrão da célula (pixels):
+141	Mostrar linhas da grade
+142	Mostrar coordenadas
+143	Sombreamento de relevo
+144	Mostrar rios
+145	Mostrar nomes dos povoados
+146	Estilo das coordenadas:
+147	Unidade de altura:
+148	Metros
+149	Pés
+150	Configurações salvas!
+151	Salvar configurações
+152	Erro
+153	Digite números válidos para largura e altura
+154	A largura e a altura devem estar entre 5 e 80 {cells_word}
+155	O pico mais alto deve ser maior que a altura mínima da terra
+156	Selecione pelo menos um tipo de terreno de terra
+157	Só terreno perigoso
+158	Só há terreno perigoso selecionado, então o mapa inteiro será fronteira perigosa. Continuar?
+159	Gerar o mapa de novo
+160	Este mapa tem notas ou {cells_word} revelados que serão perdidos. Gerar de novo mesmo assim?
+161	Gerador de mapas hexagonais - {map_title}
+162	← Menu
+163	🔁 Gerar de novo
+164	💾 Salvar
+165	🎲 Foundry
+166	🏰 TaleSpire
+167	🐉 Roll20
+168	👁 Revelar
+169	🔒 Ocultar
+170	🌫️ Névoa
+171	⛰ Alturas
+172	  ·  semente {seed}
+173	Ajustar
+174	🖌 Pintar água
+175	⛏ Esculpir terreno
+176	Legenda
+177	Notas
+178	Selecione um {cell_word} para ver/editar notas · roda = zoom, arrastar = mover
+179	Clique em um {cell_word} para ver detalhes e editar notas...
+180	💾 Salvar notas
+181	{value}: {frontier_actual:g}% da terra (pedido: {value2:g}%)
+182	Água e símbolos
+183	{river_name} (corre morro abaixo)
+184	Litoral / margem de lago
+185	{capital} inicial
+186	Cidade / vila
+187	Fortaleza / torre de menagem
+188	Acampamento / posto avançado
+189	Templo / santuário / mosteiro
+190	Porto
+191	Ponto de interesse ( + = vários )
+192	Marco / reino
+193	Ruínas
+194	Tumba / túmulo
+195	Caverna / covil
+196	Portal / fenda
+197	Mina / forja
+198	Torre
+199	Campo de batalha
+200	Nascente / cachoeira
+201	Estação modron / formiana
+202	NOTAS:\n
+203	Salvo
+204	Notas salvas!
+205	Névoa de guerra
+206	Névoa de guerra ativada: os {cells_word} inexplorados agora estão ocultos
+207	Névoa de guerra desativada: todos os {cells_word} agora estão visíveis
+208	✪ Marcos
+209	⌂ Povoados
+210	🔎 Encontrar um lugar
+211	Circular
+212	  · inexplorado
+213	Escolher…
+214	Não há lugares únicos neste mapa
+215	Não há marcos neste mapa
+216	Não há povoados
+217	{len} · {explored} explorados
+218	🏞 Lago
+219	🌊 Mar
+220	〰 Rio
+221	💧 Nascente
+222	⛰ Terra
+223	✕ Rio
+224	Concluído
+225	Pincel:
+226	(1 = um {cw}; Rio e Nascente usam um {cw})
+227	Manter os rios da chuva
+228	Calcular o fluxo após cada traço
+229	↶ Desfazer
+230	💧 Calcular fluxo
+231	Pinte no mapa. Arrastar com o botão direito move a vista.
+232	Pintar água
+233	{map_title} não tem rios nem lagos que corram, então não há água para pintar aqui.
+234	Lago enche sua bacia e escoa como um rio. Rio: desenhe-o; ele corre da ponta mais alta para a mais baixa, com o leito escavado onde for preciso. ✕ Rio remove um rio a partir dali rio acima. Arrastar com o botão direito move a vista.
+235	Edição do mapa
+236	Não foi possível calcular o fluxo da água:\n{e}
+237	{n} lago|{n} lagos
+238	{n} quadrado de rio|{n} quadrados de rio
+239	{n} hexágono de rio|{n} hexágonos de rio
+240	{n} nascente.|{n} nascentes.
+241	{n} quadrado de lago encostado no mar se juntou a ele.|{n} quadrados de lago encostados no mar se juntaram a ele.
+242	{n} hexágono de lago encostado no mar se juntou a ele.|{n} hexágonos de lago encostados no mar se juntaram a ele.
+243	{n} quadrado com povoado ficou seco.|{n} quadrados com povoado ficaram secos.
+244	{n} hexágono com povoado ficou seco.|{n} hexágonos com povoado ficaram secos.
+245	{n} quadrado remodelado.|{n} quadrados remodelados.
+246	{n} hexágono remodelado.|{n} hexágonos remodelados.
+247	Nada para desfazer.
+248	Desfeito. Ainda dá para desfazer {len} passo(s).
+249	⬆ Elevar
+250	⬇ Rebaixar
+251	≈ Suavizar
+252	▬ Aplanar
+253	◢ Encosta
+254	✶ Áspero
+255	= Definir
+256	Elevar: levanta o solo sob o pincel (uma colina de bordas suaves).
+257	Rebaixar: cava o solo (um vale ou uma bacia).
+258	Suavizar: nivela as saliências misturando cada {c} com seus vizinhos.
+259	Aplanar: leva o solo à altura do {c} onde o traço começa (um planalto).
+260	Encosta: arraste de um {c} a outro para uma encosta uniforme entre as alturas deles; o pincel define a largura.
+261	Áspero: adiciona saliências aleatórias (penhascos, ermos).
+262	Definir: põe o solo na altura exata digitada abaixo.
+263	{n} quadrado|{n} quadrados
+264	{n} hexágono|{n} hexágonos
+265	Força:
+266	Altura a definir ({u}):
+267	Bordas suaves
+268	Mostrar alturas
+269	Bacias profundas se enchem de água (lagos)
+270	 Rios e lagos seguem as novas alturas. Arrastar com o botão direito move a vista.
+271	Digite um número para a altura a definir.
+272	Encosta: arraste de uma célula a outra.
+273	para fora do mapa
+274	para {value}
+275	o mar
+276	um lago
+277	{name}, corre para {direction} {where}
+278	{title} ({q}, {r})\n{value}\n\nSituação: INEXPLORADO\n\n
+279	Este {cell_word} ainda não foi explorado.\nRevele-o para ver o terreno, os pontos de interesse e as notas.
+280	Terreno: {name}\n
+281	Subtipo: {subtype}\n
+282	Profundidade: {format_elev} abaixo do nível do mar\n
+283	Superfície da água: {format_elev}
+284	 (profundidade {format_elev})
+285	Altitude: {format_elev} ({format_elev2})\n
+286	Clima: {climate_word} (~{temperature:.0f} °C)\n
+287	Água: {water_name}\n
+288	Rio: {describe_river}\n
+289	Nascente: o rio nasce aqui\n
+290	Povoado: {name}\nTipo: {type}{value}\n
+291	 (porto)
+292	Portal para: {gate_to}\n
+293	Facção: {faction}\n
+294	 (único)
+295	 (marco)
+296	Pontos de interesse ({len}): {join}\n\n
+297	Ponto de interesse: {value}\n\n
+298	Situação: {value}\n{value2}\n\n
+299	EXPLORADO
+300	INEXPLORADO
+301	mapa-hex-{strftime}.json
+302	Exportar
+303	Mapa exportado com sucesso!
+304	Erro de exportação
+305	Falha ao exportar o mapa:\n{str}
+306	Erro ao carregar
+307	Falha ao carregar o mapa:\n{str}
+308	Exportar para TaleSpire
+309	Mapa hexagonal de {map_title}
+310	Encostas suaves
+311	Normal
+312	Todos os hexágonos
+313	Monta o mapa com peças e objetos reais do TaleSpire, em blocos que você cola com Ctrl+V.
+314	Cada {cell_name} tem {t} peças ({value} pés) de largura; o mapa tem cerca de {w} × {h} peças.{value2}
+315	  O TaleSpire mostra cerca de 300 peças a partir de um ponto.
+316	Nome:
+317	Peças por {cell_word}:
+318	Solo mais alto (peças):
+319	A terra mais alta fica {value} peças ({value2} pés) acima do nível do mar.
+320	Terreno:
+321	Hexágonos em degraus
+322	Árvores e rochas:
+323	Nenhum
+324	Poucos
+325	Densos
+326	Incluir:
+327	Só hexágonos explorados
+328	Escavar canais de rio
+329	Kit de revelação da névoa (1 bloco por {cell_word} + base)
+330	O terreno é feito de peças reais na grade 1×1 do TaleSpire, então colinas, penhascos e árvores bloqueiam a linha de visão, os limites de visão e a névoa de guerra. Use o kit de revelação para colar hexágonos conforme o grupo os descobre; todos os blocos compartilham uma pedrinha de canto, então as peças se alinham.
+331	Escolha uma pasta para os arquivos do TaleSpire
+332	mapa hexagonal
+333	Exportação para TaleSpire
+334	Falha na exportação:\n{e}
+335	Exportar…
+336	Blocos do TaleSpire
+337	Blocos do TaleSpire prontos
+338	Copie uma peça, mude para o TaleSpire (modo construção) e pressione Ctrl+V, depois clique para posicioná-la. Posicione cada peça seguinte com a pedrinha de canto sobre a pedrinha da primeira peça.
+339	Peça {n} copiada: cole-a no TaleSpire com Ctrl+V.
+340	Peça {n} de {len}: {len2} hexágonos, {count:,} recursos, {value:.0%} do limite do bloco
+341	📋 Copiar
+342	Também salvo em {dirname}:\n{files}
+343	Exportar para Foundry VTT
+344	Só {cws} explorados
+345	v12 ou mais recente
+346	Cria uma imagem do mapa e um arquivo de cena para o Import Data do Foundry.
+347	Nome da cena:
+348	Versão do Foundry:
+349	Tamanho da grade (px por {cw}):
+350	Distância por {cw}:
+351	Unidade de distância:
+352	Pasta de imagens no Foundry:
+353	Marcadores do mapa:
+354	Todos os povoados e pontos de interesse (mestre)
+355	Gravar a névoa de guerra na imagem (mapa dos jogadores)
+356	Mostrar nomes dos povoados na imagem
+357	Os marcadores não têm entrada de diário, então todos os jogadores os veem. Use "Só {cws} explorados" para evitar spoilers.
+358	Exportação para Foundry
+359	O tamanho da grade e a distância devem ser números.
+360	O tamanho da grade deve estar entre 50 e 400 pixels.
+361	Escolha uma pasta para os arquivos do Foundry
+362	(a raiz da sua pasta Data)
+363	Arquivos gravados:\n  {value}\n  {basename}\n\nPara usá-los no Foundry:\n1. Coloque a imagem na sua pasta de dados de usuário do Foundry, em Data/{folder}/ (ou envie-a para lá pelo navegador de arquivos). A cena espera encontrá-la em "{src}".\n2. Crie uma cena nova, clique nela com o botão direito na barra de Cenas e escolha Import Data; depois escolha o arquivo JSON da cena.\n3. A grade fica em {value2}, {grid_px} px, {distance:g} {value3} por {cw}.\n\nImporte numa cena nova, não numa que você já usou.
+364	(sem imagem)
+365	Quadrado
+366	Colunas hexagonais (ímpares)
+367	 Se a grade ainda estiver meio hexágono deslocada na vertical, exporte de novo com a outra opção de versão do Foundry.
+368	Todos os {cws}
+369	Gravar as coordenadas das células na imagem
+370	Exportar para Roll20
+371	Mapa de {cw} de {map_title}
+372	Jumpgate (Roll20 atual)
+373	Todos (lista do mestre)
+374	Cria um arquivo Universal VTT para o "Upload Background" do Roll20: uma página nova com o mapa já ajustado à grade do Roll20.
+375	Nome da página:
+376	Motor de grade do Roll20:
+377	Legacy
+378	{value} px por {cw} → imagem de {w} × {h} px ({mp:.0f} megapixels), página de {units_w} × {units_h} unidades
+379	  ⚠ grande
+380	Px de imagem por {cw}:
+381	Formato da imagem:
+382	JPEG (menor)
+383	Lista de lugares:
+384	Gravar a névoa de guerra na imagem (mapa dos jogadores)
+385	Mostrar nomes dos povoados na imagem
+386	Jumpgate é o motor atual do Roll20. Escolha Legacy só para um jogo antigo que não passou para o Jumpgate: a grade hexagonal dele é um pouco irregular, e a imagem é desenhada para combinar com ela.
+387	Mapas de quadrados se alinham do mesmo jeito no Jumpgate e em jogos legacy.
+388	Exportação para Roll20
+389	A distância deve ser um número.
+390	Escolha uma pasta para os arquivos do Roll20
+391	mapa de {cw}
+392	1. No Roll20, abra o menu de páginas, escolha Upload Background e selecione o arquivo .uvtt.
+393	2. Configurações da página > Grade: tipo Hex (H), e multiplique a largura da célula por {cell_width:.10f} (se for 1, digite {cell_width:.10f}).
+394	2. Configurações da página > Grade: defina o tipo como Hex (H). Deixe a largura da célula como está.
+395	{value}. Defina a escala da página em {distance:g} {value2} por célula.
+396	Arquivos gravados:\n
+397	\n\nTamanho do envio {uvtt_mb:.1f} MB (o Roll20 permite 20 MB no Free, 50 MB no Plus e 100 MB no Pro).\n\n
+398	\n\nO arquivo .txt tem estes passos, as configurações para enviar a imagem manualmente e onde fica cada povoado e lugar na página.
+399	Selecionar área
+400	Terra (não água)
+401	Água
+402	Cor parecida
+403	Substituir
+404	Formato do mapa a partir de imagem
+405	📂 Abrir imagem…
+406	Nenhuma imagem carregada
+407	1. Selecione a área
+408	Clique na área da imagem.
+409	Tolerância de cor
+410	Só área conectada
+411	Ignorar a borda/moldura da imagem
+412	Subtrair
+413	2. Edição à mão livre
+414	Pincel
+415	Laço
+416	Pincel/Laço adicionam com Adicionar ou Substituir e apagam com Subtrair\n(ou segure o botão direito para apagar).
+417	Tamanho do pincel
+418	Preencher buracos
+419	Suavizar
+420	Expandir
+421	Encolher
+422	Inverter
+423	Selecionar tudo
+424	3. Escala
+425	{title} na largura da área
+426	Distância no mapa
+427	Largura da imagem (milhas):
+428	Milhas por {cell}:
+429	Um {cell} entra se estiver coberto
+430	Mostrar prévia de {cell}
+431	4. Fora do formato
+432	Mar aberto (ilhas, costas)
+433	Vazio - fora do mapa (regiões)
+434	✔ Usar este formato
+435	Cancelar
+436	Abra uma imagem de mapa
+437	Imagens
+438	Abrir imagem
+439	Não foi possível abrir essa imagem:\n{e}
+440	{source}  ({value}×{value2} px)
+441	Abra uma imagem de mapa para começar.\n\nClique numa ilha, num deserto ou numa região para selecioná-la,\nretoque com o pincel ou o laço\ne depois escolha a escala.
+442	Nada selecionado ainda.
+443	A seleção é pequena demais para esta escala.
+444	{cells_word} demais ({width}×{height}). Use uma escala maior.
+445	\nMais de {MAX_HEXES_SIDE} {cw} de lado; use uma escala maior.
+446	Mapa: {width} × {height} {cw}\n{count} {cw} no formato (~{value:,.0f} mi² a {miles:g} mi/{cell}){warn}
+447	Selecione uma área primeiro.
+448	O mapa teria {width}×{height} {cells_word}. Escolha uma escala maior (menos {cells_word}).
+449	O formato precisa de pelo menos 6 {cells_word}.
+450	De cima
+451	Isométrica
+452	Ângulo baixo
+453	Do sul
+454	Terreno
+455	Vista 3D - {map_title}
+456	Vista 3D
+457	Rotação
+458	Inclinação
+459	Exagero de altura
+460	Vistas
+461	▶ Girar
+462	Redefinir vista
+463	Cor
+464	Altura
+465	Mostrar
+466	Povoados e marcos
+467	Todos os pontos de interesse
+468	Nomes dos povoados
+469	Contornos dos {title}
+470	Perspectiva
+471	Respeitar a névoa de guerra
+472	📷 Salvar imagem
+473	Arrastar: girar e inclinar\nArrastar com o botão direito: mover\nRoda: zoom\nClique em um {cell}: selecioná-lo\nSetas: girar / inclinar
+474	■ Parar
+475	Salvar imagem
+476	O Pillow é necessário para salvar imagens: pip install pillow
+477	Imagem PNG
+478	Vista 3D salva.
+479	hexágono
+480	hexágonos
+481	quadrado
+482	quadrados
+483	Hexágono
+484	gélido
+485	frio
+486	temperado
+487	quente
+488	tórrido
+489	Rio
+490	Fronteira sombria
+491	Fantasia genérica
+492	Reinos Esquecidos
+493	Planescape
+494	As Terras Exteriores
+495	Monte Celéstia
+496	Bitópia
+497	Elísio
+498	As Terras das Feras
+499	Arbórea
+500	Ysgard
+501	Limbo
+502	Pandemônio
+503	O Abismo
+504	Carceri
+505	O Ermo Cinzento do Hades
+506	Geena
+507	Baator (os Nove Infernos)
+508	Aqueronte
+509	Mechanus
+510	Arcádia
+511	as Terras das Feras
+512	o Abismo
+513	o Ermo Cinzento
+514	Baator
+515	12,7 (como no aplicativo)
+516	1308 (coluna, linha a partir de 01)
+517	Fronteira sombria
+518	Cidade grande
+519	Oceano
+520	Lago
+521	Vila
+522	Aldeia
+523	Cidade
+524	Posto avançado
+525	Forte
+526	Torre de menagem
+527	Planícies
+528	Campos
+529	Prado de flores silvestres
+530	Terras de cultivo
+531	Várzea
+532	Estepe
+533	Savana
+534	Charneca
+535	Costa arenosa
+536	Colinas dos túmulos
+537	Terra de ravinas
+538	Floresta
+539	Mata decídua
+540	Floresta primária
+541	Pinheiral
+542	Taiga
+543	Selva
+544	Mata ciliar
+545	Manguezal
+546	Emaranhado de árvores caídas
+547	Ravina arborizada
+548	Colinas
+549	Colinas onduladas
+550	Colinas rochosas
+551	Colinas arborizadas
+552	Contrafortes
+553	Charneca de altitude
+554	Falésias marinhas
+555	Coxilhas
+556	Colinas áridas
+557	Garganta fluvial
+558	Montanhas
+559	Picos
+560	Picos nevados
+561	Geleira
+562	Passo de montanha
+563	Penhascos
+564	Pico vulcânico
+565	Falésias costeiras
+566	Desfiladeiro profundo
+567	Pântano
+568	Brejo
+569	Turfeira
+570	Charco
+571	Marisma salgada
+572	Pântano de mangue
+573	Pântano de ciprestes
+574	Charneca de turfa
+575	Deserto
+576	Dunas de areia
+577	Deserto rochoso
+578	Cerrado
+579	Oásis
+580	Salinas
+581	Terra de mesas
+582	Cânion
+583	Deserto frio
+584	Tundra
+585	Planícies geladas
+586	Colinas de tundra
+587	Turfeira de permafrost
+588	Campo de gelo
+589	Orla da taiga
+590	Costa congelada
+591	Ermos de líquen
+592	Terras arruinadas
+593	Campos murchos
+594	Ermos da praga
+595	Terras de cultivo apodrecidas
+596	Várzea envenenada
+597	Floresta corrompida
+598	Mata retorcida
+599	Bosque chorão
+600	Podridão fúngica
+601	Terras sombrias
+602	Vale umbroso
+603	Colinas de sombra
+604	Picos lúgubres
+605	Terras mortas
+606	Campos de ossos
+607	Ermos de cinzas
+608	Ermos de túmulos
+609	Ermos amaldiçoados
+610	Ermos enfeitiçados
+611	Charneca dos fogos-fátuos
+612	Terra do círculo partido
+613	Profundezas abissais
+614	Campos de dolinas
+615	Abismos sem fundo
+616	Poços negros
+617	Mar aberto
+618	Baixios costeiros
+619	Águas profundas
+620	Recife de coral
+621	Floresta de algas
+622	Gelo marinho
+623	Lago de montanha
+624	Lago glacial
+625	Lagoa
+626	Lago orlado de juncos
+627	Mar
+628	Vila murada
+629	Entreposto comercial
+630	Abadia
+631	Cicatriz da Praga Mágica
+632	Ermos de fogo azul
+633	Campos de torrões flutuantes
+634	Ruínas marcadas por magia
+635	Vale tocado pela sombra
+636	Travessia para o Pendor das Sombras
+637	Ruínas netheresas das sombras
+638	Montes lúgubres
+639	Ermos do Anel do Pavor
+640	Campos de ossos thayanos
+641	Ermos necróticos
+642	Anel do Pavor em ruínas
+643	Bosque maculado por demônios
+644	Floresta maculada por um portal infernal
+645	Clareira arruinada por ínferos
+646	Campos de caça tanarukk
+647	Zona de magia selvagem e morta
+648	Zona de magia selvagem
+649	Zona de magia morta
+650	Destroços de um mythal
+651	Brecha para o Subterrâneo
+652	Túneis de ataque drow
+653	Fenda de faerzress
+654	Planescape — As Terras Exteriores
+655	Confins perigosos (rumo ao Pináculo e terras fronteiriças)
+656	Cidade-portal
+657	a Terra
+658	Lugarejo
+659	Burgo
+660	Caravançará
+661	Estalagem fortificada
+662	Aldeia de peticionários
+663	Pradarias
+664	Terra das rotas de caravanas
+665	Matas
+666	Brejos
+667	Ermos
+668	Charnecas de altitude
+669	Planalto ventoso
+670	Charneca gelada
+671	Charneca pedregosa
+672	Anéis rumo ao Pináculo (magia minguante)
+673	Anel de magia enfraquecida
+674	Anel de magia morta
+675	Sombra do Pináculo
+676	Fronteira dos Planos Inferiores
+677	Ermo assombrado por ínferos
+678	Terras Deslizantes
+679	Campo de escaramuças da Guerra Sangrenta
+680	Zona de vazamento planar
+681	Campos de portais errantes
+682	Colinas semiplanares
+683	Bosquete retorcido
+684	Planescape — Monte Celéstia
+685	Confins perigosos
+686	Refúgio de peregrinos
+687	Mar de Prata de água benta
+688	Lago de água benta
+689	Riacho sagrado
+690	Aldeia-santuário
+691	Albergue de peregrinos
+692	Mosteiro
+693	Cidadela arconte
+694	Torre das lanternas
+695	Praias de prata
+696	Praia dos peregrinos
+697	Prado estrelado
+698	Caminho dos peregrinos
+699	Bosques iluminados por lanternas
+700	Bosque das lanternas
+701	Mata de casca prateada
+702	Caramanchão ribeirinho
+703	Encostas em terraços
+704	Terraços de oração
+705	Subida suave
+706	Degraus do santuário
+707	Flancos da montanha sagrada
+708	Encostas radiantes
+709	Neve de Mercúria
+710	Passo dos peregrinos
+711	Brejos de água benta
+712	Brejo abençoado
+713	Juncais de prata
+714	Subida íngreme
+715	Penhascos dos indignos
+716	Alturas ofuscantes
+717	Trilhas de provação
+718	Caminho da penitência
+719	Campo de provas arconte
+720	Lago de água benta orlado de juncos
+721	Planescape — Bitópia
+722	Vila mercantil
+723	Aldeia agrícola
+724	Aldeia-toca gnômica
+725	Fortaleza anã
+726	Vila do moinho
+727	Terras de pasto
+728	Pastagens
+729	Campos lavrados
+730	Prados do moinho
+731	Matas de pomares
+732	Pomar cuidado
+733	Floresta de madeira de lei
+734	Mata de talhadia
+735	Colinas de tocas
+736	Colinas crivadas de minas
+737	Coxilhas relvadas
+738	Picos das oficinas
+739	Picos de pedreira
+740	Cumes nevados
+741	Brejos do açude
+742	Brejo do açude
+743	Juncais
+744	Picos que tocam o céu
+745	Picos rumo a Shurrock
+746	Cume invertido
+747	Ermos indomados
+748	Mata selvagem de Shurrock
+749	Vale assombrado por feras
+750	Planescape — Elísio
+751	Hospício
+752	Aldeia ribeirinha
+753	Bosque guardinal
+754	Estalagem de peregrinos
+755	Campos abençoados
+756	Prado dourado
+757	Jardins dos peticionários
+758	Várzea do Oceanus
+759	Matas ensolaradas
+760	Mata salpicada de sol
+761	Salgueiros ribeirinhos
+762	Colinas suaves
+763	Encostas cobertas de vinhas
+764	Picos serenos
+765	Coroas nevadas
+766	Várzeas
+767	Lagos de lótus
+768	Prado de juncos
+769	Prados de lótus (torpor elísio)
+770	Prado sonolento
+771	Campos do esquecimento
+772	Vales sonhadores
+773	Vale sonhador
+774	Névoa do contentamento
+775	Planescape — As Terras das Feras
+776	Cabana de patrulheiros
+777	Círculo druídico
+778	Aldeia nas copas
+779	Acampamento de caçadores
+780	Covil de peticionários
+781	Planícies selvagens
+782	Planícies de capim alto
+783	Terras das manadas
+784	Campos ribeirinhos
+785	Floresta primeva
+786	Dossel de árvores gigantes
+787	Selva fumegante
+788	Ravina tomada por cipós
+789	Colinas das feras
+790	Colinas dos covis
+791	Coxilhas de pastagem
+792	Montanhas de penhascos
+793	Penhascos de ninhos
+794	Picos de neve
+795	Brejos selvagens
+796	Brejo dos crocodilos
+797	Pântano das garças
+798	Campos de caça dos superpredadores
+799	Território dos predadores
+800	Mata coberta de ossos
+801	Mata primordial
+802	Floresta pantanosa da aurora dos tempos
+803	Planescape — Arbórea
+804	Cidade-templo
+805	Mar cor de vinho
+806	Aldeia élfica
+807	Corte eladrin
+808	Vila-templo
+809	Salão de festejos
+810	Santuário do herói
+811	Clareiras olímpicas
+812	Clareira ensolarada
+813	Olivais
+814	Gramado de festejos
+815	Floresta imponente
+816	Bosque eladrin
+817	Colinas de vinhedos
+818	Encostas rochosas
+819	Alturas olímpicas
+820	Cume envolto em nuvens
+821	Fontes das ninfas
+822	Delta de juncos
+823	Bosques de festejo (bacanal)
+824	Bacanal sem fim
+825	Mata das mênades
+826	Alturas açoitadas por tempestades
+827	Penhascos do trovão
+828	Planescape — Ysgard
+829	Salão do hidromel
+830	Mar de fiordes
+831	Herdade de casas longas
+832	Acampamento einherjar
+833	Fortaleza-forja
+834	Acampamento bariaur
+835	Planícies de batalha
+836	Campos da herdade
+837	Pinheiros nevados
+838	Planaltos de terrabergs
+839	Terraberg à deriva
+840	Picos poderosos
+841	Coroas glaciais
+842	Turfeiras de fiorde
+843	Turfeira
+844	Baixios de fiorde
+845	Montes gelados
+846	Campos de gelo
+847	Campo de batalha eterno
+848	Campo dos einherjar
+849	Chão de floresta de lanças
+850	Fenda de terraberg
+851	Fenda sobre os rios de terra
+852	Borda desmoronada de terraberg
+853	Planescape — Limbo
+854	Confins perigosos (caos puro)
+855	Mosteiro githzerai
+856	o Caos Sempre Mutável
+857	Fortaleza githzerai
+858	Enclave estabilizado
+859	Comuna xaosita
+860	Turbilhão de matéria do caos
+861	Tempestade de cores mutável
+862	Voragem elemental
+863	Redemoinho de fogo e gelo
+864	Rajada de raios
+865	Ilha estabilizada por githzerai
+866	Ilha sustentada pela vontade
+867	Terraços do mosteiro
+868	Pedaços de terra à deriva
+869	Rochas que rolam
+870	Penhasco flutuante
+871	Globos de água fervente
+872	Globos de água à deriva
+873	Nuvens de vapor
+874	Criadouros de slaad
+875	Lamaçal de desova slaad
+876	Caos coaxante
+877	Caos puro
+878	Caos sem forma
+879	Fluxo que dilacera a mente
+880	Planescape — Pandemônio
+881	Confins perigosos (ventos da loucura)
+882	Abrigo do vento
+883	Lago de caverna
+884	Rio subterrâneo
+885	Fortaleza-caverna
+886	Acampamento de exilados
+887	Gruta do culto
+888	Toca do eremita
+889	Túneis varridos pelo vento
+890	Galerias gementes
+891	Cavernas vastas
+892	Caverna vasta
+893	Salão de estalactites
+894	Grutas fúngicas
+895	Floresta de fungos
+896	Gruta de cogumelos luminosos
+897	Alturas do abismo
+898	Poço em espiral
+899	Galerias gotejantes
+900	Galeria gotejante
+901	Poças de lodo
+902	Poços do vendaval uivante
+903	Poço uivante
+904	Túnel do vento da loucura
+905	Profundezas sem luz
+906	Escuridão silenciosa
+907	Poça parada
+908	Planescape — O Abismo
+909	Acampamento fortificado do portal
+910	Poça imunda
+911	Fortaleza demoníaca
+912	Fosso de escravos
+913	Cidade-fortaleza em ruínas
+914	Enclave do culto
+915	Acampamento do bando
+916	Posto de mercenários
+917	Ermos devastados
+918	Ermos da estrada dos escravos
+919	Planície crivada de portais
+920	Campo de fossos
+921	Cristas denteadas
+922	Colinas cortantes
+923	Dunas de cinzas
+924	Planos de escória
+925	Matagais de vinha-navalha
+926	Matagal de vinha-navalha
+927	Bosquete de madeira de carne
+928	Lamaçais de icor
+929	Lamaçal de icor
+930	Brejo fervente
+931	Campos de fendas entre camadas
+932	Campo de fendas entre camadas
+933	Descida escancarada
+934	Ermos de ossos
+935	Cemitério da Guerra Sangrenta
+936	Lago-fosso fervente
+937	Planescape — Carceri
+938	Acampamento dos exilados
+939	Lagoa estagnada
+940	Vila-prisão
+941	Torre do carcereiro
+942	Santuário do culto titânico
+943	Choupanas do brejo
+944	Brejos sugadores
+945	Brejo sugador
+946	Brejo dos mosquitos
+947	Charnecas lúgubres
+948	Charneca lúgubre
+949	Trilhas de prisioneiros
+950	Matas do lamaçal
+951	Mata do lamaçal
+952	Mata de musgo pendente
+953	Colinas sombrias
+954	Colinas salpicadas de marcos de pedra
+955	Picos dos titãs
+956	Cume acorrentado
+957	Borda do orbe (beira do Vazio Vermelho)
+958	Borda do orbe
+959	Mirante do Vazio Vermelho
+960	Brejos de caça dos gehreleths
+961	Brejos dos gehreleths
+962	Covis apodrecidos
+963	Lagoa estagnada orlada de juncos
+964	Planescape — O Ermo Cinzento do Hades
+965	Acampamento de mercenários
+966	Lagoa cinzenta
+967	Cidadela yugoloth
+968	Covil de um conciliábulo de bruxas
+969	Vila do desespero
+970	Aldeia em ruínas
+971	Planícies cinzentas
+972	Campos cinzentos
+973	Matas mortas
+974	Pinheiros cinzentos
+975	Colinas cinzentas
+976	Colinas dos túmulos
+977	Picos estéreis
+978	Cume envolto em névoa
+979	Brejos cinzentos
+980	Pântano da névoa
+981	Ermos do desespero (sem cor)
+982	Ermo sem cor
+983	Campo dos apáticos
+984	Campos de matança yugoloth
+985	Campos de matança
+986	Cemitério de mercenários
+987	Poça de chumbo
+988	Planescape — Geena
+989	Poça fervente
+990	Fortaleza yugoloth
+991	Cidadela-forja
+992	Toca na encosta do penhasco
+993	Encostas de escória
+994	Encosta de escória
+995	Encosta de chuva de cinzas
+996	Encostas de cascalho
+997	Encosta de cascalho
+998	Ravina de deslizamento
+999	Penhascos de obsidiana
+1000	Agulhas vítreas
+1001	Respiradouros fumegantes
+1002	Crosta de enxofre
+1003	Infiltrações de enxofre
+1004	Infiltração de enxofre
+1005	Lama escaldante
+1006	Torrentes de lava
+1007	Torrente de lava
+1008	Crosta esfriando
+1009	Bordas de caldeira
+1010	Borda de caldeira
+1011	Cone em erupção
+1012	Planescape — Baator (os Nove Infernos)
+1013	Refúgio fortificado
+1014	Poça fétida
+1015	Cidadela infernal
+1016	Acampamento de guerra
+1017	Currais de escravos
+1018	Bastião
+1019	Campos de pedra devastados
+1020	Campo de pedra devastado
+1021	Estrada de marcha das legiões
+1022	Ermos despedaçados
+1023	Crateras de bolas de fogo
+1024	Colinas de trincheiras de cerco
+1025	Penhascos infernais
+1026	Cumes fumegantes
+1027	Lamaçais fétidos
+1028	Lamaçal fétido
+1029	Poços de piche
+1030	Frente da Guerra Sangrenta
+1031	Linhas de cerco
+1032	Ermos de bolas de fogo
+1033	Crateras vitrificadas
+1034	Poça fétida orlada de juncos
+1035	Planescape — Aqueronte
+1036	Acampamento de cerco
+1037	Fortaleza de ferro
+1038	Bastião de guerra orc
+1039	Toca goblin
+1040	Arsenal
+1041	Planícies de ferro
+1042	Planície de ferro
+1043	Campos de marcha
+1044	Campos de ferrugem
+1045	Campo de ferrugem
+1046	Placas descascando
+1047	Obras de trincheiras
+1048	Bastiões de terra
+1049	Cristas-baluarte
+1050	Crista-baluarte
+1051	Agulha do canto do cubo
+1052	Ferro despedaçado
+1053	Ermos de sucata
+1054	Borda do cubo (o Vazio)
+1055	Borda do cubo
+1056	Borda do Vazio
+1057	Cicatriz de colisão
+1058	Placa amassada
+1059	Planescape — Mechanus
+1060	Confins perigosos (a maquinaria)
+1061	Posto de passagem mecânico
+1062	o Nirvana Mecânico
+1063	Estação modron
+1064	Colmeia formiana
+1065	Bastião inevitável
+1066	Arquivo dos Guvners
+1067	Faces de engrenagens
+1068	Face de engrenagem giratória
+1069	Via modron
+1070	Cristas dentadas
+1071	Crista dentada
+1072	Borda dentada
+1073	Torres de eixo
+1074	Torre de eixo
+1075	Grande fuso
+1076	Placas de cobre
+1077	Chapeamento de cobre
+1078	Placas de azinhavre
+1079	Bosques de treliça de cristal
+1080	Treliça de cristal
+1081	Treliça-colmeia formiana
+1082	Dentes trituradores
+1083	Dentes engrenados
+1084	Vão esmagador
+1085	Vãos entre engrenagens
+1086	Vão entre engrenagens
+1087	Queda no vazio giratório
+1088	Planescape — Arcádia
+1089	Vila dos pomares
+1090	Lago espelho
+1091	Aldeia ordenada
+1092	Guarnição do Harmonium
+1093	Mosteiro da ordem
+1094	Cidadela
+1095	Campos ordenados
+1096	Pasto quadriculado
+1097	Prado dos canais
+1098	Fileiras de pomar
+1099	Bosque simétrico
+1100	Colinas em terraços
+1101	Vinhedos escalonados
+1102	Picos ordenados
+1103	Cume de topo uniforme
+1104	Arrozais disciplinados
+1105	Quadras de juncos
+1106	Campos de tempestade dos Reis da Tempestade
+1107	Campo de tempestade
+1108	Terrenos de para-raios
+1109	Campo de provas do Harmonium
+1110	Campo de provas
+1111	Campo de reeducação
+1112	Lago espelho orlado de juncos
+1113	Salões dos mortos honrados
+1114	Terraços de túmulos
+1115	Túmulo do herói
+1116	Fileira de mausoléus dourados
+1117	Terras de cultivo à luz de pérola
+1118	Campos em terraços
+1119	Colinas-toca halflings
+1120	Alturas do claustro de prata
+1121	Saliências do mosteiro
+1122	Campos de neve de prata
+1123	Cavernas de eremitas
+1124	Planaltos de platina
+1125	Planalto varrido pelo vento
+1126	Praça de desfile do campeão
+1127	Encostas de gemas cintilantes
+1128	Encosta cravejada de gemas
+1129	Terraços de zigurate
+1130	Cume radiante
+1131	Esplendor ofuscante
+1132	Alturas tecidas de luz
+1133	Floresta antiga emaranhada
+1134	Madeira derrubada pela tempestade
+1135	Vale marcado por veios de minério
+1136	Vales de granito branco
+1137	Vale de granito
+1138	Planalto do pastor
+1139	Brejos envoltos em neblina
+1140	Juncal enevoado
+1141	Calçada do farol
+1142	Mar de Thalasia
+1143	Ilhas heroicas
+1144	Prado insular
+1145	Ilha do salão do herói
+1146	Floresta ao luar
+1147	Pinheiros ao luar
+1148	Carvalhos assombrados por corujas
+1149	Floresta do crepúsculo
+1150	Bosque do anoitecer
+1151	Trilha de feras gigantes
+1152	Costa selvagem
+1153	Praia ensolarada
+1154	Falésias de grutas marinhas
+1155	Colinas intocadas
+1156	Planalto selvagem
+1157	Vales dos sátiros
+1158	Lago de fogo
+1159	Rio de fogo
+1160	Terrabergs em chamas
+1161	Terraberg fumegante
+1162	Canais de lava
+1163	Lago de fogo orlado de juncos
+1164	Escavações de terraberg
+1165	Bocas de túnel
+1166	Galerias de forja
+1167	Túneis lamuriantes
+1168	Passagem uivante
+1169	Câmara de ecos
+1170	Cavernas de espeleotemas
+1171	Floresta de estalactites
+1172	Ocos selados
+1173	Bolsão de ar selado
+1174	Cripta-prisão esquecida
+1175	Paredes do abismo
+1176	Penhascos crivados de portais
+1177	Queda sem fim
+1178	Ermos de ferro congelado
+1179	Gelo duro como ferro
+1180	Terras das herdades dos gigantes do gelo
+1181	Campo decadente
+1182	Propriedades de prazer
+1183	Pomares de sombra
+1184	Fios de teia
+1185	Pontes de teia
+1186	Cachos de casulos
+1187	Selva esmeralda
+1188	Ruínas do templo da serpente
+1189	Túneis de escuridão viva
+1190	Túneis negros
+1191	Caverna que respira
+1192	Mar de salmoura
+1193	Planos de salmoura
+1194	Crosta de sal
+1195	Poças de salmoura
+1196	Mar de sombras
+1197	Cemitérios sem fim
+1198	Campos de lápides
+1199	Fileiras de mausoléus
+1200	Ilusões mutáveis
+1201	Terras de miragens
+1202	Falso paraíso
+1203	Lodo apodrecido
+1204	Planície de imundície
+1205	Chafurdas de trogloditas
+1206	Mar ameboide
+1207	Poça de lodo
+1208	Florestas de fungos
+1209	Cogumelos gigantes
+1210	Nuvens de esporos
+1211	Poça de lodo orlada de juncos
+1212	Vales da matança
+1213	Ravinas secas
+1214	Campos de caça gnoll
+1215	Terras do véu pálido
+1216	Véus à deriva
+1217	Ruínas silenciosas
+1218	Rochas flutuantes
+1219	Penhascos flutuantes
+1220	Torres do vento
+1221	Jardins sedutores
+1222	Jardins perfumados
+1223	Palácios do prazer
+1224	Muralhas do labirinto
+1225	Corredores do labirinto
+1226	Covil do minotauro
+1227	Terras infestadas de vermes
+1228	Campos de enxames de insetos
+1229	Montes de colmeias gigantes
+1230	Selva escarlate
+1231	Mata de capim-navalha
+1232	Dossel vermelho-sangue
+1233	Tempestades de areia esfoladoras
+1234	Dunas de tempestade
+1235	Planos de redemoinhos
+1236	Saliências do penhasco
+1237	Beira do abismo
+1238	Mar de ácido
+1239	Ilhas corroídas pelo ácido
+1240	Ilhota corroída
+1241	Campo de neve ácida
+1242	Gelo negro
+1243	Planície de gelo negro
+1244	Prisioneiros congelados
+1245	Pinheiros de névoa
+1246	Pinheiros afogados em neblina
+1247	Clareira cinzenta
+1248	Terra cinzenta sem vida
+1249	Ermos cinza-cinzento
+1250	Covas de ossos
+1251	Encostas em erupção
+1252	Mantos de lava
+1253	Encostas sufocadas de fumaça
+1254	Encostas de neve ácida
+1255	Campo de neve cáustica
+1256	Trilha de avalanches de lama de neve
+1257	Encostas sem luz
+1258	Penhascos sem luz
+1259	Cavernas silenciosas
+1260	Expansão da cidade de ferro
+1261	Ruas de ferro em brasa
+1262	Torres de vigia de ferro
+1263	Colinas de escória de ferro
+1264	Pântanos que afundam
+1265	Lamaçal oleoso
+1266	Ruínas da cidade submersa
+1267	Lago de lava
+1268	Rio de lava
+1269	Campos de fogo
+1270	Chão em chamas
+1271	Fluxos de lava
+1272	Lago de lava orlado de juncos
+1273	Mar congelado de Estígia
+1274	Gelo estígio
+1275	Plataforma de gelo
+1276	Campo de icebergs
+1277	Banquisa marcada por raios
+1278	Encostas de pedregulhos
+1279	Campo de pedregulhos rolantes
+1280	Cicatriz de deslizamento
+1281	Cidades e pedreiras abandonadas
+1282	Avenidas em ruínas
+1283	Fossos de pedreira
+1284	Montes de escória
+1285	Lago congelado
+1286	Geleiras de Cania
+1287	Ermos da nevasca
+1288	Lago congelado orlado de juncos
+1289	Fendas de Nessus
+1290	Fenda sem fundo
+1291	Paredes do cânion
+1292	Destroços petrificados
+1293	Máquinas de guerra de pedra
+1294	Campo de relíquias petrificadas
+1295	Geometria trituradora
+1296	Prismas de basalto
+1297	Faces trituradoras
+1298	Lascas de gelo afiadas
+1299	Lâminas de gelo à deriva
+1300	Tempestade de lascas
+1301	Terras perfeitas seladas
+1302	Campos nunca pisados
+1303	Anéis dos portões de vigia
+1304	facções
+1305	lugares
+1306	Lugares
+1307	Povoado
+1308	o leste
+1309	o nordeste
+1310	o norte
+1311	o noroeste
+1312	o oeste
+1313	o sudoeste
+1314	o sul
+1315	o sudeste
+1316	Cachoeira
+1317	Corredeiras
+1318	Delta
+1319	rio abaixo

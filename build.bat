@@ -71,14 +71,14 @@ set /p choice="Enter choice (1 or 2): "
 if "%choice%"=="1" (
     echo.
     echo Building single file executable...
-    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
+    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export --add-data "locales;locales" hex_map_generator.py
 ) else if "%choice%"=="2" (
     echo.
     echo Building folder-based executable...
-    python -m PyInstaller --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
+    python -m PyInstaller --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export --add-data "locales;locales" hex_map_generator.py
 ) else (
     echo Invalid choice. Building single file by default...
-    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export hex_map_generator.py
+    python -m PyInstaller --onefile --windowed --name "HexMapGenerator-CTK" --collect-all customtkinter --hidden-import PIL.ImageTk --hidden-import shape_editor --hidden-import view3d --hidden-import talespire_export --add-data "locales;locales" hex_map_generator.py
 )
 
 echo.

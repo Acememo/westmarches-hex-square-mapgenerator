@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = []
+datas = [('locales', 'locales')]   # interface translations
 binaries = []
 hiddenimports = ['PIL.ImageTk', 'shape_editor', 'view3d', 'talespire_export', 'foundry_export']   # imported lazily by the app
 tmp_ret = collect_all('customtkinter')
